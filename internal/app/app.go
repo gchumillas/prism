@@ -51,7 +51,11 @@ func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSiz
 	btn := ui.NewLabelButton(canvas, "Click me!", a.FontSize)
 	_ = btn.AttachTo(a.vs)
 
-	a.ad = a.NewAlertDialog("Hi there!")
+	a.ad = a.NewAlertDialog("Hi there!", func() {
+		a.ad.Close()
+		_ = a.Refresh()
+	})
+
 	a.Touch.AddTapHandler(btn, func() {
 		a.ad.Open()
 		_ = a.Refresh()
