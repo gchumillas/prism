@@ -1,16 +1,27 @@
 package app
 
 import (
+	"embed"
 	"image"
 
 	"github.com/gchumillas/prism/internal/ui"
 	prism "github.com/gchumillas/prism/ui"
 )
 
+//go:embed icons/*.png
+var FS embed.FS
+
 const (
 	Black       = uint32(0x000000_ff)
 	White       = uint32(0xffffff_ff)
 	Transparent = uint32(0x000000_00)
+)
+
+const (
+	Pencil = iota
+	FeltPen
+	FountainPen
+	Highlighter
 )
 
 type Renderer interface {
@@ -34,7 +45,7 @@ type App struct {
 	FontSize float64
 
 	vs *prism.Stack
-	ad *Modal[*AlertDialog]
+	ts *Modal[*toolSelectorContent]
 }
 
 func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
@@ -48,16 +59,19 @@ func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSiz
 	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100
 	a.vs.PaddingY = 50
-	btn := ui.NewLabelButton(canvas, "Click me!", a.FontSize)
-	_ = btn.AttachTo(a.vs)
 
-	a.ad = a.NewAlertDialog("Hi there!", func() {
-		a.ad.Close()
+	btn := a.NewToolButton("icons/pencil.png")
+	_ = btn.AttachTo(a.vs)
+	a.Touch.AddTapHandler(btn, func() {
+		a.ts.Open()
 		_ = a.Refresh()
 	})
 
-	a.Touch.AddTapHandler(btn, func() {
-		a.ad.Open()
+	a.ts = a.newToolSelectorDialog(func(tsc *toolSelectorContent) {
+		if tsc.curStyle != "" {
+			btn.SetStyle(tsc.curStyle)
+		}
+		a.ts.Close()
 		_ = a.Refresh()
 	})
 
@@ -74,7 +88,7 @@ func (a *App) Refresh() error {
 	regs := a.vs.Render(50, 100)
 	dirtyRegs = append(dirtyRegs, regs...)
 
-	regs = a.ad.Render()
+	regs = a.ts.Render()
 	dirtyRegs = append(dirtyRegs, regs...)
 
 	dirtyRegs = prism.CombineRegions(dirtyRegs)
