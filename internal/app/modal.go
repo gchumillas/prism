@@ -14,18 +14,17 @@ type ModalContent interface {
 	Size() image.Point
 }
 
-type Modal struct {
+type Modal[T ModalContent] struct {
 	app        *App
 	backdrop   *prism.Stack
 	panel      *prism.Stack
-	content    ModalContent
+	content    T
 	backdropId int
-
 	contentPos image.Point
 }
 
-func (a *App) NewModal(content ModalContent) *Modal {
-	return &Modal{
+func NewModal[T ModalContent](a *App, content T) *Modal[T] {
+	return &Modal[T]{
 		app:      a,
 		backdrop: prism.NewVStack(),
 		panel:    prism.NewVStack(),
@@ -33,7 +32,11 @@ func (a *App) NewModal(content ModalContent) *Modal {
 	}
 }
 
-func (m *Modal) Open() {
+func (m *Modal[T]) Content() T {
+	return m.content
+}
+
+func (m *Modal[T]) Open() {
 	b := m.app.Canvas.Bounds()
 	backdropBtn := prism.NewButton(ui.NewRectangle(m.app.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(Transparent)))
 	m.backdropId = m.app.Touch.AddTapHandler(backdropBtn, func() {})
@@ -46,14 +49,14 @@ func (m *Modal) Open() {
 	m.panel.Add(ui.NewRectangle(m.app.Canvas, size.X, size.Y, ui.WithFillColor(White), ui.WithStrokeColor(Black)))
 }
 
-func (m *Modal) Close() {
+func (m *Modal[T]) Close() {
 	m.backdrop.Clear()
 	_ = m.app.Touch.RemoveTapHandler(m.backdropId)
 	m.panel.Clear()
 	m.content.Unmount()
 }
 
-func (m *Modal) Render() []image.Rectangle {
+func (m *Modal[T]) Render() []image.Rectangle {
 	x, y := m.contentPos.X, m.contentPos.Y
 	m.backdrop.Render(0, 0)
 	dirtyRegs := m.panel.Render(x, y)

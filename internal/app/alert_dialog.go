@@ -9,7 +9,7 @@ import (
 
 type alertDialogContent struct {
 	app     *App
-	modal   *Modal
+	modal   *Modal[*alertDialogContent]
 	text    string
 	content *prism.Stack
 	closeId int
@@ -39,7 +39,7 @@ func (adc *alertDialogContent) Size() image.Point {
 	return adc.content.Size()
 }
 
-func (a *App) NewAlertDialog(text string) *Modal {
+func (a *App) NewAlertDialog(text string) *Modal[*alertDialogContent] {
 	content := prism.NewVStack()
 	content.PaddingX = 25
 	content.PaddingY = 25
@@ -49,6 +49,6 @@ func (a *App) NewAlertDialog(text string) *Modal {
 		text:    text,
 		content: content,
 	}
-	ad.modal = a.NewModal(ad)
+	ad.modal = NewModal(a, ad)
 	return ad.modal
 }
