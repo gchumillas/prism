@@ -34,7 +34,7 @@ type App struct {
 	FontSize float64
 
 	vs *prism.Stack
-	ad *Modal
+	ad *Modal[*AlertDialog]
 }
 
 func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
