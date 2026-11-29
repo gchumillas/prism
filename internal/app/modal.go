@@ -19,6 +19,8 @@ type Modal struct {
 	panel      *ui.Stack
 	content    ModalContent
 	backdropId int
+
+	contentPos image.Point
 }
 
 func (a *App) NewModal(content ModalContent) *Modal {
@@ -39,6 +41,7 @@ func (m *Modal) Open() {
 	m.content.Mount()
 
 	size := m.content.Size()
+	m.contentPos = image.Pt((b.Dx()-size.X)/2, (b.Dy()-size.Y)/2)
 	m.panel.Add(NewRectangle(m.app.Canvas, size.X, size.Y, WithFillColor(White), WithStrokeColor(Black)))
 }
 
@@ -50,8 +53,9 @@ func (m *Modal) Close() {
 }
 
 func (m *Modal) Render() []image.Rectangle {
+	x, y := m.contentPos.X, m.contentPos.Y
 	m.backdrop.Render(0, 0)
-	dirtyRegs := m.panel.Render(500, 500)
-	dirtyRegs = append(dirtyRegs, m.content.Render(500, 500)...)
+	dirtyRegs := m.panel.Render(x, y)
+	dirtyRegs = append(dirtyRegs, m.content.Render(x, y)...)
 	return ui.CombineRegions(dirtyRegs)
 }
