@@ -3,20 +3,21 @@ package app
 import (
 	"image"
 
-	"github.com/gchumillas/prism/ui"
+	"github.com/gchumillas/prism/internal/ui"
+	prism "github.com/gchumillas/prism/ui"
 )
 
 type alertDialogContent struct {
 	app     *App
 	modal   *Modal
 	text    string
-	content *ui.Stack
+	content *prism.Stack
 	closeId int
 }
 
 func (adc *alertDialogContent) Mount() {
-	adc.content.Add(ui.NewText(adc.app.Canvas, adc.text, adc.app.FontSize, 600))
-	btn := NewLabelButton(adc.app.Canvas, "Close", adc.app.FontSize)
+	adc.content.Add(prism.NewText(adc.app.Canvas, adc.text, adc.app.FontSize, 600))
+	btn := ui.NewLabelButton(adc.app.Canvas, "Close", adc.app.FontSize)
 	adc.closeId = adc.app.Touch.AddTapHandler(btn, func() {
 		adc.modal.Close()
 		_ = adc.app.Refresh()
@@ -39,7 +40,7 @@ func (adc *alertDialogContent) Size() image.Point {
 }
 
 func (a *App) NewAlertDialog(text string) *Modal {
-	content := ui.NewVStack()
+	content := prism.NewVStack()
 	content.PaddingX = 25
 	content.PaddingY = 25
 	content.Gap = 25
