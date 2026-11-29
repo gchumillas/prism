@@ -3,13 +3,8 @@ package app
 import (
 	"image"
 
-	"github.com/gchumillas/prism/ui"
-)
-
-type (
-	WithFillColor   uint32
-	WithStrokeColor uint32
-	WithLineWidth   float64
+	"github.com/gchumillas/prism/internal/ui"
+	prism "github.com/gchumillas/prism/ui"
 )
 
 const (
@@ -38,7 +33,7 @@ type App struct {
 	Canvas   *image.RGBA
 	FontSize float64
 
-	vs *ui.Stack
+	vs *prism.Stack
 	ad *Modal
 }
 
@@ -50,10 +45,10 @@ func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSiz
 		FontSize: fontSize,
 	}
 
-	a.vs = ui.NewVStack()
+	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100
 	a.vs.PaddingY = 50
-	btn := NewLabelButton(canvas, "Click me!", a.FontSize)
+	btn := ui.NewLabelButton(canvas, "Click me!", a.FontSize)
 	_ = btn.AttachTo(a.vs)
 
 	a.ad = a.NewAlertDialog("Hi there!")
@@ -68,7 +63,7 @@ func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSiz
 func (a *App) Refresh() error {
 	// clear the canvas
 	b := a.Canvas.Bounds()
-	bg := NewRectangle(a.Canvas, b.Dx(), b.Dy(), WithFillColor(White))
+	bg := ui.NewRectangle(a.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(White))
 	bg.Render(0, 0)
 
 	var dirtyRegs []image.Rectangle
@@ -78,6 +73,6 @@ func (a *App) Refresh() error {
 	regs = a.ad.Render()
 	dirtyRegs = append(dirtyRegs, regs...)
 
-	dirtyRegs = ui.CombineRegions(dirtyRegs)
+	dirtyRegs = prism.CombineRegions(dirtyRegs)
 	return a.Screen.Refresh(dirtyRegs)
 }

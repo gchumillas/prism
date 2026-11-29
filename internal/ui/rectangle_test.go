@@ -1,4 +1,4 @@
-package app_test
+package ui_test
 
 import (
 	"image"
@@ -6,12 +6,13 @@ import (
 	"testing"
 
 	"github.com/gchumillas/prism/internal/app"
+	appui "github.com/gchumillas/prism/internal/ui"
 	"github.com/stretchr/testify/require"
 )
 
 func TestRectangle_Size(t *testing.T) {
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	r := app.NewRectangle(c, 100, 50, app.WithFillColor(app.White))
+	r := appui.NewRectangle(c, 100, 50, appui.WithFillColor(app.White))
 	size := r.Size()
 	require.Equal(t, image.Pt(100, 50), size)
 }
@@ -38,8 +39,8 @@ func TestRectangle_Footprint(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			s0, s1 := test.shapes[0], test.shapes[1]
-			r0 := app.NewRectangle(c, s0.width, s0.height, app.WithFillColor(s0.fill), app.WithStrokeColor(s0.stroke), app.WithLineWidth(s0.lineWidth))
-			r1 := app.NewRectangle(c, s1.width, s1.height, app.WithFillColor(s1.fill), app.WithStrokeColor(s1.stroke), app.WithLineWidth(s1.lineWidth))
+			r0 := appui.NewRectangle(c, s0.width, s0.height, appui.WithFillColor(s0.fill), appui.WithStrokeColor(s0.stroke), appui.WithLineWidth(s0.lineWidth))
+			r1 := appui.NewRectangle(c, s1.width, s1.height, appui.WithFillColor(s1.fill), appui.WithStrokeColor(s1.stroke), appui.WithLineWidth(s1.lineWidth))
 			require.False(t, slices.Equal(r0.Footprint(), r1.Footprint()))
 		})
 	}

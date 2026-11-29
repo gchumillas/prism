@@ -7,6 +7,7 @@ import (
 
 	"github.com/gchumillas/prism/internal/app"
 	"github.com/gchumillas/prism/internal/platform"
+	appui "github.com/gchumillas/prism/internal/ui"
 	"github.com/gchumillas/prism/ui"
 )
 
@@ -21,7 +22,7 @@ type Storybook struct {
 
 func (sb *Storybook) Run() error {
 	sb.vs = ui.NewVStack()
-	btn := app.NewLabelButton(sb.canvas, "Click me!", sb.FontSize)
+	btn := appui.NewLabelButton(sb.canvas, "Click me!", sb.FontSize)
 	_ = btn.AttachTo(sb.vs)
 
 	sb.Touch.AddTapHandler(btn, func() {
@@ -34,7 +35,7 @@ func (sb *Storybook) Run() error {
 
 func (sb *Storybook) Render() {
 	r := sb.canvas.Bounds()
-	app.NewRectangle(sb.canvas, r.Dx(), r.Dy(), app.WithFillColor(app.White))
+	appui.NewRectangle(sb.canvas, r.Dx(), r.Dy(), appui.WithFillColor(app.White))
 	sb.vs.Render(100, 200)
 }
 
