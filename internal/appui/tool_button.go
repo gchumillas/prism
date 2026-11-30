@@ -9,16 +9,16 @@ import (
 
 type ToolButton struct {
 	*prism.Stack
-	ctx *Context
+	env *Env
 	btn *prism.Button[*ui.ImageButtonContent]
 }
 
-func NewToolButton(ctx *Context, name string) *ToolButton {
-	tb := &ToolButton{ctx: ctx}
+func NewToolButton(env *Env, name string) *ToolButton {
+	tb := &ToolButton{env: env}
 	tb.Stack = prism.NewVStack()
 	// TODO: check for errors (affect others)
 	dat, _ := FS.ReadFile(name)
-	tb.btn, _ = ui.LoadImageButtonFromPNG(ctx.Canvas, bytes.NewReader(dat))
+	tb.btn, _ = ui.LoadImageButtonFromPNG(env.Canvas, bytes.NewReader(dat))
 	_ = tb.btn.AttachTo(tb.Stack)
 	return tb
 }
@@ -26,7 +26,7 @@ func NewToolButton(ctx *Context, name string) *ToolButton {
 func (tb *ToolButton) SetStyle(name string) {
 	_ = tb.btn.DetachFrom(tb.Stack)
 	dat, _ := FS.ReadFile(name)
-	tb.btn, _ = ui.LoadImageButtonFromPNG(tb.ctx.Canvas, bytes.NewReader(dat))
+	tb.btn, _ = ui.LoadImageButtonFromPNG(tb.env.Canvas, bytes.NewReader(dat))
 	_ = tb.btn.AttachTo(tb.Stack)
 }
 
