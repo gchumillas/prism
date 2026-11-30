@@ -24,7 +24,7 @@ type TapDispatcher interface {
 	Listen()
 }
 
-type Context struct {
+type Env struct {
 	Touch  TapDispatcher
 	Canvas *image.RGBA
 }

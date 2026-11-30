@@ -19,7 +19,7 @@ type Renderer interface {
 }
 
 type App struct {
-	*appui.Context
+	*appui.Env
 	screen   Renderer
 	fontSize float64
 	vs       *prism.Stack
@@ -28,20 +28,20 @@ type App struct {
 
 func NewApp(trackpad appui.TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
 	a := &App{screen: screen, fontSize: fontSize}
-	a.Context = &appui.Context{Touch: trackpad, Canvas: canvas}
+	a.Env = &appui.Env{Touch: trackpad, Canvas: canvas}
 
 	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100
 	a.vs.PaddingY = 50
 
-	btn := appui.NewToolButton(a.Context, "icons/pencil.png")
+	btn := appui.NewToolButton(a.Env, "icons/pencil.png")
 	_ = btn.AttachTo(a.vs)
 	a.Touch.AddTapHandler(btn, func() {
 		a.ts.Open()
 		_ = a.Refresh()
 	})
 
-	a.ts = appui.NewToolSelectorDialog(a.Context, func(tsc *appui.ToolSelectorContent) {
+	a.ts = appui.NewToolSelectorDialog(a.Env, func(tsc *appui.ToolSelectorContent) {
 		if tsc.CurStyle != "" {
 			btn.SetStyle(tsc.CurStyle)
 		}

@@ -15,7 +15,7 @@ type ModalContent interface {
 }
 
 type Modal[T ModalContent] struct {
-	ctx        *Context
+	env        *Env
 	backdrop   *prism.Stack
 	panel      *prism.Stack
 	content    T
@@ -23,9 +23,9 @@ type Modal[T ModalContent] struct {
 	contentPos image.Point
 }
 
-func NewModal[T ModalContent](ctx *Context, content T) *Modal[T] {
+func NewModal[T ModalContent](env *Env, content T) *Modal[T] {
 	return &Modal[T]{
-		ctx:      ctx,
+		env:      env,
 		backdrop: prism.NewVStack(),
 		panel:    prism.NewVStack(),
 		content:  content,
@@ -33,21 +33,21 @@ func NewModal[T ModalContent](ctx *Context, content T) *Modal[T] {
 }
 
 func (m *Modal[T]) Open() {
-	b := m.ctx.Canvas.Bounds()
-	backdropBtn := prism.NewButton(ui.NewRectangle(m.ctx.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(transparent)))
-	m.backdropId = m.ctx.Touch.AddTapHandler(backdropBtn, func() {})
+	b := m.env.Canvas.Bounds()
+	backdropBtn := prism.NewButton(ui.NewRectangle(m.env.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(transparent)))
+	m.backdropId = m.env.Touch.AddTapHandler(backdropBtn, func() {})
 	_ = backdropBtn.AttachTo(m.backdrop)
 
 	m.content.Mount()
 
 	size := m.content.Size()
 	m.contentPos = image.Pt((b.Dx()-size.X)/2, (b.Dy()-size.Y)/2)
-	m.panel.Add(ui.NewRectangle(m.ctx.Canvas, size.X, size.Y, ui.WithFillColor(white), ui.WithStrokeColor(black)))
+	m.panel.Add(ui.NewRectangle(m.env.Canvas, size.X, size.Y, ui.WithFillColor(white), ui.WithStrokeColor(black)))
 }
 
 func (m *Modal[T]) Close() {
 	m.backdrop.Clear()
-	_ = m.ctx.Touch.RemoveTapHandler(m.backdropId)
+	_ = m.env.Touch.RemoveTapHandler(m.backdropId)
 	m.panel.Clear()
 	m.content.Unmount()
 }
