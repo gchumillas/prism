@@ -18,7 +18,7 @@ func (a *App) newToolButton(name string) *toolButton {
 	tb.Stack = prism.NewVStack()
 	// TODO: check for errors (affect others)
 	dat, _ := FS.ReadFile(name)
-	tb.btn, _ = ui.LoadImageButtonFromPNG(a.canvas, bytes.NewReader(dat))
+	tb.btn, _ = ui.LoadImageButtonFromPNG(a.Canvas, bytes.NewReader(dat))
 	_ = tb.btn.AttachTo(tb.Stack)
 	return tb
 }
@@ -26,7 +26,7 @@ func (a *App) newToolButton(name string) *toolButton {
 func (tb *toolButton) setStyle(name string) {
 	_ = tb.btn.DetachFrom(tb.Stack)
 	dat, _ := FS.ReadFile(name)
-	tb.btn, _ = ui.LoadImageButtonFromPNG(tb.app.canvas, bytes.NewReader(dat))
+	tb.btn, _ = ui.LoadImageButtonFromPNG(tb.app.Canvas, bytes.NewReader(dat))
 	_ = tb.btn.AttachTo(tb.Stack)
 }
 

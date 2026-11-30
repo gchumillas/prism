@@ -4,6 +4,7 @@ import (
 	"embed"
 	"image"
 
+	"github.com/gchumillas/prism/internal/core"
 	"github.com/gchumillas/prism/internal/ui"
 	prism "github.com/gchumillas/prism/ui"
 )
@@ -21,33 +22,17 @@ type Renderer interface {
 	Refresh([]image.Rectangle) error
 }
 
-type Tappable interface {
-	Contains(x, y int) bool
-}
-
-type TapDispatcher interface {
-	AddTapHandler(btn Tappable, action func()) (id int)
-	RemoveTapHandler(id int) error
-	Listen()
-}
-
 type App struct {
-	touch    TapDispatcher
+	core.Context
 	screen   Renderer
-	canvas   *image.RGBA
 	fontSize float64
-
-	vs *prism.Stack
-	ts *modal[*toolSelectorContent]
+	vs       *prism.Stack
+	ts       *ui.Modal[*toolSelectorContent]
 }
 
-func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
-	a := &App{
-		touch:    trackpad,
-		screen:   screen,
-		canvas:   canvas,
-		fontSize: fontSize,
-	}
+func NewApp(trackpad core.TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
+	a := &App{screen: screen, fontSize: fontSize}
+	a.Context = core.Context{Touch: trackpad, Canvas: canvas}
 
 	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100
@@ -55,8 +40,8 @@ func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSiz
 
 	btn := a.newToolButton("icons/pencil.png")
 	_ = btn.AttachTo(a.vs)
-	a.touch.AddTapHandler(btn, func() {
-		a.ts.open()
+	a.Touch.AddTapHandler(btn, func() {
+		a.ts.Open()
 		_ = a.Refresh()
 	})
 
@@ -64,7 +49,7 @@ func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSiz
 		if tsc.curStyle != "" {
 			btn.setStyle(tsc.curStyle)
 		}
-		a.ts.close()
+		a.ts.Close()
 		_ = a.Refresh()
 	})
 
@@ -73,15 +58,15 @@ func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSiz
 
 func (a *App) Refresh() error {
 	// clear the canvas
-	b := a.canvas.Bounds()
-	bg := ui.NewRectangle(a.canvas, b.Dx(), b.Dy(), ui.WithFillColor(white))
+	b := a.Canvas.Bounds()
+	bg := ui.NewRectangle(a.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(white))
 	bg.Render(0, 0)
 
 	var dirtyRegs []image.Rectangle
 	regs := a.vs.Render(50, 100)
 	dirtyRegs = append(dirtyRegs, regs...)
 
-	regs = a.ts.render()
+	regs = a.ts.Render()
 	dirtyRegs = append(dirtyRegs, regs...)
 
 	dirtyRegs = prism.CombineRegions(dirtyRegs)

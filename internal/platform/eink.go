@@ -8,12 +8,13 @@ import (
 	"slices"
 
 	"github.com/gchumillas/prism/internal/app"
+	"github.com/gchumillas/prism/internal/core"
 	"github.com/gchumillas/prism/screen"
 	"github.com/gchumillas/prism/touch"
 )
 
 type Env struct {
-	Touch    app.TapDispatcher
+	Touch    core.TapDispatcher
 	Screen   app.Renderer
 	Canvas   *image.RGBA
 	FontSize float64
@@ -69,7 +70,7 @@ func (s *Screen) Refresh(regs []image.Rectangle) error {
 // ---- TouchDispatcher ----
 type Handler struct {
 	id     int
-	btn    app.Tappable
+	btn    core.Tappable
 	action func()
 }
 
@@ -87,7 +88,7 @@ func OpenTouchDispatcher() (td *TouchDispatcher, err error) {
 	return
 }
 
-func (td *TouchDispatcher) AddTapHandler(btn app.Tappable, action func()) (id int) {
+func (td *TouchDispatcher) AddTapHandler(btn core.Tappable, action func()) (id int) {
 	td.count++
 	td.handlers = append(td.handlers, Handler{
 		id:     td.count,
