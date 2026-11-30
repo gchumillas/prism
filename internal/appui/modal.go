@@ -8,8 +8,8 @@ import (
 )
 
 type ModalContent interface {
-	Mount()
-	Unmount()
+	mount()
+	unmount()
 	Render(x, y int) (dirtyRegs []image.Rectangle)
 	Size() image.Point
 }
@@ -38,7 +38,7 @@ func (m *Modal[T]) Open() {
 	m.backdropId = m.env.Touch.AddTapHandler(backdropBtn, func() {})
 	_ = backdropBtn.AttachTo(m.backdrop)
 
-	m.content.Mount()
+	m.content.mount()
 
 	size := m.content.Size()
 	m.contentPos = image.Pt((b.Dx()-size.X)/2, (b.Dy()-size.Y)/2)
@@ -49,7 +49,7 @@ func (m *Modal[T]) Close() {
 	m.backdrop.Clear()
 	_ = m.env.Touch.RemoveTapHandler(m.backdropId)
 	m.panel.Clear()
-	m.content.Unmount()
+	m.content.unmount()
 }
 
 func (m *Modal[T]) Render() []image.Rectangle {

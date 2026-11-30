@@ -34,14 +34,14 @@ func NewApp(trackpad appui.TapDispatcher, screen Renderer, canvas *image.RGBA, f
 	a.vs.PaddingX = 100
 	a.vs.PaddingY = 50
 
-	btn := appui.NewToolButton(a.Env, "icons/pencil.png")
+	btn := a.NewToolButton("icons/pencil.png")
 	_ = btn.AttachTo(a.vs)
 	a.Touch.AddTapHandler(btn, func() {
 		a.ts.Open()
 		_ = a.Refresh()
 	})
 
-	a.ts = appui.NewToolSelectorDialog(a.Env, func(tsc *appui.ToolSelectorContent) {
+	a.ts = a.NewToolSelectorDialog(func(tsc *appui.ToolSelectorContent) {
 		if tsc.CurStyle != "" {
 			btn.SetStyle(tsc.CurStyle)
 		}
