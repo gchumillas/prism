@@ -2,7 +2,6 @@ package ui
 
 import (
 	"image"
-	"image/color"
 	"io"
 
 	"github.com/fogleman/gg"
@@ -40,19 +39,7 @@ func (ib *ImageButtonContent) Footprint() []uint64 {
 }
 
 func (ib *ImageButtonContent) Render(x, y int) (dirtyRegs []image.Rectangle) {
-	pos := image.Pt(x, y)
-	hb := image.Rectangle{Min: pos, Max: pos.Add(ib.size)}
-	lineWidth := 3
-	ib.canvas.SetLineWidth(float64(lineWidth))
-	ib.canvas.SetColor(color.Black)
-	ib.canvas.DrawRectangle(
-		float64(hb.Min.X), float64(hb.Min.Y),
-		float64(hb.Dx()), float64(hb.Dy()))
-	ib.canvas.Stroke()
-
-	dirtyReg := image.Rectangle{Min: hb.Min, Max: hb.Max}.Inset(-lineWidth/2 - 1)
-	dr := ib.img.Render(x+imgBtnPad.X, y+imgBtnPad.Y)
-	return append(dr, dirtyReg)
+	return ib.img.Render(x+imgBtnPad.X, y+imgBtnPad.Y)
 }
 
 func (ib *ImageButtonContent) Size() image.Point {
