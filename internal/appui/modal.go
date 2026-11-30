@@ -1,9 +1,9 @@
-package ui
+package appui
 
 import (
 	"image"
 
-	"github.com/gchumillas/prism/internal/core"
+	"github.com/gchumillas/prism/internal/ui"
 	prism "github.com/gchumillas/prism/ui"
 )
 
@@ -15,7 +15,7 @@ type ModalContent interface {
 }
 
 type Modal[T ModalContent] struct {
-	ctx        *core.Context
+	ctx        *Context
 	backdrop   *prism.Stack
 	panel      *prism.Stack
 	content    T
@@ -23,7 +23,7 @@ type Modal[T ModalContent] struct {
 	contentPos image.Point
 }
 
-func NewModal[T ModalContent](ctx *core.Context, content T) *Modal[T] {
+func NewModal[T ModalContent](ctx *Context, content T) *Modal[T] {
 	return &Modal[T]{
 		ctx:      ctx,
 		backdrop: prism.NewVStack(),
@@ -34,7 +34,7 @@ func NewModal[T ModalContent](ctx *core.Context, content T) *Modal[T] {
 
 func (m *Modal[T]) Open() {
 	b := m.ctx.Canvas.Bounds()
-	backdropBtn := prism.NewButton(NewRectangle(m.ctx.Canvas, b.Dx(), b.Dy(), WithFillColor(transparent)))
+	backdropBtn := prism.NewButton(ui.NewRectangle(m.ctx.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(transparent)))
 	m.backdropId = m.ctx.Touch.AddTapHandler(backdropBtn, func() {})
 	_ = backdropBtn.AttachTo(m.backdrop)
 
@@ -42,7 +42,7 @@ func (m *Modal[T]) Open() {
 
 	size := m.content.Size()
 	m.contentPos = image.Pt((b.Dx()-size.X)/2, (b.Dy()-size.Y)/2)
-	m.panel.Add(NewRectangle(m.ctx.Canvas, size.X, size.Y, WithFillColor(white), WithStrokeColor(black)))
+	m.panel.Add(ui.NewRectangle(m.ctx.Canvas, size.X, size.Y, ui.WithFillColor(white), ui.WithStrokeColor(black)))
 }
 
 func (m *Modal[T]) Close() {

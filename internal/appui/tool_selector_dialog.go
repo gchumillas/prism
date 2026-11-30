@@ -1,9 +1,9 @@
-package ui
+package appui
 
 import (
 	"image"
 
-	"github.com/gchumillas/prism/internal/core"
+	"github.com/gchumillas/prism/internal/ui"
 	prism "github.com/gchumillas/prism/ui"
 )
 
@@ -15,7 +15,7 @@ var availStyles = []string{
 }
 
 type ToolSelectorContent struct {
-	ctx            *core.Context
+	ctx            *Context
 	wrapper        *prism.Stack
 	onClose        func(*ToolSelectorContent)
 	closeId        int
@@ -23,7 +23,7 @@ type ToolSelectorContent struct {
 	CurStyle       string
 }
 
-func NewToolSelectorDialog(ctx *core.Context, onClose func(*ToolSelectorContent)) *Modal[*ToolSelectorContent] {
+func NewToolSelectorDialog(ctx *Context, onClose func(*ToolSelectorContent)) *Modal[*ToolSelectorContent] {
 	tsc := &ToolSelectorContent{ctx: ctx, onClose: onClose}
 	tsc.wrapper = prism.NewVStack()
 	tsc.wrapper.PaddingX = 25
@@ -43,7 +43,7 @@ func (tsc *ToolSelectorContent) Mount() {
 	}
 	_ = styles.AttachTo(tsc.wrapper)
 
-	closeBtn := NewLabelButton(tsc.ctx.Canvas, "Apply", 10)
+	closeBtn := ui.NewLabelButton(tsc.ctx.Canvas, "Apply", 10)
 	tsc.closeId = tsc.ctx.Touch.AddTapHandler(closeBtn, func() {
 		tsc.onClose(tsc)
 	})

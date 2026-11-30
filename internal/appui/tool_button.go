@@ -1,24 +1,24 @@
-package ui
+package appui
 
 import (
 	"bytes"
 
-	"github.com/gchumillas/prism/internal/core"
+	"github.com/gchumillas/prism/internal/ui"
 	prism "github.com/gchumillas/prism/ui"
 )
 
 type ToolButton struct {
 	*prism.Stack
-	ctx *core.Context
-	btn *prism.Button[*ImageButtonContent]
+	ctx *Context
+	btn *prism.Button[*ui.ImageButtonContent]
 }
 
-func NewToolButton(ctx *core.Context, name string) *ToolButton {
+func NewToolButton(ctx *Context, name string) *ToolButton {
 	tb := &ToolButton{ctx: ctx}
 	tb.Stack = prism.NewVStack()
 	// TODO: check for errors (affect others)
 	dat, _ := FS.ReadFile(name)
-	tb.btn, _ = LoadImageButtonFromPNG(ctx.Canvas, bytes.NewReader(dat))
+	tb.btn, _ = ui.LoadImageButtonFromPNG(ctx.Canvas, bytes.NewReader(dat))
 	_ = tb.btn.AttachTo(tb.Stack)
 	return tb
 }
@@ -26,7 +26,7 @@ func NewToolButton(ctx *core.Context, name string) *ToolButton {
 func (tb *ToolButton) SetStyle(name string) {
 	_ = tb.btn.DetachFrom(tb.Stack)
 	dat, _ := FS.ReadFile(name)
-	tb.btn, _ = LoadImageButtonFromPNG(tb.ctx.Canvas, bytes.NewReader(dat))
+	tb.btn, _ = ui.LoadImageButtonFromPNG(tb.ctx.Canvas, bytes.NewReader(dat))
 	_ = tb.btn.AttachTo(tb.Stack)
 }
 

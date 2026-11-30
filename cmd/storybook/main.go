@@ -6,24 +6,24 @@ import (
 	"os"
 
 	"github.com/gchumillas/prism/internal/app"
-	"github.com/gchumillas/prism/internal/core"
+	"github.com/gchumillas/prism/internal/appui"
 	"github.com/gchumillas/prism/internal/platform"
-	appui "github.com/gchumillas/prism/internal/ui"
-	"github.com/gchumillas/prism/ui"
+	"github.com/gchumillas/prism/internal/ui"
+	prism "github.com/gchumillas/prism/ui"
 )
 
 type Storybook struct {
 	canvas *image.RGBA
-	vs     *ui.Stack
+	vs     *prism.Stack
 	// physical devices
-	Touch    core.TapDispatcher
+	Touch    appui.TapDispatcher
 	Screen   app.Renderer
 	FontSize float64
 }
 
 func (sb *Storybook) Run() error {
-	sb.vs = ui.NewVStack()
-	btn := appui.NewLabelButton(sb.canvas, "Click me!", sb.FontSize)
+	sb.vs = prism.NewVStack()
+	btn := ui.NewLabelButton(sb.canvas, "Click me!", sb.FontSize)
 	_ = btn.AttachTo(sb.vs)
 
 	sb.Touch.AddTapHandler(btn, func() {
@@ -36,7 +36,7 @@ func (sb *Storybook) Run() error {
 
 func (sb *Storybook) Render() {
 	r := sb.canvas.Bounds()
-	appui.NewRectangle(sb.canvas, r.Dx(), r.Dy(), appui.WithFillColor(0xffffff_ff))
+	ui.NewRectangle(sb.canvas, r.Dx(), r.Dy(), ui.WithFillColor(0xffffff_ff))
 	sb.vs.Render(100, 200)
 }
 
