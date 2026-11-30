@@ -11,14 +11,14 @@ import (
 
 var imgBtnPad = image.Pt(5, 5)
 
-type ImageButton struct {
+type ImageButtonContent struct {
 	canvas *gg.Context
 	img    *ui.Image
 	size   image.Point
 }
 
-func LoadImageButtonFromPNG(c *image.RGBA, r io.Reader) (_ *ui.Button[*ImageButton], err error) {
-	ib := &ImageButton{canvas: gg.NewContextForRGBA(c)}
+func LoadImageButtonFromPNG(c *image.RGBA, r io.Reader) (_ *ui.Button[*ImageButtonContent], err error) {
+	ib := &ImageButtonContent{canvas: gg.NewContextForRGBA(c)}
 	if ib.img, err = ui.LoadImageFromPNG(c, r); err != nil {
 		return
 	}
@@ -26,8 +26,8 @@ func LoadImageButtonFromPNG(c *image.RGBA, r io.Reader) (_ *ui.Button[*ImageButt
 	return ui.NewButton(ib), nil
 }
 
-func LoadImageButtonFromJPEG(c *image.RGBA, r io.Reader) (_ *ui.Button[*ImageButton], err error) {
-	ib := &ImageButton{canvas: gg.NewContextForRGBA(c)}
+func LoadImageButtonFromJPEG(c *image.RGBA, r io.Reader) (_ *ui.Button[*ImageButtonContent], err error) {
+	ib := &ImageButtonContent{canvas: gg.NewContextForRGBA(c)}
 	if ib.img, err = ui.LoadImageFromJPEG(c, r); err != nil {
 		return
 	}
@@ -35,11 +35,11 @@ func LoadImageButtonFromJPEG(c *image.RGBA, r io.Reader) (_ *ui.Button[*ImageBut
 	return ui.NewButton(ib), nil
 }
 
-func (ib *ImageButton) Footprint() []uint64 {
+func (ib *ImageButtonContent) Footprint() []uint64 {
 	return ib.img.Footprint()
 }
 
-func (ib *ImageButton) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (ib *ImageButtonContent) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	pos := image.Pt(x, y)
 	hb := image.Rectangle{Min: pos, Max: pos.Add(ib.size)}
 	lineWidth := 3
@@ -55,6 +55,6 @@ func (ib *ImageButton) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	return append(dr, dirtyReg)
 }
 
-func (ib *ImageButton) Size() image.Point {
+func (ib *ImageButtonContent) Size() image.Point {
 	return ib.size
 }

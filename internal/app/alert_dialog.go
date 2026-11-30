@@ -19,7 +19,7 @@ func (adc *AlertDialog) Mount() {
 	adc.content.Add(prism.NewText(adc.app.Canvas, adc.text, adc.app.FontSize, 600))
 	btn := ui.NewLabelButton(adc.app.Canvas, "Close", adc.app.FontSize)
 	adc.closeId = adc.app.Touch.AddTapHandler(btn, adc.onClose)
-	btn.Widget().Width = adc.content.Size().X - 2*adc.content.PaddingX
+	btn.Content().Width = adc.content.Size().X - 2*adc.content.PaddingX
 	_ = btn.AttachTo(adc.content)
 }
 

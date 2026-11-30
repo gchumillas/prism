@@ -10,36 +10,36 @@ type buttonWrapper[T Widget] struct {
 }
 
 func (cb *buttonWrapper[T]) Render(x, y int) []image.Rectangle {
-	dirtyRegs := cb.widget.Render(x, y)
+	dirtyRegs := cb.content.Render(x, y)
 	pos := image.Pt(x, y)
 	cb.bounds = image.Rectangle{Min: pos, Max: pos.Add(cb.Size())}
 	return dirtyRegs
 }
 
 func (cb *buttonWrapper[T]) Size() image.Point {
-	return cb.widget.Size()
+	return cb.content.Size()
 }
 
 func (cb *buttonWrapper[T]) Footprint() []uint64 {
-	return cb.widget.Footprint()
+	return cb.content.Footprint()
 }
 
 type Button[T Widget] struct {
 	wrapper Widget
-	widget  T
+	content T
 	bounds  image.Rectangle
 }
 
-func NewButton[T Widget](w T) *Button[T] {
-	return &Button[T]{widget: w}
+func NewButton[T Widget](content T) *Button[T] {
+	return &Button[T]{content: content}
 }
 
 func (b *Button[T]) Contains(x, y int) bool {
 	return image.Pt(x, y).In(b.bounds)
 }
 
-func (b *Button[T]) Widget() T {
-	return b.widget
+func (b *Button[T]) Content() T {
+	return b.content
 }
 
 func (b *Button[T]) AttachTo(parent *Stack) error {
