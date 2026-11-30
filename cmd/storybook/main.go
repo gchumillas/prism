@@ -35,7 +35,7 @@ func (sb *Storybook) Run() error {
 
 func (sb *Storybook) Render() {
 	r := sb.canvas.Bounds()
-	appui.NewRectangle(sb.canvas, r.Dx(), r.Dy(), appui.WithFillColor(app.White))
+	appui.NewRectangle(sb.canvas, r.Dx(), r.Dy(), appui.WithFillColor(0xffffff_ff))
 	sb.vs.Render(100, 200)
 }
 

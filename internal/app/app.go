@@ -12,16 +12,9 @@ import (
 var FS embed.FS
 
 const (
-	Black       = uint32(0x000000_ff)
-	White       = uint32(0xffffff_ff)
-	Transparent = uint32(0x000000_00)
-)
-
-const (
-	Pencil = iota
-	FeltPen
-	FountainPen
-	Highlighter
+	black       = uint32(0x000000_ff)
+	white       = uint32(0xffffff_ff)
+	transparent = uint32(0x000000_00)
 )
 
 type Renderer interface {
@@ -39,39 +32,39 @@ type TapDispatcher interface {
 }
 
 type App struct {
-	Touch    TapDispatcher
-	Screen   Renderer
-	Canvas   *image.RGBA
-	FontSize float64
+	touch    TapDispatcher
+	screen   Renderer
+	canvas   *image.RGBA
+	fontSize float64
 
 	vs *prism.Stack
-	ts *Modal[*toolSelectorContent]
+	ts *modal[*toolSelectorContent]
 }
 
 func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
 	a := &App{
-		Touch:    trackpad,
-		Screen:   screen,
-		Canvas:   canvas,
-		FontSize: fontSize,
+		touch:    trackpad,
+		screen:   screen,
+		canvas:   canvas,
+		fontSize: fontSize,
 	}
 
 	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100
 	a.vs.PaddingY = 50
 
-	btn := a.NewToolButton("icons/pencil.png")
+	btn := a.newToolButton("icons/pencil.png")
 	_ = btn.AttachTo(a.vs)
-	a.Touch.AddTapHandler(btn, func() {
-		a.ts.Open()
+	a.touch.AddTapHandler(btn, func() {
+		a.ts.open()
 		_ = a.Refresh()
 	})
 
 	a.ts = a.newToolSelectorDialog(func(tsc *toolSelectorContent) {
 		if tsc.curStyle != "" {
-			btn.SetStyle(tsc.curStyle)
+			btn.setStyle(tsc.curStyle)
 		}
-		a.ts.Close()
+		a.ts.close()
 		_ = a.Refresh()
 	})
 
@@ -80,17 +73,17 @@ func NewApp(trackpad TapDispatcher, screen Renderer, canvas *image.RGBA, fontSiz
 
 func (a *App) Refresh() error {
 	// clear the canvas
-	b := a.Canvas.Bounds()
-	bg := ui.NewRectangle(a.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(White))
+	b := a.canvas.Bounds()
+	bg := ui.NewRectangle(a.canvas, b.Dx(), b.Dy(), ui.WithFillColor(white))
 	bg.Render(0, 0)
 
 	var dirtyRegs []image.Rectangle
 	regs := a.vs.Render(50, 100)
 	dirtyRegs = append(dirtyRegs, regs...)
 
-	regs = a.ts.Render()
+	regs = a.ts.render()
 	dirtyRegs = append(dirtyRegs, regs...)
 
 	dirtyRegs = prism.CombineRegions(dirtyRegs)
-	return a.Screen.Refresh(dirtyRegs)
+	return a.screen.Refresh(dirtyRegs)
 }

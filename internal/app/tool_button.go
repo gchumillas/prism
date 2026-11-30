@@ -6,30 +6,30 @@ import (
 	prism "github.com/gchumillas/prism/ui"
 )
 
-type ToolButton struct {
+type toolButton struct {
 	*prism.Stack
 	app *App
 	btn *prism.Button[*prism.Image]
 }
 
-func (a *App) NewToolButton(name string) *ToolButton {
-	tb := &ToolButton{app: a}
+func (a *App) newToolButton(name string) *toolButton {
+	tb := &toolButton{app: a}
 	tb.Stack = prism.NewVStack()
 	dat, _ := FS.ReadFile(name)
-	img, _ := prism.LoadImageFromPNG(a.Canvas, bytes.NewReader(dat))
+	img, _ := prism.LoadImageFromPNG(a.canvas, bytes.NewReader(dat))
 	tb.btn = prism.NewButton(img)
 	_ = tb.btn.AttachTo(tb.Stack)
 	return tb
 }
 
-func (tb *ToolButton) SetStyle(name string) {
+func (tb *toolButton) setStyle(name string) {
 	_ = tb.btn.DetachFrom(tb.Stack)
 	dat, _ := FS.ReadFile(name)
-	img, _ := prism.LoadImageFromPNG(tb.app.Canvas, bytes.NewReader(dat))
+	img, _ := prism.LoadImageFromPNG(tb.app.canvas, bytes.NewReader(dat))
 	tb.btn = prism.NewButton(img)
 	_ = tb.btn.AttachTo(tb.Stack)
 }
 
-func (tb *ToolButton) Contains(x, y int) bool {
+func (tb *toolButton) Contains(x, y int) bool {
 	return tb.btn.Contains(x, y)
 }
