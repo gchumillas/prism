@@ -1,5 +1,10 @@
 package ui
 
+import "embed"
+
+//go:embed icons/*.png
+var FS embed.FS
+
 type (
 	WithFillColor   uint32
 	WithStrokeColor uint32
