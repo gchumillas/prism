@@ -10,25 +10,25 @@ import (
 
 var labelBtnPad = image.Point{38, 19}
 
-type labelButtonWidget struct {
+type LabelButtonContent struct {
 	canvas *gg.Context
 	label  *ui.Label
 	size   image.Point
 	Width  int
 }
 
-func NewLabelButton(c *image.RGBA, text string, fontSize float64) *ui.Button[*labelButtonWidget] {
-	lbw := &labelButtonWidget{canvas: gg.NewContextForRGBA(c)}
+func NewLabelButton(c *image.RGBA, text string, fontSize float64) *ui.Button[*LabelButtonContent] {
+	lbw := &LabelButtonContent{canvas: gg.NewContextForRGBA(c)}
 	lbw.label = ui.NewLabel(c, text, fontSize)
 	lbw.size = lbw.label.Size().Add(labelBtnPad.Mul(2))
 	return ui.NewButton(lbw)
 }
 
-func (lbw *labelButtonWidget) Footprint() []uint64 {
+func (lbw *LabelButtonContent) Footprint() []uint64 {
 	return append([]uint64{uint64(lbw.Width)}, lbw.label.Footprint()...)
 }
 
-func (lbw *labelButtonWidget) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (lbw *LabelButtonContent) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	pos := image.Pt(x, y)
 	hb := image.Rectangle{Min: pos, Max: pos.Add(lbw.Size())}
 	lineWidth := 3
@@ -46,7 +46,7 @@ func (lbw *labelButtonWidget) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	return append(dr, dirtyReg)
 }
 
-func (lbw *labelButtonWidget) Size() image.Point {
+func (lbw *LabelButtonContent) Size() image.Point {
 	size := lbw.size
 	size.X = max(lbw.Width, lbw.size.X)
 	return size
