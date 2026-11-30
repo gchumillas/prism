@@ -5,14 +5,13 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/gchumillas/prism/internal/app"
 	appui "github.com/gchumillas/prism/internal/ui"
 	"github.com/stretchr/testify/require"
 )
 
 func TestRectangle_Size(t *testing.T) {
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	r := appui.NewRectangle(c, 100, 50, appui.WithFillColor(app.White))
+	r := appui.NewRectangle(c, 100, 50, appui.WithFillColor(white))
 	size := r.Size()
 	require.Equal(t, image.Pt(100, 50), size)
 }
@@ -27,12 +26,12 @@ func TestRectangle_Footprint(t *testing.T) {
 		name   string
 		shapes [2]shape
 	}{
-		{"change fill color", [2]shape{{100, 50, app.White, app.Black, 3}, {100, 50, app.Black, app.Black, 3}}},
-		{"change stroke color", [2]shape{{100, 50, app.White, app.Black, 3}, {100, 50, app.White, app.White, 3}}},
-		{"change line width", [2]shape{{100, 50, app.White, app.Black, 3}, {100, 50, app.White, app.Black, 5}}},
-		{"change width", [2]shape{{100, 50, app.White, app.Black, 3}, {50, 50, app.White, app.Black, 3}}},
-		{"change height", [2]shape{{100, 50, app.White, app.Black, 3}, {100, 100, app.White, app.Black, 3}}},
-		{"change all", [2]shape{{50, 100, app.White, app.Black, 3}, {100, 50, app.Black, app.Black, 3}}},
+		{"change fill color", [2]shape{{100, 50, white, black, 3}, {100, 50, black, black, 3}}},
+		{"change stroke color", [2]shape{{100, 50, white, black, 3}, {100, 50, white, white, 3}}},
+		{"change line width", [2]shape{{100, 50, white, black, 3}, {100, 50, white, black, 5}}},
+		{"change width", [2]shape{{100, 50, white, black, 3}, {50, 50, white, black, 3}}},
+		{"change height", [2]shape{{100, 50, white, black, 3}, {100, 100, white, black, 3}}},
+		{"change all", [2]shape{{50, 100, white, black, 3}, {100, 50, black, black, 3}}},
 	}
 
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))

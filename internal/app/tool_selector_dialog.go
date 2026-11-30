@@ -23,47 +23,47 @@ type toolSelectorContent struct {
 	curStyle       string
 }
 
-func (a *App) newToolSelectorDialog(onClose func(*toolSelectorContent)) *Modal[*toolSelectorContent] {
+func (a *App) newToolSelectorDialog(onClose func(*toolSelectorContent)) *modal[*toolSelectorContent] {
 	tsc := &toolSelectorContent{app: a, onClose: onClose}
 	tsc.wrapper = prism.NewVStack()
 	tsc.wrapper.PaddingX = 25
 	tsc.wrapper.PaddingY = 25
 	tsc.wrapper.Gap = 25
-	return NewModal(a, tsc)
+	return newModal(a, tsc)
 }
 
-func (tsc *toolSelectorContent) Mount() {
+func (tsc *toolSelectorContent) mount() {
 	styles := prism.NewHStack()
 	styles.Gap = 25
 	for _, style := range availStyles {
-		btn := tsc.app.NewToolButton(style)
-		id := tsc.app.Touch.AddTapHandler(btn, func() { tsc.curStyle = style })
+		btn := tsc.app.newToolButton(style)
+		id := tsc.app.touch.AddTapHandler(btn, func() { tsc.curStyle = style })
 		tsc.selectStyleIds = append(tsc.selectStyleIds, id)
 		_ = btn.AttachTo(styles)
 	}
 	_ = styles.AttachTo(tsc.wrapper)
 
-	closeBtn := ui.NewLabelButton(tsc.app.Canvas, "Apply", 10)
-	tsc.closeId = tsc.app.Touch.AddTapHandler(closeBtn, func() {
+	closeBtn := ui.NewLabelButton(tsc.app.canvas, "Apply", 10)
+	tsc.closeId = tsc.app.touch.AddTapHandler(closeBtn, func() {
 		tsc.onClose(tsc)
 	})
 	_ = closeBtn.AttachTo(tsc.wrapper)
 }
 
-func (tsc *toolSelectorContent) Unmount() {
+func (tsc *toolSelectorContent) unmount() {
 	for _, id := range tsc.selectStyleIds {
-		_ = tsc.app.Touch.RemoveTapHandler(id)
+		_ = tsc.app.touch.RemoveTapHandler(id)
 	}
 	tsc.selectStyleIds = tsc.selectStyleIds[:0]
 
-	_ = tsc.app.Touch.RemoveTapHandler(tsc.closeId)
+	_ = tsc.app.touch.RemoveTapHandler(tsc.closeId)
 	tsc.wrapper.Clear()
 }
 
-func (tsc *toolSelectorContent) Render(x, y int) []image.Rectangle {
+func (tsc *toolSelectorContent) render(x, y int) []image.Rectangle {
 	return tsc.wrapper.Render(x, y)
 }
 
-func (tsc *toolSelectorContent) Size() image.Point {
+func (tsc *toolSelectorContent) size() image.Point {
 	return tsc.wrapper.Size()
 }

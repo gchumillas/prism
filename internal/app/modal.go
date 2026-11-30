@@ -7,14 +7,14 @@ import (
 	prism "github.com/gchumillas/prism/ui"
 )
 
-type ModalContent interface {
-	Mount()
-	Unmount()
-	Render(x, y int) (dirtyRegs []image.Rectangle)
-	Size() image.Point
+type modalContent interface {
+	mount()
+	unmount()
+	render(x, y int) (dirtyRegs []image.Rectangle)
+	size() image.Point
 }
 
-type Modal[T ModalContent] struct {
+type modal[T modalContent] struct {
 	app        *App
 	backdrop   *prism.Stack
 	panel      *prism.Stack
@@ -23,8 +23,8 @@ type Modal[T ModalContent] struct {
 	contentPos image.Point
 }
 
-func NewModal[T ModalContent](a *App, content T) *Modal[T] {
-	return &Modal[T]{
+func newModal[T modalContent](a *App, content T) *modal[T] {
+	return &modal[T]{
 		app:      a,
 		backdrop: prism.NewVStack(),
 		panel:    prism.NewVStack(),
@@ -32,34 +32,30 @@ func NewModal[T ModalContent](a *App, content T) *Modal[T] {
 	}
 }
 
-func (m *Modal[T]) Content() T {
-	return m.content
-}
-
-func (m *Modal[T]) Open() {
-	b := m.app.Canvas.Bounds()
-	backdropBtn := prism.NewButton(ui.NewRectangle(m.app.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(Transparent)))
-	m.backdropId = m.app.Touch.AddTapHandler(backdropBtn, func() {})
+func (m *modal[T]) open() {
+	b := m.app.canvas.Bounds()
+	backdropBtn := prism.NewButton(ui.NewRectangle(m.app.canvas, b.Dx(), b.Dy(), ui.WithFillColor(transparent)))
+	m.backdropId = m.app.touch.AddTapHandler(backdropBtn, func() {})
 	_ = backdropBtn.AttachTo(m.backdrop)
 
-	m.content.Mount()
+	m.content.mount()
 
-	size := m.content.Size()
+	size := m.content.size()
 	m.contentPos = image.Pt((b.Dx()-size.X)/2, (b.Dy()-size.Y)/2)
-	m.panel.Add(ui.NewRectangle(m.app.Canvas, size.X, size.Y, ui.WithFillColor(White), ui.WithStrokeColor(Black)))
+	m.panel.Add(ui.NewRectangle(m.app.canvas, size.X, size.Y, ui.WithFillColor(white), ui.WithStrokeColor(black)))
 }
 
-func (m *Modal[T]) Close() {
+func (m *modal[T]) close() {
 	m.backdrop.Clear()
-	_ = m.app.Touch.RemoveTapHandler(m.backdropId)
+	_ = m.app.touch.RemoveTapHandler(m.backdropId)
 	m.panel.Clear()
-	m.content.Unmount()
+	m.content.unmount()
 }
 
-func (m *Modal[T]) Render() []image.Rectangle {
+func (m *modal[T]) render() []image.Rectangle {
 	x, y := m.contentPos.X, m.contentPos.Y
 	m.backdrop.Render(0, 0)
 	dirtyRegs := m.panel.Render(x, y)
-	dirtyRegs = append(dirtyRegs, m.content.Render(x, y)...)
+	dirtyRegs = append(dirtyRegs, m.content.render(x, y)...)
 	return prism.CombineRegions(dirtyRegs)
 }
