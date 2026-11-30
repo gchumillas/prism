@@ -1,16 +1,12 @@
 package app
 
 import (
-	"embed"
 	"image"
 
 	"github.com/gchumillas/prism/internal/core"
 	"github.com/gchumillas/prism/internal/ui"
 	prism "github.com/gchumillas/prism/ui"
 )
-
-//go:embed icons/*.png
-var FS embed.FS
 
 const (
 	black       = uint32(0x000000_ff)
@@ -23,31 +19,31 @@ type Renderer interface {
 }
 
 type App struct {
-	core.Context
+	*core.Context
 	screen   Renderer
 	fontSize float64
 	vs       *prism.Stack
-	ts       *ui.Modal[*toolSelectorContent]
+	ts       *ui.Modal[*ui.ToolSelectorContent]
 }
 
 func NewApp(trackpad core.TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
 	a := &App{screen: screen, fontSize: fontSize}
-	a.Context = core.Context{Touch: trackpad, Canvas: canvas}
+	a.Context = &core.Context{Touch: trackpad, Canvas: canvas}
 
 	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100
 	a.vs.PaddingY = 50
 
-	btn := a.newToolButton("icons/pencil.png")
+	btn := ui.NewToolButton(a.Context, "icons/pencil.png")
 	_ = btn.AttachTo(a.vs)
 	a.Touch.AddTapHandler(btn, func() {
 		a.ts.Open()
 		_ = a.Refresh()
 	})
 
-	a.ts = a.newToolSelectorDialog(func(tsc *toolSelectorContent) {
-		if tsc.curStyle != "" {
-			btn.setStyle(tsc.curStyle)
+	a.ts = ui.NewToolSelectorDialog(a.Context, func(tsc *ui.ToolSelectorContent) {
+		if tsc.CurStyle != "" {
+			btn.SetStyle(tsc.CurStyle)
 		}
 		a.ts.Close()
 		_ = a.Refresh()
