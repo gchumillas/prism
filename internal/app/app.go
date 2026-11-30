@@ -3,7 +3,7 @@ package app
 import (
 	"image"
 
-	"github.com/gchumillas/prism/internal/core"
+	"github.com/gchumillas/prism/internal/appui"
 	"github.com/gchumillas/prism/internal/ui"
 	prism "github.com/gchumillas/prism/ui"
 )
@@ -19,29 +19,29 @@ type Renderer interface {
 }
 
 type App struct {
-	*core.Context
+	*appui.Context
 	screen   Renderer
 	fontSize float64
 	vs       *prism.Stack
-	ts       *ui.Modal[*ui.ToolSelectorContent]
+	ts       *appui.Modal[*appui.ToolSelectorContent]
 }
 
-func NewApp(trackpad core.TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
+func NewApp(trackpad appui.TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
 	a := &App{screen: screen, fontSize: fontSize}
-	a.Context = &core.Context{Touch: trackpad, Canvas: canvas}
+	a.Context = &appui.Context{Touch: trackpad, Canvas: canvas}
 
 	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100
 	a.vs.PaddingY = 50
 
-	btn := ui.NewToolButton(a.Context, "icons/pencil.png")
+	btn := appui.NewToolButton(a.Context, "icons/pencil.png")
 	_ = btn.AttachTo(a.vs)
 	a.Touch.AddTapHandler(btn, func() {
 		a.ts.Open()
 		_ = a.Refresh()
 	})
 
-	a.ts = ui.NewToolSelectorDialog(a.Context, func(tsc *ui.ToolSelectorContent) {
+	a.ts = appui.NewToolSelectorDialog(a.Context, func(tsc *appui.ToolSelectorContent) {
 		if tsc.CurStyle != "" {
 			btn.SetStyle(tsc.CurStyle)
 		}
