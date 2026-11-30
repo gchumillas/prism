@@ -9,6 +9,7 @@ import (
 	"syscall/js"
 
 	"github.com/gchumillas/prism/internal/app"
+	"github.com/gchumillas/prism/internal/core"
 )
 
 const (
@@ -22,7 +23,7 @@ var (
 )
 
 type Env struct {
-	Touch    app.TapDispatcher
+	Touch    core.TapDispatcher
 	Screen   app.Renderer
 	Canvas   *image.RGBA
 	FontSize float64
@@ -87,7 +88,7 @@ func (s *Screen) Refresh(regs []image.Rectangle) error {
 // ---- TouchDispatcher ---- //
 type Handler struct {
 	id     int
-	btn    app.Tappable
+	btn    core.Tappable
 	action func()
 }
 
@@ -106,7 +107,7 @@ func (t *TouchDispatcher) Tap(x, y int) {
 	}
 }
 
-func (t *TouchDispatcher) AddTapHandler(btn app.Tappable, action func()) int {
+func (t *TouchDispatcher) AddTapHandler(btn core.Tappable, action func()) int {
 	t.count++
 	t.handlers = append(t.handlers, Handler{
 		id:     t.count,

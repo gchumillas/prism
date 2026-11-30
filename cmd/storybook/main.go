@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/gchumillas/prism/internal/app"
+	"github.com/gchumillas/prism/internal/core"
 	"github.com/gchumillas/prism/internal/platform"
 	appui "github.com/gchumillas/prism/internal/ui"
 	"github.com/gchumillas/prism/ui"
@@ -15,7 +16,7 @@ type Storybook struct {
 	canvas *image.RGBA
 	vs     *ui.Stack
 	// physical devices
-	Touch    app.TapDispatcher
+	Touch    core.TapDispatcher
 	Screen   app.Renderer
 	FontSize float64
 }
