@@ -13,12 +13,12 @@ type ToolButton struct {
 	btn *prism.Button[*ui.ImageButtonContent]
 }
 
-func NewToolButton(env *Env, name string) *ToolButton {
-	tb := &ToolButton{env: env}
+func (e *Env) NewToolButton(name string) *ToolButton {
+	tb := &ToolButton{env: e}
 	tb.Stack = prism.NewVStack()
 	// TODO: check for errors (affect others)
 	dat, _ := FS.ReadFile(name)
-	tb.btn, _ = ui.LoadImageButtonFromPNG(env.Canvas, bytes.NewReader(dat))
+	tb.btn, _ = ui.LoadImageButtonFromPNG(e.Canvas, bytes.NewReader(dat))
 	_ = tb.btn.AttachTo(tb.Stack)
 	return tb
 }

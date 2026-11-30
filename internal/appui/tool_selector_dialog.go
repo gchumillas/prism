@@ -23,20 +23,20 @@ type ToolSelectorContent struct {
 	CurStyle       string
 }
 
-func NewToolSelectorDialog(env *Env, onClose func(*ToolSelectorContent)) *Modal[*ToolSelectorContent] {
-	tsc := &ToolSelectorContent{env: env, onClose: onClose}
+func (e *Env) NewToolSelectorDialog(onClose func(*ToolSelectorContent)) *Modal[*ToolSelectorContent] {
+	tsc := &ToolSelectorContent{env: e, onClose: onClose}
 	tsc.wrapper = prism.NewVStack()
 	tsc.wrapper.PaddingX = 25
 	tsc.wrapper.PaddingY = 25
 	tsc.wrapper.Gap = 25
-	return NewModal(env, tsc)
+	return NewModal(e, tsc)
 }
 
 func (tsc *ToolSelectorContent) Mount() {
 	styles := prism.NewHStack()
 	styles.Gap = 25
 	for _, style := range availStyles {
-		btn := NewToolButton(tsc.env, style)
+		btn := tsc.env.NewToolButton(style)
 		id := tsc.env.Touch.AddTapHandler(btn, func() { tsc.CurStyle = style })
 		tsc.selectStyleIds = append(tsc.selectStyleIds, id)
 		_ = btn.AttachTo(styles)
