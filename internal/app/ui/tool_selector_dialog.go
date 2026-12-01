@@ -15,12 +15,11 @@ var availStyles = []string{
 }
 
 type ToolSelectorContent struct {
-	env            *Env
-	wrapper        *prism.Stack
-	onClose        func(*ToolSelectorContent)
-	closeId        int
-	selectStyleIds []int
-	CurStyle       string
+	env      *Env
+	wrapper  *prism.Stack
+	th       *TapHandler
+	onClose  func(*ToolSelectorContent)
+	CurStyle string
 }
 
 func (e *Env) NewToolSelectorDialog(onClose func(*ToolSelectorContent)) *Modal[*ToolSelectorContent] {
@@ -29,6 +28,7 @@ func (e *Env) NewToolSelectorDialog(onClose func(*ToolSelectorContent)) *Modal[*
 	tsc.wrapper.PaddingX = 25
 	tsc.wrapper.PaddingY = 25
 	tsc.wrapper.Gap = 25
+	tsc.th = NewTapHandler(e.Touch)
 	return NewModal(e, tsc)
 }
 
@@ -37,26 +37,18 @@ func (tsc *ToolSelectorContent) mount() {
 	styles.Gap = 25
 	for _, style := range availStyles {
 		btn := tsc.env.NewToolButton(style)
-		id := tsc.env.Touch.AddTapHandler(btn, func() { tsc.CurStyle = style })
-		tsc.selectStyleIds = append(tsc.selectStyleIds, id)
+		tsc.th.AddHandler(btn, func() { tsc.CurStyle = style })
 		_ = btn.AttachTo(styles)
 	}
 	_ = styles.AttachTo(tsc.wrapper)
 
 	closeBtn := ui.NewLabelButton(tsc.env.Canvas, "Apply", 10)
-	tsc.closeId = tsc.env.Touch.AddTapHandler(closeBtn, func() {
-		tsc.onClose(tsc)
-	})
+	tsc.th.AddHandler(closeBtn, func() { tsc.onClose(tsc) })
 	_ = closeBtn.AttachTo(tsc.wrapper)
 }
 
 func (tsc *ToolSelectorContent) unmount() {
-	for _, id := range tsc.selectStyleIds {
-		_ = tsc.env.Touch.RemoveTapHandler(id)
-	}
-	tsc.selectStyleIds = tsc.selectStyleIds[:0]
-
-	_ = tsc.env.Touch.RemoveTapHandler(tsc.closeId)
+	tsc.th.Clear()
 	tsc.wrapper.Clear()
 }
 

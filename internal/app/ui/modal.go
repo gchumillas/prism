@@ -16,16 +16,17 @@ type ModalContent interface {
 
 type Modal[T ModalContent] struct {
 	env        *Env
+	th         *TapHandler
 	backdrop   *prism.Stack
 	panel      *prism.Stack
 	content    T
-	backdropId int
 	contentPos image.Point
 }
 
 func NewModal[T ModalContent](env *Env, content T) *Modal[T] {
 	return &Modal[T]{
 		env:      env,
+		th:       NewTapHandler(env.Touch),
 		backdrop: prism.NewVStack(),
 		panel:    prism.NewVStack(),
 		content:  content,
@@ -35,7 +36,7 @@ func NewModal[T ModalContent](env *Env, content T) *Modal[T] {
 func (m *Modal[T]) Open() {
 	b := m.env.Canvas.Bounds()
 	backdropBtn := prism.NewButton(ui.NewRectangle(m.env.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(transparent)))
-	m.backdropId = m.env.Touch.AddTapHandler(backdropBtn, func() {})
+	m.th.AddHandler(backdropBtn, func() {})
 	_ = backdropBtn.AttachTo(m.backdrop)
 
 	m.content.mount()
@@ -47,7 +48,7 @@ func (m *Modal[T]) Open() {
 
 func (m *Modal[T]) Close() {
 	m.backdrop.Clear()
-	_ = m.env.Touch.RemoveTapHandler(m.backdropId)
+	m.th.Clear()
 	m.panel.Clear()
 	m.content.unmount()
 }
