@@ -18,7 +18,7 @@ var availStyles = []string{
 type ToolSelectorContent struct {
 	env      *Env
 	wrapper  *prism.Stack
-	th       platform.TapHandler
+	th       *platform.TouchHandler
 	onClose  func(*ToolSelectorContent)
 	CurStyle string
 }
