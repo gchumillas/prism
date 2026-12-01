@@ -15,7 +15,7 @@ type Storybook struct {
 	canvas *image.RGBA
 	vs     *prism.Stack
 	// physical devices
-	Touch    *platform.TouchDispatcher
+	Trackpad *platform.Trackpad
 	Screen   app.Renderer
 	FontSize float64
 }
@@ -25,7 +25,7 @@ func (sb *Storybook) Run() error {
 	btn := ui.NewLabelButton(sb.canvas, "Click me!", sb.FontSize)
 	_ = btn.AttachTo(sb.vs)
 
-	th := sb.Touch.NewTapHandler()
+	th := sb.Trackpad.NewTapHandler()
 	th.AddHandler(btn, func() {
 		fmt.Println("clicked!")
 	})
@@ -55,7 +55,7 @@ func main() {
 
 	sb := &Storybook{
 		canvas:   env.Canvas,
-		Touch:    env.Touch,
+		Trackpad: env.Trackpad,
 		Screen:   env.Screen,
 		FontSize: env.FontSize,
 	}
@@ -65,5 +65,5 @@ func main() {
 		os.Exit(1)
 	}
 
-	env.Touch.Listen()
+	env.Trackpad.Listen()
 }

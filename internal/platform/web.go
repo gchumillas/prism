@@ -20,7 +20,7 @@ var (
 )
 
 type Env struct {
-	Touch    *TouchDispatcher
+	Trackpad *Trackpad
 	Screen   *Screen
 	Canvas   *image.RGBA
 	FontSize float64
@@ -30,14 +30,14 @@ func LoadRuntime() (*Env, error) {
 	env := make(chan *Env)
 
 	canvas := image.NewRGBA(image.Rect(0, 0, canvasWidth, canvasHeight))
-	td := &TouchDispatcher{}
+	td := &Trackpad{}
 	ws := &Screen{Canvas: canvas}
 
 	syncCanvas = js.FuncOf(func(this js.Value, args []js.Value) any {
 		js.CopyBytesToGo(canvas.Pix, args[0])
 		ws.RefreshCb = args[1]
 		env <- &Env{
-			Touch:    td,
+			Trackpad: td,
 			Screen:   ws,
 			Canvas:   canvas,
 			FontSize: 10,
@@ -82,24 +82,24 @@ func (s *Screen) Refresh(regs []image.Rectangle) error {
 	return nil
 }
 
-// ---- TouchDispatcher ---- //
+// ---- Trackpad ---- //
 type Handler struct {
 	id     int
 	btn    Button
 	action func()
 }
 
-type TouchDispatcher struct {
+type Trackpad struct {
 	handlers []Handler
 	count    int
 }
 
 type TouchHandler struct {
-	td         *TouchDispatcher
+	td         *Trackpad
 	handlerIds []int
 }
 
-func (td *TouchDispatcher) NewTapHandler() *TouchHandler {
+func (td *Trackpad) NewTapHandler() *TouchHandler {
 	return &TouchHandler{td: td}
 }
 
@@ -124,7 +124,7 @@ func (th *TouchHandler) Clear() {
 	th.handlerIds = th.handlerIds[:0]
 }
 
-func (t *TouchDispatcher) Tap(x, y int) {
+func (t *Trackpad) Tap(x, y int) {
 	for i := len(t.handlers) - 1; i >= 0; i-- {
 		h := &t.handlers[i]
 		if h.btn.Contains(x, y) {
@@ -134,7 +134,7 @@ func (t *TouchDispatcher) Tap(x, y int) {
 	}
 }
 
-func (t *TouchDispatcher) addHandler(btn Button, action func()) int {
+func (t *Trackpad) addHandler(btn Button, action func()) int {
 	t.count++
 	t.handlers = append(t.handlers, Handler{
 		id:     t.count,
@@ -144,7 +144,7 @@ func (t *TouchDispatcher) addHandler(btn Button, action func()) int {
 	return t.count
 }
 
-func (t *TouchDispatcher) removeHandler(id int) error {
+func (t *Trackpad) removeHandler(id int) error {
 	for i, h := range t.handlers {
 		if h.id == id {
 			t.handlers = slices.Delete(t.handlers, i, i+1)
@@ -154,6 +154,6 @@ func (t *TouchDispatcher) removeHandler(id int) error {
 	return errors.New("handler ID not found")
 }
 
-func (td *TouchDispatcher) Listen() {
+func (td *Trackpad) Listen() {
 	select {}
 }
