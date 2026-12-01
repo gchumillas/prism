@@ -17,7 +17,7 @@ type ModalContent interface {
 
 type Modal[T ModalContent] struct {
 	env        *Env
-	th         platform.TapHandler
+	th         *platform.TouchHandler
 	backdrop   *prism.Stack
 	panel      *prism.Stack
 	content    T

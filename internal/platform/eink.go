@@ -12,8 +12,8 @@ import (
 )
 
 type Env struct {
-	Touch    TapDispatcher
-	Screen   Refresher
+	Touch    *TouchDispatcher
+	Screen   *Screen
 	Canvas   *image.RGBA
 	FontSize float64
 }
@@ -68,7 +68,7 @@ func (s *Screen) Refresh(regs []image.Rectangle) error {
 // ---- TouchDispatcher ----
 type Handler struct {
 	id     int
-	btn    Tappable
+	btn    Button
 	action func()
 }
 
@@ -83,11 +83,11 @@ type TouchHandler struct {
 	handlerIds []int
 }
 
-func (td *TouchDispatcher) NewTapHandler() TapHandler {
+func (td *TouchDispatcher) NewTapHandler() *TouchHandler {
 	return &TouchHandler{td: td}
 }
 
-func (th *TouchHandler) AddHandler(btn Tappable, handler func()) (handlerId int) {
+func (th *TouchHandler) AddHandler(btn Button, handler func()) (handlerId int) {
 	handlerId = th.td.addHandler(btn, handler)
 	th.handlerIds = append(th.handlerIds, handlerId)
 	return handlerId
@@ -116,7 +116,7 @@ func OpenTouchDispatcher() (td *TouchDispatcher, err error) {
 	return
 }
 
-func (td *TouchDispatcher) addHandler(btn Tappable, action func()) (id int) {
+func (td *TouchDispatcher) addHandler(btn Button, action func()) (id int) {
 	td.count++
 	td.handlers = append(td.handlers, Handler{
 		id:     td.count,

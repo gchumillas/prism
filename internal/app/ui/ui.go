@@ -17,6 +17,6 @@ const (
 )
 
 type Env struct {
-	Touch  platform.TapDispatcher
+	Touch  *platform.TouchDispatcher
 	Canvas *image.RGBA
 }

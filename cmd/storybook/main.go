@@ -15,7 +15,7 @@ type Storybook struct {
 	canvas *image.RGBA
 	vs     *prism.Stack
 	// physical devices
-	Touch    platform.TapDispatcher
+	Touch    *platform.TouchDispatcher
 	Screen   app.Renderer
 	FontSize float64
 }

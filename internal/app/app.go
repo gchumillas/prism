@@ -27,7 +27,7 @@ type App struct {
 	ts       *appui.Modal[*appui.ToolSelectorContent]
 }
 
-func NewApp(trackpad platform.TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
+func NewApp(trackpad *platform.TouchDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
 	a := &App{screen: screen, fontSize: fontSize}
 	a.Env = &appui.Env{Touch: trackpad, Canvas: canvas}
 	th := trackpad.NewTapHandler()
