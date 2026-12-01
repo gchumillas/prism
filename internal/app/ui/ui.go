@@ -3,6 +3,8 @@ package ui
 import (
 	"embed"
 	"image"
+
+	"github.com/gchumillas/prism/internal/platform"
 )
 
 //go:embed icons/*.png
@@ -14,22 +16,7 @@ const (
 	transparent = uint32(0x000000_00)
 )
 
-type Tappable interface {
-	Contains(x, y int) bool
-}
-
-type TapHandler interface {
-	AddHandler(btn Tappable, handler func()) (handlerId int)
-	RemoveHandler(handlerId int) error
-	Clear()
-}
-
-type TapDispatcher interface {
-	NewTapHandler() TapHandler
-	Listen()
-}
-
 type Env struct {
-	Touch  TapDispatcher
+	Touch  platform.TapDispatcher
 	Canvas *image.RGBA
 }

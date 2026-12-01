@@ -4,6 +4,7 @@ import (
 	"image"
 
 	appui "github.com/gchumillas/prism/internal/app/ui"
+	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
 	prism "github.com/gchumillas/prism/ui"
 )
@@ -26,7 +27,7 @@ type App struct {
 	ts       *appui.Modal[*appui.ToolSelectorContent]
 }
 
-func NewApp(trackpad appui.TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
+func NewApp(trackpad platform.TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
 	a := &App{screen: screen, fontSize: fontSize}
 	a.Env = &appui.Env{Touch: trackpad, Canvas: canvas}
 	th := trackpad.NewTapHandler()
