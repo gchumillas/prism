@@ -8,7 +8,7 @@ import (
 	"slices"
 
 	"github.com/gchumillas/prism/internal/app"
-	"github.com/gchumillas/prism/internal/appui"
+	appui "github.com/gchumillas/prism/internal/app/ui"
 	"github.com/gchumillas/prism/screen"
 	"github.com/gchumillas/prism/touch"
 )
