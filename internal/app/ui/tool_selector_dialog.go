@@ -18,7 +18,7 @@ var availStyles = []string{
 type ToolSelectorContent struct {
 	env      *Env
 	wrapper  *prism.Stack
-	th       *platform.TouchHandler
+	th       *platform.TapHandlers
 	onClose  func(*ToolSelectorContent)
 	CurStyle string
 }
@@ -29,7 +29,7 @@ func (e *Env) NewToolSelectorDialog(onClose func(*ToolSelectorContent)) *Modal[*
 	tsc.wrapper.PaddingX = 25
 	tsc.wrapper.PaddingY = 25
 	tsc.wrapper.Gap = 25
-	tsc.th = e.Trackpad.NewTapHandler()
+	tsc.th = e.Trackpad.NewTapHandlers()
 	return NewModal(e, tsc)
 }
 

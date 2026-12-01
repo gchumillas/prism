@@ -66,7 +66,7 @@ func (s *Screen) Refresh(regs []image.Rectangle) error {
 }
 
 // ---- Trackpad ----
-type Handler struct {
+type handler struct {
 	id     int
 	btn    Button
 	action func()
@@ -74,26 +74,26 @@ type Handler struct {
 
 type Trackpad struct {
 	touch    *touch.Touch
-	handlers []Handler
+	handlers []handler
 	count    int
 }
 
-type TouchHandler struct {
+type TapHandlers struct {
 	td         *Trackpad
 	handlerIds []int
 }
 
-func (td *Trackpad) NewTapHandler() *TouchHandler {
-	return &TouchHandler{td: td}
+func (td *Trackpad) NewTapHandlers() *TapHandlers {
+	return &TapHandlers{td: td}
 }
 
-func (th *TouchHandler) AddHandler(btn Button, handler func()) (handlerId int) {
+func (th *TapHandlers) AddHandler(btn Button, handler func()) (handlerId int) {
 	handlerId = th.td.addHandler(btn, handler)
 	th.handlerIds = append(th.handlerIds, handlerId)
 	return handlerId
 }
 
-func (th *TouchHandler) RemoveHandler(handlerId int) error {
+func (th *TapHandlers) RemoveHandler(handlerId int) error {
 	if i := slices.Index(th.handlerIds, handlerId); i > -1 {
 		th.handlerIds = slices.Delete(th.handlerIds, i, i+1)
 		return th.td.removeHandler(handlerId)
@@ -101,7 +101,7 @@ func (th *TouchHandler) RemoveHandler(handlerId int) error {
 	return errors.New("handler ID not found")
 }
 
-func (th *TouchHandler) Clear() {
+func (th *TapHandlers) Clear() {
 	for _, id := range th.handlerIds {
 		_ = th.td.removeHandler(id)
 	}
@@ -118,7 +118,7 @@ func OpenTrackpad() (td *Trackpad, err error) {
 
 func (td *Trackpad) addHandler(btn Button, action func()) (id int) {
 	td.count++
-	td.handlers = append(td.handlers, Handler{
+	td.handlers = append(td.handlers, handler{
 		id:     td.count,
 		btn:    btn,
 		action: action,

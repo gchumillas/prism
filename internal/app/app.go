@@ -30,7 +30,7 @@ type App struct {
 func NewApp(trackpad *platform.Trackpad, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
 	a := &App{screen: screen, fontSize: fontSize}
 	a.Env = &appui.Env{Trackpad: trackpad, Canvas: canvas}
-	th := trackpad.NewTapHandler()
+	th := trackpad.NewTapHandlers()
 
 	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100
