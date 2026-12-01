@@ -9,7 +9,7 @@ import (
 	"syscall/js"
 
 	"github.com/gchumillas/prism/internal/app"
-	"github.com/gchumillas/prism/internal/appui"
+	appui "github.com/gchumillas/prism/internal/app/ui"
 )
 
 const (
