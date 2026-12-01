@@ -16,7 +16,7 @@ type ModalContent interface {
 
 type Modal[T ModalContent] struct {
 	env        *Env
-	th         *TapHandler
+	th         TapHandler
 	backdrop   *prism.Stack
 	panel      *prism.Stack
 	content    T
@@ -26,7 +26,7 @@ type Modal[T ModalContent] struct {
 func NewModal[T ModalContent](env *Env, content T) *Modal[T] {
 	return &Modal[T]{
 		env:      env,
-		th:       NewTapHandler(env.Touch),
+		th:       env.Touch.NewTapHandler(),
 		backdrop: prism.NewVStack(),
 		panel:    prism.NewVStack(),
 		content:  content,

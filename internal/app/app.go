@@ -22,14 +22,14 @@ type App struct {
 	*appui.Env
 	screen   Renderer
 	fontSize float64
-	th       *appui.TapHandler
 	vs       *prism.Stack
 	ts       *appui.Modal[*appui.ToolSelectorContent]
 }
 
 func NewApp(trackpad appui.TapDispatcher, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
-	a := &App{screen: screen, fontSize: fontSize, th: appui.NewTapHandler(trackpad)}
+	a := &App{screen: screen, fontSize: fontSize}
 	a.Env = &appui.Env{Touch: trackpad, Canvas: canvas}
+	th := trackpad.NewTapHandler()
 
 	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100
@@ -37,7 +37,7 @@ func NewApp(trackpad appui.TapDispatcher, screen Renderer, canvas *image.RGBA, f
 
 	btn := a.NewToolButton("icons/pencil.png")
 	_ = btn.AttachTo(a.vs)
-	a.th.AddHandler(btn, func() {
+	th.AddHandler(btn, func() {
 		a.ts.Open()
 		_ = a.Refresh()
 	})
