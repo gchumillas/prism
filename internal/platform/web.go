@@ -97,6 +97,36 @@ type TouchDispatcher struct {
 	count    int
 }
 
+type TapHandler struct {
+	td         *TouchDispatcher
+	handlerIds []int
+}
+
+func (td *TouchDispatcher) NewTapHandler() appui.TapHandler {
+	return &TapHandler{td: td}
+}
+
+func (th *TapHandler) AddHandler(btn appui.Tappable, handler func()) (handlerId int) {
+	handlerId = th.td.addHandler(btn, handler)
+	th.handlerIds = append(th.handlerIds, handlerId)
+	return handlerId
+}
+
+func (th *TapHandler) RemoveHandler(handlerId int) error {
+	if i := slices.Index(th.handlerIds, handlerId); i > -1 {
+		th.handlerIds = slices.Delete(th.handlerIds, i, i+1)
+		return th.td.removeHandler(handlerId)
+	}
+	return errors.New("handler ID not found")
+}
+
+func (th *TapHandler) Clear() {
+	for _, id := range th.handlerIds {
+		_ = th.td.removeHandler(id)
+	}
+	th.handlerIds = th.handlerIds[:0]
+}
+
 func (t *TouchDispatcher) Tap(x, y int) {
 	for i := len(t.handlers) - 1; i >= 0; i-- {
 		h := &t.handlers[i]
@@ -107,7 +137,7 @@ func (t *TouchDispatcher) Tap(x, y int) {
 	}
 }
 
-func (t *TouchDispatcher) AddTapHandler(btn appui.Tappable, action func()) int {
+func (t *TouchDispatcher) addHandler(btn appui.Tappable, action func()) int {
 	t.count++
 	t.handlers = append(t.handlers, Handler{
 		id:     t.count,
@@ -117,7 +147,7 @@ func (t *TouchDispatcher) AddTapHandler(btn appui.Tappable, action func()) int {
 	return t.count
 }
 
-func (t *TouchDispatcher) RemoveTapHandler(id int) error {
+func (t *TouchDispatcher) removeHandler(id int) error {
 	for i, h := range t.handlers {
 		if h.id == id {
 			t.handlers = slices.Delete(t.handlers, i, i+1)

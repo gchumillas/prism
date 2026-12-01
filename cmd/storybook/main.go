@@ -26,7 +26,8 @@ func (sb *Storybook) Run() error {
 	btn := ui.NewLabelButton(sb.canvas, "Click me!", sb.FontSize)
 	_ = btn.AttachTo(sb.vs)
 
-	sb.Touch.AddTapHandler(btn, func() {
+	th := sb.Touch.NewTapHandler()
+	th.AddHandler(btn, func() {
 		fmt.Println("clicked!")
 	})
 
