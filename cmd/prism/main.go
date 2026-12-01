@@ -15,11 +15,11 @@ func main() {
 		os.Exit(1)
 	}
 
-	a := app.NewApp(env.Touch, env.Screen, env.Canvas, env.FontSize)
+	a := app.NewApp(env.Trackpad, env.Screen, env.Canvas, env.FontSize)
 	if err := a.Refresh(); err != nil {
 		fmt.Fprint(os.Stderr, err)
 		os.Exit(1)
 	}
 
-	env.Touch.Listen()
+	env.Trackpad.Listen()
 }

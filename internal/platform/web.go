@@ -20,7 +20,7 @@ var (
 )
 
 type Env struct {
-	Touch    *TouchDispatcher
+	Trackpad *Trackpad
 	Screen   *Screen
 	Canvas   *image.RGBA
 	FontSize float64
@@ -30,14 +30,14 @@ func LoadRuntime() (*Env, error) {
 	env := make(chan *Env)
 
 	canvas := image.NewRGBA(image.Rect(0, 0, canvasWidth, canvasHeight))
-	td := &TouchDispatcher{}
+	td := &Trackpad{}
 	ws := &Screen{Canvas: canvas}
 
 	syncCanvas = js.FuncOf(func(this js.Value, args []js.Value) any {
 		js.CopyBytesToGo(canvas.Pix, args[0])
 		ws.RefreshCb = args[1]
 		env <- &Env{
-			Touch:    td,
+			Trackpad: td,
 			Screen:   ws,
 			Canvas:   canvas,
 			FontSize: 10,
@@ -82,34 +82,34 @@ func (s *Screen) Refresh(regs []image.Rectangle) error {
 	return nil
 }
 
-// ---- TouchDispatcher ---- //
-type Handler struct {
+// ---- Trackpad ---- //
+type handler struct {
 	id     int
 	btn    Button
 	action func()
 }
 
-type TouchDispatcher struct {
-	handlers []Handler
+type Trackpad struct {
+	handlers []handler
 	count    int
 }
 
-type TouchHandler struct {
-	td         *TouchDispatcher
+type TapHandlers struct {
+	td         *Trackpad
 	handlerIds []int
 }
 
-func (td *TouchDispatcher) NewTapHandler() *TouchHandler {
-	return &TouchHandler{td: td}
+func (td *Trackpad) NewTapHandlers() *TapHandlers {
+	return &TapHandlers{td: td}
 }
 
-func (th *TouchHandler) AddHandler(btn Button, handler func()) (handlerId int) {
+func (th *TapHandlers) AddHandler(btn Button, handler func()) (handlerId int) {
 	handlerId = th.td.addHandler(btn, handler)
 	th.handlerIds = append(th.handlerIds, handlerId)
 	return handlerId
 }
 
-func (th *TouchHandler) RemoveHandler(handlerId int) error {
+func (th *TapHandlers) RemoveHandler(handlerId int) error {
 	if i := slices.Index(th.handlerIds, handlerId); i > -1 {
 		th.handlerIds = slices.Delete(th.handlerIds, i, i+1)
 		return th.td.removeHandler(handlerId)
@@ -117,14 +117,14 @@ func (th *TouchHandler) RemoveHandler(handlerId int) error {
 	return errors.New("handler ID not found")
 }
 
-func (th *TouchHandler) Clear() {
+func (th *TapHandlers) Clear() {
 	for _, id := range th.handlerIds {
 		_ = th.td.removeHandler(id)
 	}
 	th.handlerIds = th.handlerIds[:0]
 }
 
-func (t *TouchDispatcher) Tap(x, y int) {
+func (t *Trackpad) Tap(x, y int) {
 	for i := len(t.handlers) - 1; i >= 0; i-- {
 		h := &t.handlers[i]
 		if h.btn.Contains(x, y) {
@@ -134,9 +134,9 @@ func (t *TouchDispatcher) Tap(x, y int) {
 	}
 }
 
-func (t *TouchDispatcher) addHandler(btn Button, action func()) int {
+func (t *Trackpad) addHandler(btn Button, action func()) int {
 	t.count++
-	t.handlers = append(t.handlers, Handler{
+	t.handlers = append(t.handlers, handler{
 		id:     t.count,
 		btn:    btn,
 		action: action,
@@ -144,7 +144,7 @@ func (t *TouchDispatcher) addHandler(btn Button, action func()) int {
 	return t.count
 }
 
-func (t *TouchDispatcher) removeHandler(id int) error {
+func (t *Trackpad) removeHandler(id int) error {
 	for i, h := range t.handlers {
 		if h.id == id {
 			t.handlers = slices.Delete(t.handlers, i, i+1)
@@ -154,6 +154,6 @@ func (t *TouchDispatcher) removeHandler(id int) error {
 	return errors.New("handler ID not found")
 }
 
-func (td *TouchDispatcher) Listen() {
+func (td *Trackpad) Listen() {
 	select {}
 }

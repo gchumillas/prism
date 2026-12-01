@@ -12,7 +12,7 @@ import (
 )
 
 type Env struct {
-	Touch    *TouchDispatcher
+	Trackpad *Trackpad
 	Screen   *Screen
 	Canvas   *image.RGBA
 	FontSize float64
@@ -24,13 +24,13 @@ func LoadRuntime() (_ *Env, err error) {
 		return nil, err
 	}
 
-	td, err := OpenTouchDispatcher()
+	td, err := OpenTrackpad()
 	if err != nil {
 		return nil, err
 	}
 
 	return &Env{
-		Touch:    td,
+		Trackpad: td,
 		Screen:   s,
 		Canvas:   s.Canvas(),
 		FontSize: 10,
@@ -65,35 +65,35 @@ func (s *Screen) Refresh(regs []image.Rectangle) error {
 	return s.screen.RefreshRegions(rs)
 }
 
-// ---- TouchDispatcher ----
-type Handler struct {
+// ---- Trackpad ----
+type handler struct {
 	id     int
 	btn    Button
 	action func()
 }
 
-type TouchDispatcher struct {
+type Trackpad struct {
 	touch    *touch.Touch
-	handlers []Handler
+	handlers []handler
 	count    int
 }
 
-type TouchHandler struct {
-	td         *TouchDispatcher
+type TapHandlers struct {
+	td         *Trackpad
 	handlerIds []int
 }
 
-func (td *TouchDispatcher) NewTapHandler() *TouchHandler {
-	return &TouchHandler{td: td}
+func (td *Trackpad) NewTapHandlers() *TapHandlers {
+	return &TapHandlers{td: td}
 }
 
-func (th *TouchHandler) AddHandler(btn Button, handler func()) (handlerId int) {
+func (th *TapHandlers) AddHandler(btn Button, handler func()) (handlerId int) {
 	handlerId = th.td.addHandler(btn, handler)
 	th.handlerIds = append(th.handlerIds, handlerId)
 	return handlerId
 }
 
-func (th *TouchHandler) RemoveHandler(handlerId int) error {
+func (th *TapHandlers) RemoveHandler(handlerId int) error {
 	if i := slices.Index(th.handlerIds, handlerId); i > -1 {
 		th.handlerIds = slices.Delete(th.handlerIds, i, i+1)
 		return th.td.removeHandler(handlerId)
@@ -101,24 +101,24 @@ func (th *TouchHandler) RemoveHandler(handlerId int) error {
 	return errors.New("handler ID not found")
 }
 
-func (th *TouchHandler) Clear() {
+func (th *TapHandlers) Clear() {
 	for _, id := range th.handlerIds {
 		_ = th.td.removeHandler(id)
 	}
 	th.handlerIds = th.handlerIds[:0]
 }
 
-func OpenTouchDispatcher() (td *TouchDispatcher, err error) {
-	td = &TouchDispatcher{}
+func OpenTrackpad() (td *Trackpad, err error) {
+	td = &Trackpad{}
 	if td.touch, err = touch.Open(); err != nil {
 		return
 	}
 	return
 }
 
-func (td *TouchDispatcher) addHandler(btn Button, action func()) (id int) {
+func (td *Trackpad) addHandler(btn Button, action func()) (id int) {
 	td.count++
-	td.handlers = append(td.handlers, Handler{
+	td.handlers = append(td.handlers, handler{
 		id:     td.count,
 		btn:    btn,
 		action: action,
@@ -126,7 +126,7 @@ func (td *TouchDispatcher) addHandler(btn Button, action func()) (id int) {
 	return td.count
 }
 
-func (td *TouchDispatcher) removeHandler(id int) error {
+func (td *Trackpad) removeHandler(id int) error {
 	for i, h := range td.handlers {
 		if h.id == id {
 			td.handlers = slices.Delete(td.handlers, i, i+1)
@@ -136,7 +136,7 @@ func (td *TouchDispatcher) removeHandler(id int) error {
 	return errors.New("handler ID not found")
 }
 
-func (td *TouchDispatcher) Listen() {
+func (td *Trackpad) Listen() {
 	ts := &touch.TouchState{}
 	var curPoint, prevPoint touch.TouchPoint
 	for {
