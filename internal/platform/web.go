@@ -7,9 +7,6 @@ import (
 	"image"
 	"slices"
 	"syscall/js"
-
-	"github.com/gchumillas/prism/internal/app"
-	appui "github.com/gchumillas/prism/internal/app/ui"
 )
 
 const (
@@ -23,8 +20,8 @@ var (
 )
 
 type Env struct {
-	Touch    appui.TapDispatcher
-	Screen   app.Renderer
+	Touch    TapDispatcher
+	Screen   Refresher
 	Canvas   *image.RGBA
 	FontSize float64
 }
@@ -88,7 +85,7 @@ func (s *Screen) Refresh(regs []image.Rectangle) error {
 // ---- TouchDispatcher ---- //
 type Handler struct {
 	id     int
-	btn    appui.Tappable
+	btn    Tappable
 	action func()
 }
 
@@ -97,22 +94,22 @@ type TouchDispatcher struct {
 	count    int
 }
 
-type TapHandler struct {
+type TouchHandler struct {
 	td         *TouchDispatcher
 	handlerIds []int
 }
 
-func (td *TouchDispatcher) NewTapHandler() appui.TapHandler {
-	return &TapHandler{td: td}
+func (td *TouchDispatcher) NewTapHandler() TapHandler {
+	return &TouchHandler{td: td}
 }
 
-func (th *TapHandler) AddHandler(btn appui.Tappable, handler func()) (handlerId int) {
+func (th *TouchHandler) AddHandler(btn Tappable, handler func()) (handlerId int) {
 	handlerId = th.td.addHandler(btn, handler)
 	th.handlerIds = append(th.handlerIds, handlerId)
 	return handlerId
 }
 
-func (th *TapHandler) RemoveHandler(handlerId int) error {
+func (th *TouchHandler) RemoveHandler(handlerId int) error {
 	if i := slices.Index(th.handlerIds, handlerId); i > -1 {
 		th.handlerIds = slices.Delete(th.handlerIds, i, i+1)
 		return th.td.removeHandler(handlerId)
@@ -120,7 +117,7 @@ func (th *TapHandler) RemoveHandler(handlerId int) error {
 	return errors.New("handler ID not found")
 }
 
-func (th *TapHandler) Clear() {
+func (th *TouchHandler) Clear() {
 	for _, id := range th.handlerIds {
 		_ = th.td.removeHandler(id)
 	}
@@ -137,7 +134,7 @@ func (t *TouchDispatcher) Tap(x, y int) {
 	}
 }
 
-func (t *TouchDispatcher) addHandler(btn appui.Tappable, action func()) int {
+func (t *TouchDispatcher) addHandler(btn Tappable, action func()) int {
 	t.count++
 	t.handlers = append(t.handlers, Handler{
 		id:     t.count,

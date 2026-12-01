@@ -3,6 +3,7 @@ package ui
 import (
 	"image"
 
+	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
 	prism "github.com/gchumillas/prism/ui"
 )
@@ -17,7 +18,7 @@ var availStyles = []string{
 type ToolSelectorContent struct {
 	env      *Env
 	wrapper  *prism.Stack
-	th       TapHandler
+	th       platform.TapHandler
 	onClose  func(*ToolSelectorContent)
 	CurStyle string
 }
