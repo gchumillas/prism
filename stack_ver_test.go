@@ -1,4 +1,4 @@
-package ui_test
+package prism_test
 
 import (
 	"hash/maphash"
@@ -7,7 +7,7 @@ import (
 	"image/draw"
 	"testing"
 
-	"github.com/gchumillas/prism/ui"
+	"github.com/gchumillas/prism"
 	"github.com/stretchr/testify/require"
 
 	_ "embed"
@@ -52,18 +52,18 @@ func NewSuperBox(canvas draw.Image, x0, y0, x1, y1 int, c color.Color) *SuperBox
 }
 
 func TestVStack_DetachFrom(t *testing.T) {
-	hs := ui.NewHStack()
-	vs := ui.NewVStack()
+	hs := prism.NewHStack()
+	vs := prism.NewVStack()
 	_ = vs.AttachTo(hs)
 	require.NoError(t, vs.DetachFrom(hs))
-	require.ErrorIs(t, vs.DetachFrom(hs), ui.ErrNotAttached)
+	require.ErrorIs(t, vs.DetachFrom(hs), prism.ErrNotAttached)
 }
 
 func TestVStack_AddButton(t *testing.T) {
 	t.Run("add button", func(t *testing.T) {
 		env := NewEnv()
-		vs := ui.NewVStack()
-		btn := ui.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
+		vs := prism.NewVStack()
+		btn := prism.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
 		_ = btn.AttachTo(vs)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 25))
@@ -71,8 +71,8 @@ func TestVStack_AddButton(t *testing.T) {
 
 	t.Run("repaint stacker in a different position", func(t *testing.T) {
 		env := NewEnv()
-		vs := ui.NewVStack()
-		btn := ui.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
+		vs := prism.NewVStack()
+		btn := prism.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
 		_ = btn.AttachTo(vs)
 		vs.Render(0, 0)
 		vs.Render(100, 50)
@@ -81,10 +81,10 @@ func TestVStack_AddButton(t *testing.T) {
 
 	t.Run("remove item", func(t *testing.T) {
 		env := NewEnv()
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		r := NewBox(env.canvas, 0, 0, 100, 50, color.Black)
 		vs.Add(r)
-		btn := ui.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
+		btn := prism.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
 		_ = btn.AttachTo(vs)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 75))
@@ -99,10 +99,10 @@ func TestVStack_AddButton(t *testing.T) {
 
 	t.Run("change item height", func(t *testing.T) {
 		env := NewEnv()
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		r := NewBox(env.canvas, 0, 0, 100, 50, color.Black)
 		vs.Add(r)
-		btn := ui.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
+		btn := prism.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
 		_ = btn.AttachTo(vs)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 75))
@@ -119,7 +119,7 @@ func TestVStack_AddButton(t *testing.T) {
 func TestVStack_Render(t *testing.T) {
 	t.Run("size", func(t *testing.T) {
 		env := NewEnv()
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		vs.Gap = 10
 		vs.Add(NewBox(env.canvas, 0, 0, 100, 50, color.Black))
 		vs.Add(NewBox(env.canvas, 0, 0, 50, 50, color.White))
@@ -130,7 +130,7 @@ func TestVStack_Render(t *testing.T) {
 	t.Run("render all widgets", func(t *testing.T) {
 		env := NewEnv()
 
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		for i := range 3 {
 			shape := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
 			vs.Add(shape)
@@ -148,7 +148,7 @@ func TestVStack_Render(t *testing.T) {
 	t.Run("render only affected widget", func(t *testing.T) {
 		env := NewEnv()
 
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		var shapes []*Box
 		for i := range 3 {
 			shape := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
@@ -165,7 +165,7 @@ func TestVStack_Render(t *testing.T) {
 	t.Run("render affected widget and below", func(t *testing.T) {
 		env := NewEnv()
 
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		var shapes []*Box
 		for i := range 3 {
 			shape := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
@@ -182,7 +182,7 @@ func TestVStack_Render(t *testing.T) {
 	t.Run("render widgets below deleted", func(t *testing.T) {
 		env := NewEnv()
 
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		var shapes []*Box
 		for i := range 3 {
 			shape := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
@@ -199,7 +199,7 @@ func TestVStack_Render(t *testing.T) {
 	t.Run("render on change position", func(t *testing.T) {
 		env := NewEnv()
 
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		for i := range 3 {
 			shape := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
 			vs.Add(shape)
@@ -213,8 +213,8 @@ func TestVStack_Render(t *testing.T) {
 	t.Run("nested", func(t *testing.T) {
 		env := NewEnv()
 
-		vs1 := ui.NewVStack()
-		vs2 := ui.NewVStack()
+		vs1 := prism.NewVStack()
+		vs2 := prism.NewVStack()
 		_ = vs2.AttachTo(vs1)
 
 		sh := NewBox(env.canvas, 0, 0, 100, 50, color.White)
@@ -231,8 +231,8 @@ func TestVStack_Render(t *testing.T) {
 	t.Run("nested change after steady state", func(t *testing.T) {
 		env := NewEnv()
 
-		vs1 := ui.NewVStack()
-		vs2 := ui.NewVStack()
+		vs1 := prism.NewVStack()
+		vs2 := prism.NewVStack()
 		_ = vs2.AttachTo(vs1)
 
 		sh := NewBox(env.canvas, 0, 0, 100, 50, color.White)
@@ -253,9 +253,9 @@ func TestVStack_Render(t *testing.T) {
 
 	t.Run("hit area follows widget after sibling removal", func(t *testing.T) {
 		env := NewEnv()
-		vs := ui.NewVStack()
-		btn1 := ui.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-		btn2 := ui.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
+		vs := prism.NewVStack()
+		btn1 := prism.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
+		btn2 := prism.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
 		_ = btn1.AttachTo(vs)
 		_ = btn2.AttachTo(vs)
 		vs.Render(0, 0)
@@ -274,7 +274,7 @@ func TestVStack_Render(t *testing.T) {
 
 	t.Run("remove from list of different widgets", func(t *testing.T) {
 		env := NewEnv()
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		var shapes []*Box
 		for i := range uint8(2) {
 			r := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: i})
@@ -291,7 +291,7 @@ func TestVStack_Render(t *testing.T) {
 
 	t.Run("remove from list of identical widgets", func(t *testing.T) {
 		env := NewEnv()
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		var shapes []*Box
 		for range uint8(3) {
 			r := NewBox(env.canvas, 0, 0, 100, 50, color.White)
@@ -315,7 +315,7 @@ func TestVStack_Render(t *testing.T) {
 			NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: 25}),  // landscape
 			NewBox(env.canvas, 0, 50, 50, 100, color.Gray{Y: 50}), // square
 		}
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		for _, rec := range recs {
 			vs.Add(rec)
 		}
@@ -330,11 +330,11 @@ func TestVStack_Render(t *testing.T) {
 
 	t.Run("different widget with the same footprint", func(t *testing.T) {
 		env := NewEnv()
-		recs := []ui.Widget{
+		recs := []prism.Widget{
 			NewBox(env.canvas, 0, 0, 100, 50, color.White),
 			NewSuperBox(env.canvas, 0, 50, 100, 100, color.White),
 		}
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		vs.Gap = 10
 		for _, rec := range recs {
 			vs.Add(rec)
@@ -356,8 +356,8 @@ func TestVStack_Render(t *testing.T) {
 	t.Run("nested vstack child replaced by different type", func(t *testing.T) {
 		env := NewEnv()
 
-		vs1 := ui.NewVStack()
-		vs2 := ui.NewVStack()
+		vs1 := prism.NewVStack()
+		vs2 := prism.NewVStack()
 		_ = vs2.AttachTo(vs1)
 
 		sh := NewBox(env.canvas, 0, 0, 100, 50, color.Black)

@@ -1,4 +1,4 @@
-package ui
+package prism
 
 import (
 	"hash/maphash"

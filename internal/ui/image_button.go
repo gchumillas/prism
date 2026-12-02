@@ -5,33 +5,33 @@ import (
 	"io"
 
 	"github.com/fogleman/gg"
-	"github.com/gchumillas/prism/ui"
+	"github.com/gchumillas/prism"
 )
 
 var imgBtnPad = image.Pt(5, 5)
 
 type ImageButtonContent struct {
 	canvas *gg.Context
-	img    *ui.Image
+	img    *prism.Image
 	size   image.Point
 }
 
-func LoadImageButtonFromPNG(c *image.RGBA, r io.Reader) (_ *ui.Button[*ImageButtonContent], err error) {
+func LoadImageButtonFromPNG(c *image.RGBA, r io.Reader) (_ *prism.Button[*ImageButtonContent], err error) {
 	ib := &ImageButtonContent{canvas: gg.NewContextForRGBA(c)}
-	if ib.img, err = ui.LoadImageFromPNG(c, r); err != nil {
+	if ib.img, err = prism.LoadImageFromPNG(c, r); err != nil {
 		return
 	}
 	ib.size = ib.img.Size().Add(imgBtnPad.Mul(2))
-	return ui.NewButton(ib), nil
+	return prism.NewButton(ib), nil
 }
 
-func LoadImageButtonFromJPEG(c *image.RGBA, r io.Reader) (_ *ui.Button[*ImageButtonContent], err error) {
+func LoadImageButtonFromJPEG(c *image.RGBA, r io.Reader) (_ *prism.Button[*ImageButtonContent], err error) {
 	ib := &ImageButtonContent{canvas: gg.NewContextForRGBA(c)}
-	if ib.img, err = ui.LoadImageFromJPEG(c, r); err != nil {
+	if ib.img, err = prism.LoadImageFromJPEG(c, r); err != nil {
 		return
 	}
 	ib.size = ib.img.Size().Add(imgBtnPad.Mul(2))
-	return ui.NewButton(ib), nil
+	return prism.NewButton(ib), nil
 }
 
 func (ib *ImageButtonContent) Footprint() []uint64 {

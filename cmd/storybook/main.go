@@ -5,10 +5,10 @@ import (
 	"image"
 	"os"
 
+	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/app"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
-	prism "github.com/gchumillas/prism/ui"
 )
 
 type Storybook struct {

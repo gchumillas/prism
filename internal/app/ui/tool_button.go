@@ -3,8 +3,8 @@ package ui
 import (
 	"bytes"
 
+	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/ui"
-	prism "github.com/gchumillas/prism/ui"
 )
 
 type ToolButton struct {

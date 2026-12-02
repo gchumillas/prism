@@ -5,23 +5,23 @@ import (
 	"image/color"
 
 	"github.com/fogleman/gg"
-	"github.com/gchumillas/prism/ui"
+	"github.com/gchumillas/prism"
 )
 
 var labelBtnPad = image.Point{38, 19}
 
 type LabelButtonContent struct {
 	canvas *gg.Context
-	label  *ui.Label
+	label  *prism.Label
 	size   image.Point
 	Width  int
 }
 
-func NewLabelButton(c *image.RGBA, text string, fontSize float64) *ui.Button[*LabelButtonContent] {
+func NewLabelButton(c *image.RGBA, text string, fontSize float64) *prism.Button[*LabelButtonContent] {
 	lbw := &LabelButtonContent{canvas: gg.NewContextForRGBA(c)}
-	lbw.label = ui.NewLabel(c, text, fontSize)
+	lbw.label = prism.NewLabel(c, text, fontSize)
 	lbw.size = lbw.label.Size().Add(labelBtnPad.Mul(2))
-	return ui.NewButton(lbw)
+	return prism.NewButton(lbw)
 }
 
 func (lbw *LabelButtonContent) Footprint() []uint64 {

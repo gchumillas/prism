@@ -4,15 +4,15 @@ import (
 	"image"
 	"testing"
 
+	"github.com/gchumillas/prism"
 	appui "github.com/gchumillas/prism/internal/ui"
-	"github.com/gchumillas/prism/ui"
 	"github.com/stretchr/testify/require"
 )
 
 func TestLabelButton(t *testing.T) {
 	t.Run("size", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		btn := appui.NewLabelButton(c, "Hello, World!", 10)
 		_ = btn.AttachTo(vs)
 		size := vs.Size()
@@ -21,7 +21,7 @@ func TestLabelButton(t *testing.T) {
 
 	t.Run("Contains", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		btn := appui.NewLabelButton(c, "Click me!", 10)
 		_ = btn.AttachTo(vs)
 		vs.Render(100, 50)

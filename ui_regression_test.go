@@ -1,6 +1,6 @@
 //go:build regression
 
-package ui_test
+package prism_test
 
 import (
 	"hash/maphash"
@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/fogleman/gg"
+	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/test"
-	"github.com/gchumillas/prism/ui"
 	"github.com/stretchr/testify/require"
 )
 
@@ -64,12 +64,12 @@ func TestIssue110(t *testing.T) {
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 
 	// internal stack
-	hs1 := ui.NewHStack()
+	hs1 := prism.NewHStack()
 	r := NewRectangle(c, width, width, color.White)
 	hs1.Add(r)
 
 	// render a external stack that contains a internal stack
-	hs := ui.NewHStack()
+	hs := prism.NewHStack()
 	_ = hs1.AttachTo(hs)
 	hs.Render(x0, y0)
 
@@ -101,7 +101,7 @@ func TestIssue73(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		sq1 := NewSquare(c, 50, 10) // square with a border
 		sq2 := NewSquare(c, 50, 0)  // square without a border
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 		hs.Gap = 50
 		hs.Add(sq1)
 		hs.Add(sq2)
@@ -124,7 +124,7 @@ func TestIssue73(t *testing.T) {
 
 	t.Run("prev regions are preserved", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 
 		square := NewRectangle(c, 20, 20, color.White)
 		hs.Add(square)
@@ -160,8 +160,8 @@ func TestIssue73(t *testing.T) {
 // https://github.com/gchumillas/prism/issues/113
 func TestIssue113(t *testing.T) {
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	hs1 := ui.NewHStack()
-	hs2 := ui.NewHStack()
+	hs1 := prism.NewHStack()
+	hs2 := prism.NewHStack()
 	a := NewRectangle(c, 50, 50, color.Gray{Y: 75})
 	b := NewRectangle(c, 50, 50, color.Gray{Y: 150})
 	hs2.Add(a)
@@ -195,8 +195,8 @@ func TestIssue113(t *testing.T) {
 func TestIssue114(t *testing.T) {
 	t.Run("partially change nested stack", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		hs1 := ui.NewHStack()
-		hs2 := ui.NewHStack()
+		hs1 := prism.NewHStack()
+		hs2 := prism.NewHStack()
 		var recs []*Rectangle
 		for i := range uint8(3) {
 			r := NewRectangle(c, 50, 50, color.Gray{Y: 50 + 50*i})
@@ -218,14 +218,14 @@ func TestIssue114(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/119#discussion_r4364201290
 	t.Run("replace widget with stack", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		hs1 := ui.NewHStack()
+		hs1 := prism.NewHStack()
 		big := NewRectangle(c, 50, 50, color.White)
 		hs1.Add(big)
 		hs1.Render(0, 0)
 
 		// replace the rectangle with a nested stack that has a smaller content
 		hs1.Remove(big)
-		hs2 := ui.NewHStack()
+		hs2 := prism.NewHStack()
 		hs2.Add(NewRectangle(c, 20, 20, color.White))
 		hs2.AttachTo(hs1)
 		regs := hs1.Render(0, 0)
@@ -241,8 +241,8 @@ func TestIssue114(t *testing.T) {
 // https://github.com/gchumillas/prism/pull/120#discussion_r4368093650
 func TestPull120(t *testing.T) {
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	hs := ui.NewHStack()
-	hs1 := ui.NewHStack()
+	hs := prism.NewHStack()
+	hs1 := prism.NewHStack()
 	hs1.AttachTo(hs)
 
 	regs := hs.Render(0, 0)
@@ -266,12 +266,12 @@ func TestPull120(t *testing.T) {
 func TestIssue124(t *testing.T) {
 	t.Run("vertical", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 
-		vs1 := ui.NewVStack()
+		vs1 := prism.NewVStack()
 		vs1.Add(NewRectangle(c, 100, 100, color.White))
 
-		vs2 := ui.NewVStack()
+		vs2 := prism.NewVStack()
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
 		vs1.AttachTo(vs)
@@ -282,16 +282,16 @@ func TestIssue124(t *testing.T) {
 
 		vs1.DetachFrom(vs)
 		err := vs2.AttachTo(vs)
-		require.ErrorIs(t, err, ui.ErrNeedsRender)
+		require.ErrorIs(t, err, prism.ErrNeedsRender)
 	})
 	t.Run("horizontal", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 
-		hs1 := ui.NewHStack()
+		hs1 := prism.NewHStack()
 		hs1.Add(NewRectangle(c, 100, 100, color.White))
 
-		hs2 := ui.NewHStack()
+		hs2 := prism.NewHStack()
 		hs2.Add(NewRectangle(c, 20, 20, color.White))
 
 		hs1.AttachTo(hs)
@@ -302,14 +302,14 @@ func TestIssue124(t *testing.T) {
 
 		hs1.DetachFrom(hs)
 		err := hs2.AttachTo(hs)
-		require.ErrorIs(t, err, ui.ErrNeedsRender)
+		require.ErrorIs(t, err, prism.ErrNeedsRender)
 	})
 	t.Run("detached button", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 
-		btn := ui.NewButton(NewRectangle(c, 100, 100, color.White))
-		vs2 := ui.NewVStack()
+		btn := prism.NewButton(NewRectangle(c, 100, 100, color.White))
+		vs2 := prism.NewVStack()
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
 		btn.AttachTo(vs)
@@ -320,7 +320,7 @@ func TestIssue124(t *testing.T) {
 
 		btn.DetachFrom(vs)
 		err := vs2.AttachTo(vs)
-		require.ErrorIs(t, err, ui.ErrNeedsRender)
+		require.ErrorIs(t, err, prism.ErrNeedsRender)
 	})
 }
 
@@ -328,15 +328,15 @@ func TestIssue124(t *testing.T) {
 func TestIssue126(t *testing.T) {
 	t.Run("case 1", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 
 		r := NewRectangle(c, 50, 50, color.White)
 
-		hs1 := ui.NewHStack()
+		hs1 := prism.NewHStack()
 		hs1.Add(r)
 		hs1.AttachTo(hs)
 
-		hs2 := ui.NewHStack()
+		hs2 := prism.NewHStack()
 		hs2.Add(r)
 		hs2.AttachTo(hs)
 
@@ -352,7 +352,7 @@ func TestIssue126(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/127#discussion_r4372638791
 	t.Run("case 2", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		stacks := []*ui.Stack{ui.NewHStack()}
+		stacks := []*prism.Stack{prism.NewHStack()}
 		for _, st := range stacks {
 			r := NewRectangle(c, 50, 50, color.White)
 			st.Add(r)
@@ -373,14 +373,14 @@ func TestIssue126(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/127#discussion_r4372638811
 	t.Run("case 3", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		st := ui.NewHStack()
+		st := prism.NewHStack()
 
-		st1 := ui.NewHStack()
+		st1 := prism.NewHStack()
 		red := NewRectangle(c, 50, 50, color.RGBA{R: 255})
 		st1.Add(red)
 		st1.AttachTo(st)
 
-		st2 := ui.NewHStack()
+		st2 := prism.NewHStack()
 		blue := NewRectangle(c, 50, 50, color.RGBA{B: 255})
 		st2.Add(blue)
 		st2.AttachTo(st)
@@ -402,10 +402,10 @@ func TestIssue126(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/127#discussion_r4372638832
 	t.Run("case 4", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		st := ui.NewHStack()
+		st := prism.NewHStack()
 		r := NewRectangle(c, 50, 50, color.Black)
 		st.Add(r)
-		st1 := ui.NewHStack()
+		st1 := prism.NewHStack()
 		st1.Add(NewRectangle(c, 50, 50, color.White))
 		st1.AttachTo(st)
 		st.Render(0, 0)
@@ -419,8 +419,8 @@ func TestIssue126(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/129#discussion_r4579982636
 	t.Run("case 5", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		hs := ui.NewHStack()
-		vs := ui.NewVStack()
+		hs := prism.NewHStack()
+		vs := prism.NewVStack()
 		vs.Add(NewRectangle(c, 50, 50, color.White))
 		vs.Add(NewRectangle(c, 50, 50, color.Black))
 		_ = vs.AttachTo(hs)
@@ -433,24 +433,24 @@ func TestIssue126(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/129#discussion_r4579982654
 	t.Run("case 6", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		hs := ui.NewHStack()
-		hs1 := ui.NewHStack()
+		hs := prism.NewHStack()
+		hs1 := prism.NewHStack()
 		hs1.PaddingY = 5
 		hs1.Add(NewRectangle(c, 50, 50, color.Black))
 		_ = hs1.AttachTo(hs)
-		hs2 := ui.NewHStack()
+		hs2 := prism.NewHStack()
 		hs2.PaddingY = 5
 		hs2.Add(NewRectangle(c, 50, 50, color.Black))
 		_ = hs2.AttachTo(hs)
 		size := hs.Size()
 		require.Equal(t, image.Pt(100, 60), size)
 
-		vs := ui.NewVStack()
-		vs1 := ui.NewVStack()
+		vs := prism.NewVStack()
+		vs1 := prism.NewVStack()
 		vs1.PaddingX = 5
 		vs1.Add(NewRectangle(c, 50, 50, color.Black))
 		_ = vs1.AttachTo(vs)
-		vs2 := ui.NewVStack()
+		vs2 := prism.NewVStack()
 		vs2.PaddingX = 5
 		vs2.Add(NewRectangle(c, 50, 50, color.Black))
 		_ = vs2.AttachTo(vs)
@@ -461,21 +461,21 @@ func TestIssue126(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/129#discussion_r4598996061
 	t.Run("case 7", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		hs := ui.NewHStack()
-		hs1 := ui.NewHStack()
+		hs := prism.NewHStack()
+		hs1 := prism.NewHStack()
 		hs1.Add(NewRectangle(c, 50, 50, color.White))
 		hs1.AttachTo(hs)
-		vs1 := ui.NewVStack()
+		vs1 := prism.NewVStack()
 		vs1.Add(NewRectangle(c, 50, 50, color.White))
 		vs1.AttachTo(hs)
 		size := hs.Size()
 		require.Equal(t, image.Pt(100, 50), size)
 
-		vs := ui.NewVStack()
-		vs2 := ui.NewVStack()
+		vs := prism.NewVStack()
+		vs2 := prism.NewVStack()
 		vs2.Add(NewRectangle(c, 50, 50, color.White))
 		vs2.AttachTo(vs)
-		hs2 := ui.NewHStack()
+		hs2 := prism.NewHStack()
 		hs2.Add(NewRectangle(c, 50, 50, color.White))
 		hs2.AttachTo(vs)
 		size1 := vs.Size()
@@ -488,7 +488,7 @@ func TestPull132(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/132#discussion_r4621777577
 	t.Run("case 1", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 		hs.PaddingX = 5
 		hs.Add(NewRectangle(c, 50, 50, color.Black))
 		size := hs.Size()
@@ -498,7 +498,7 @@ func TestPull132(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/132#discussion_r4621777666
 	t.Run("case 2", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		vs := ui.NewVStack()
+		vs := prism.NewVStack()
 		vs.PaddingY = 5
 		vs.Add(NewRectangle(c, 50, 50, color.Black))
 		size1 := vs.Size()
@@ -509,8 +509,8 @@ func TestPull132(t *testing.T) {
 // https://github.com/gchumillas/prism/issues/130
 func TestIssue130(t *testing.T) {
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	hs := ui.NewHStack()
-	hs1 := ui.NewHStack()
+	hs := prism.NewHStack()
+	hs1 := prism.NewHStack()
 	previous := NewRectangle(c, 50, 50, color.Gray{Y: 100})
 	removed := NewRectangle(c, 50, 50, color.Black)
 	hs.Add(previous)
