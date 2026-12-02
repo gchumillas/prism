@@ -1,4 +1,4 @@
-package ui
+package app
 
 import (
 	"image"
@@ -8,15 +8,15 @@ import (
 	"github.com/gchumillas/prism/internal/ui"
 )
 
-type ModalContent interface {
+type modalContent interface {
 	mount()
 	unmount()
 	Render(x, y int) (dirtyRegs []image.Rectangle)
 	Size() image.Point
 }
 
-type Modal[T ModalContent] struct {
-	env        *Env
+type modal[T modalContent] struct {
+	a          *App
 	th         *platform.TapHandlers
 	backdrop   *prism.Stack
 	panel      *prism.Stack
@@ -24,19 +24,19 @@ type Modal[T ModalContent] struct {
 	contentPos image.Point
 }
 
-func NewModal[T ModalContent](env *Env, content T) *Modal[T] {
-	return &Modal[T]{
-		env:      env,
-		th:       env.Touch.NewTapHandlers(),
+func newModal[T modalContent](a *App, content T) *modal[T] {
+	return &modal[T]{
+		a:        a,
+		th:       a.touch.NewTapHandlers(),
 		backdrop: prism.NewVStack(),
 		panel:    prism.NewVStack(),
 		content:  content,
 	}
 }
 
-func (m *Modal[T]) Open() {
-	b := m.env.Canvas.Bounds()
-	backdropBtn := prism.NewButton(ui.NewRectangle(m.env.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(transparent)))
+func (m *modal[T]) open() {
+	b := m.a.canvas.Bounds()
+	backdropBtn := prism.NewButton(ui.NewRectangle(m.a.canvas, b.Dx(), b.Dy(), ui.WithFillColor(transparent)))
 	m.th.AddHandler(backdropBtn, func() {})
 	_ = backdropBtn.AttachTo(m.backdrop)
 
@@ -44,17 +44,17 @@ func (m *Modal[T]) Open() {
 
 	size := m.content.Size()
 	m.contentPos = image.Pt((b.Dx()-size.X)/2, (b.Dy()-size.Y)/2)
-	m.panel.Add(ui.NewRectangle(m.env.Canvas, size.X, size.Y, ui.WithFillColor(white), ui.WithStrokeColor(black)))
+	m.panel.Add(ui.NewRectangle(m.a.canvas, size.X, size.Y, ui.WithFillColor(white), ui.WithStrokeColor(black)))
 }
 
-func (m *Modal[T]) Close() {
+func (m *modal[T]) close() {
 	m.backdrop.Clear()
 	m.th.Clear()
 	m.panel.Clear()
 	m.content.unmount()
 }
 
-func (m *Modal[T]) Render() []image.Rectangle {
+func (m *modal[T]) render() []image.Rectangle {
 	x, y := m.contentPos.X, m.contentPos.Y
 	m.backdrop.Render(0, 0)
 	dirtyRegs := m.panel.Render(x, y)

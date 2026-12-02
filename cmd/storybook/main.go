@@ -6,16 +6,19 @@ import (
 	"os"
 
 	"github.com/gchumillas/prism"
-	"github.com/gchumillas/prism/internal/app"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
 )
+
+type refresher interface {
+	Refresh([]image.Rectangle) error
+}
 
 type Storybook struct {
 	canvas *image.RGBA
 	vs     *prism.Stack
 	// physical devices
-	Display  app.Renderer
+	Display  refresher
 	Touch    *platform.Touch
 	FontSize float64
 }
