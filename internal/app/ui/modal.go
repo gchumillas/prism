@@ -27,7 +27,7 @@ type Modal[T ModalContent] struct {
 func NewModal[T ModalContent](env *Env, content T) *Modal[T] {
 	return &Modal[T]{
 		env:      env,
-		th:       env.Trackpad.NewTapHandlers(),
+		th:       env.Touch.NewTapHandlers(),
 		backdrop: prism.NewVStack(),
 		panel:    prism.NewVStack(),
 		content:  content,

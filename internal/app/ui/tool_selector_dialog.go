@@ -29,7 +29,7 @@ func (e *Env) NewToolSelectorDialog(onClose func(*ToolSelectorContent)) *Modal[*
 	tsc.wrapper.PaddingX = 25
 	tsc.wrapper.PaddingY = 25
 	tsc.wrapper.Gap = 25
-	tsc.th = e.Trackpad.NewTapHandlers()
+	tsc.th = e.Touch.NewTapHandlers()
 	return NewModal(e, tsc)
 }
 
