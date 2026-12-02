@@ -20,7 +20,7 @@ var (
 )
 
 type Env struct {
-	Trackpad *Trackpad
+	Touch    *Touch
 	Display  *Display
 	Canvas   *image.RGBA
 	FontSize float64
@@ -30,14 +30,14 @@ func LoadRuntime() (*Env, error) {
 	env := make(chan *Env)
 
 	canvas := image.NewRGBA(image.Rect(0, 0, canvasWidth, canvasHeight))
-	td := &Trackpad{}
+	td := &Touch{}
 	ws := &Display{Canvas: canvas}
 
 	syncCanvas = js.FuncOf(func(this js.Value, args []js.Value) any {
 		js.CopyBytesToGo(canvas.Pix, args[0])
 		ws.RefreshCb = args[1]
 		env <- &Env{
-			Trackpad: td,
+			Touch:    td,
 			Display:  ws,
 			Canvas:   canvas,
 			FontSize: 10,
@@ -82,24 +82,24 @@ func (s *Display) Refresh(regs []image.Rectangle) error {
 	return nil
 }
 
-// ---- Trackpad ---- //
+// ---- Touch ---- //
 type handler struct {
 	id     int
 	btn    Button
 	action func()
 }
 
-type Trackpad struct {
+type Touch struct {
 	handlers []handler
 	count    int
 }
 
 type TapHandlers struct {
-	td         *Trackpad
+	td         *Touch
 	handlerIds []int
 }
 
-func (td *Trackpad) NewTapHandlers() *TapHandlers {
+func (td *Touch) NewTapHandlers() *TapHandlers {
 	return &TapHandlers{td: td}
 }
 
@@ -124,7 +124,7 @@ func (th *TapHandlers) Clear() {
 	th.handlerIds = th.handlerIds[:0]
 }
 
-func (t *Trackpad) Tap(x, y int) {
+func (t *Touch) Tap(x, y int) {
 	for i := len(t.handlers) - 1; i >= 0; i-- {
 		h := &t.handlers[i]
 		if h.btn.Contains(x, y) {
@@ -134,7 +134,7 @@ func (t *Trackpad) Tap(x, y int) {
 	}
 }
 
-func (t *Trackpad) addHandler(btn Button, action func()) int {
+func (t *Touch) addHandler(btn Button, action func()) int {
 	t.count++
 	t.handlers = append(t.handlers, handler{
 		id:     t.count,
@@ -144,7 +144,7 @@ func (t *Trackpad) addHandler(btn Button, action func()) int {
 	return t.count
 }
 
-func (t *Trackpad) removeHandler(id int) error {
+func (t *Touch) removeHandler(id int) error {
 	for i, h := range t.handlers {
 		if h.id == id {
 			t.handlers = slices.Delete(t.handlers, i, i+1)
@@ -154,6 +154,6 @@ func (t *Trackpad) removeHandler(id int) error {
 	return errors.New("handler ID not found")
 }
 
-func (td *Trackpad) Listen() {
+func (td *Touch) Listen() {
 	select {}
 }

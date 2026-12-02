@@ -27,10 +27,10 @@ type App struct {
 	ts       *appui.Modal[*appui.ToolSelectorContent]
 }
 
-func NewApp(trackpad *platform.Trackpad, display Renderer, canvas *image.RGBA, fontSize float64) *App {
+func NewApp(touch *platform.Touch, display Renderer, canvas *image.RGBA, fontSize float64) *App {
 	a := &App{display: display, fontSize: fontSize}
-	a.Env = &appui.Env{Trackpad: trackpad, Canvas: canvas}
-	th := trackpad.NewTapHandlers()
+	a.Env = &appui.Env{Touch: touch, Canvas: canvas}
+	th := touch.NewTapHandlers()
 
 	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100

@@ -12,7 +12,7 @@ import (
 )
 
 type Env struct {
-	Trackpad *Trackpad
+	Touch    *Touch
 	Display  *Display
 	Canvas   *image.RGBA
 	FontSize float64
@@ -24,13 +24,13 @@ func LoadRuntime() (_ *Env, err error) {
 		return nil, err
 	}
 
-	td, err := OpenTrackpad()
+	td, err := OpenTouch()
 	if err != nil {
 		return nil, err
 	}
 
 	return &Env{
-		Trackpad: td,
+		Touch:    td,
 		Display:  s,
 		Canvas:   s.Canvas(),
 		FontSize: 10,
@@ -65,25 +65,25 @@ func (s *Display) Refresh(regs []image.Rectangle) error {
 	return s.display.RefreshRegions(rs)
 }
 
-// ---- Trackpad ----
+// ---- Touch ----
 type handler struct {
 	id     int
 	btn    Button
 	action func()
 }
 
-type Trackpad struct {
+type Touch struct {
 	touch    *touch.Touch
 	handlers []handler
 	count    int
 }
 
 type TapHandlers struct {
-	td         *Trackpad
+	td         *Touch
 	handlerIds []int
 }
 
-func (td *Trackpad) NewTapHandlers() *TapHandlers {
+func (td *Touch) NewTapHandlers() *TapHandlers {
 	return &TapHandlers{td: td}
 }
 
@@ -108,15 +108,15 @@ func (th *TapHandlers) Clear() {
 	th.handlerIds = th.handlerIds[:0]
 }
 
-func OpenTrackpad() (td *Trackpad, err error) {
-	td = &Trackpad{}
+func OpenTouch() (td *Touch, err error) {
+	td = &Touch{}
 	if td.touch, err = touch.Open(); err != nil {
 		return
 	}
 	return
 }
 
-func (td *Trackpad) addHandler(btn Button, action func()) (id int) {
+func (td *Touch) addHandler(btn Button, action func()) (id int) {
 	td.count++
 	td.handlers = append(td.handlers, handler{
 		id:     td.count,
@@ -126,7 +126,7 @@ func (td *Trackpad) addHandler(btn Button, action func()) (id int) {
 	return td.count
 }
 
-func (td *Trackpad) removeHandler(id int) error {
+func (td *Touch) removeHandler(id int) error {
 	for i, h := range td.handlers {
 		if h.id == id {
 			td.handlers = slices.Delete(td.handlers, i, i+1)
@@ -136,7 +136,7 @@ func (td *Trackpad) removeHandler(id int) error {
 	return errors.New("handler ID not found")
 }
 
-func (td *Trackpad) Listen() {
+func (td *Touch) Listen() {
 	ts := &touch.TouchState{}
 	var curPoint, prevPoint touch.TouchPoint
 	for {
