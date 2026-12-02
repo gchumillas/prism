@@ -3,9 +3,9 @@ package ui
 import (
 	"image"
 
+	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
-	prism "github.com/gchumillas/prism/ui"
 )
 
 var availStyles = []string{

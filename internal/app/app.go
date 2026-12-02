@@ -3,10 +3,10 @@ package app
 import (
 	"image"
 
+	"github.com/gchumillas/prism"
 	appui "github.com/gchumillas/prism/internal/app/ui"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
-	prism "github.com/gchumillas/prism/ui"
 )
 
 const (

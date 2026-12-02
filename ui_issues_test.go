@@ -1,12 +1,12 @@
 //go:build issues
 
-package ui_test
+package prism_test
 
 import (
 	"image"
 	"testing"
 
-	"github.com/gchumillas/prism/ui"
+	"github.com/gchumillas/prism"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,7 +18,7 @@ func (csw UncomparableWidget) Footprint() []uint64               { return nil }
 
 // https://github.com/gchumillas/prism/issues/146
 func Test146(t *testing.T) {
-	s := ui.NewHStack()
+	s := prism.NewHStack()
 	csw := UncomparableWidget{}
 	s.Add(csw)
 	require.NotPanics(t, func() { s.Remove(csw) })

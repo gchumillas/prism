@@ -1,4 +1,4 @@
-package ui_test
+package prism_test
 
 import (
 	"hash/maphash"

@@ -1,11 +1,11 @@
-package ui_test
+package prism_test
 
 import (
 	"image"
 	"slices"
 	"testing"
 
-	"github.com/gchumillas/prism/ui"
+	"github.com/gchumillas/prism"
 	"github.com/stretchr/testify/require"
 )
 
@@ -40,7 +40,7 @@ func TestMergeRegions(t *testing.T) {
 		for _, test := range tests {
 			for _, m := range movements {
 				m(test)
-				output := ui.CombineRegions(test)
+				output := prism.CombineRegions(test)
 				require.ElementsMatch(t, test, output)
 			}
 		}
@@ -64,7 +64,7 @@ func TestMergeRegions(t *testing.T) {
 			for _, m := range movements {
 				m(test.input)
 				m(test.expected)
-				output := ui.CombineRegions(test.input)
+				output := prism.CombineRegions(test.input)
 				require.ElementsMatch(t, test.expected, output)
 			}
 		}
@@ -75,7 +75,7 @@ func TestMergeRegions(t *testing.T) {
 		expected := []image.Rectangle{image.Rect(-2, -2, 2, 2)}
 
 		for range 2 {
-			output := ui.CombineRegions(input)
+			output := prism.CombineRegions(input)
 			require.Equal(t, expected, output)
 			slices.Reverse(input)
 			slices.Reverse(expected)
@@ -97,7 +97,7 @@ func TestMergeRegions(t *testing.T) {
 			},
 		}
 		for _, test := range tests {
-			output := ui.CombineRegions(test.input)
+			output := prism.CombineRegions(test.input)
 			require.ElementsMatch(t, test.expected, output)
 		}
 	})
@@ -119,7 +119,7 @@ func TestMergeRegions(t *testing.T) {
 			image.Rect(3, 4, 5, 5),
 		}
 
-		output := ui.CombineRegions(input)
+		output := prism.CombineRegions(input)
 		require.ElementsMatch(t, expected, output)
 	})
 }

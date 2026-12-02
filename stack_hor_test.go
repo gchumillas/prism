@@ -1,20 +1,20 @@
-package ui_test
+package prism_test
 
 import (
 	"image"
 	"image/color"
 	"testing"
 
-	"github.com/gchumillas/prism/ui"
+	"github.com/gchumillas/prism"
 	"github.com/stretchr/testify/require"
 )
 
 func TestHStack_DetachFrom(t *testing.T) {
-	vs := ui.NewVStack()
-	hs := ui.NewHStack()
+	vs := prism.NewVStack()
+	hs := prism.NewHStack()
 	_ = hs.AttachTo(vs)
 	require.NoError(t, hs.DetachFrom(vs))
-	require.ErrorIs(t, hs.DetachFrom(vs), ui.ErrNotAttached)
+	require.ErrorIs(t, hs.DetachFrom(vs), prism.ErrNotAttached)
 }
 
 func TestHStack_Render(t *testing.T) {
@@ -26,7 +26,7 @@ func TestHStack_Render(t *testing.T) {
 			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
 		}
 
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 		hs.Gap = 10
 		for _, r := range recs {
 			hs.Add(r)
@@ -46,8 +46,8 @@ func TestHStack_Render(t *testing.T) {
 		env := NewEnv()
 
 		r := NewRectangle(env.canvas, 50, 100, color.Gray{Y: 100})
-		hs1 := ui.NewHStack()
-		hs2 := ui.NewHStack()
+		hs1 := prism.NewHStack()
+		hs2 := prism.NewHStack()
 		_ = hs2.AttachTo(hs1)
 		hs2.Add(r)
 
@@ -65,7 +65,7 @@ func TestHStack_Render(t *testing.T) {
 			NewRectangle(env.canvas, 50, 100, color.Gray{Y: 100}),
 		}
 
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 		for _, r := range recs {
 			hs.Add(r)
 		}
@@ -87,7 +87,7 @@ func TestHStack_Render(t *testing.T) {
 			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
 		}
 
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 		hs.Gap = 10
 		for _, r := range recs {
 			hs.Add(r)
@@ -107,7 +107,7 @@ func TestHStack_Render(t *testing.T) {
 			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
 		}
 
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 		for _, r := range recs {
 			hs.Add(r)
 		}
@@ -127,7 +127,7 @@ func TestHStack_Render(t *testing.T) {
 			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
 		}
 
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 		for _, r := range recs {
 			hs.Add(r)
 		}
@@ -150,7 +150,7 @@ func TestHStack_Render(t *testing.T) {
 			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
 		}
 
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 		for _, r := range recs {
 			hs.Add(r)
 		}
@@ -173,7 +173,7 @@ func TestHStack_Render(t *testing.T) {
 			NewRectangle(env.canvas, 50, 100, color.Gray{Y: 100}),
 		}
 
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 		for _, r := range recs {
 			hs.Add(r)
 		}
@@ -195,7 +195,7 @@ func TestHStack_Render(t *testing.T) {
 			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
 		}
 
-		hs := ui.NewHStack()
+		hs := prism.NewHStack()
 		for _, r := range recs {
 			hs.Add(r)
 		}
@@ -215,9 +215,9 @@ func TestHStack_Render(t *testing.T) {
 	// hit area follows widget after sibling removal
 	t.Run("remove button", func(t *testing.T) {
 		env := NewEnv()
-		hs := ui.NewHStack()
-		btn1 := ui.NewButton(NewRectangle(env.canvas, 200, 100, color.Gray{Y: 100}))
-		btn2 := ui.NewButton(NewRectangle(env.canvas, 200, 100, color.Gray{Y: 200}))
+		hs := prism.NewHStack()
+		btn1 := prism.NewButton(NewRectangle(env.canvas, 200, 100, color.Gray{Y: 100}))
+		btn2 := prism.NewButton(NewRectangle(env.canvas, 200, 100, color.Gray{Y: 200}))
 		_ = btn1.AttachTo(hs)
 		_ = btn2.AttachTo(hs)
 
