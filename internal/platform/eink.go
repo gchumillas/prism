@@ -7,8 +7,8 @@ import (
 	"image"
 	"slices"
 
-	"github.com/gchumillas/prism/display"
-	"github.com/gchumillas/prism/touch"
+	"github.com/gchumillas/prism/internal/device/display"
+	"github.com/gchumillas/prism/internal/device/touch"
 )
 
 type Env struct {
