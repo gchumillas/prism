@@ -21,14 +21,14 @@ type Renderer interface {
 
 type App struct {
 	*appui.Env
-	screen   Renderer
+	display  Renderer
 	fontSize float64
 	vs       *prism.Stack
 	ts       *appui.Modal[*appui.ToolSelectorContent]
 }
 
-func NewApp(trackpad *platform.Trackpad, screen Renderer, canvas *image.RGBA, fontSize float64) *App {
-	a := &App{screen: screen, fontSize: fontSize}
+func NewApp(trackpad *platform.Trackpad, display Renderer, canvas *image.RGBA, fontSize float64) *App {
+	a := &App{display: display, fontSize: fontSize}
 	a.Env = &appui.Env{Trackpad: trackpad, Canvas: canvas}
 	th := trackpad.NewTapHandlers()
 
@@ -68,5 +68,5 @@ func (a *App) Refresh() error {
 	dirtyRegs = append(dirtyRegs, regs...)
 
 	dirtyRegs = prism.CombineRegions(dirtyRegs)
-	return a.screen.Refresh(dirtyRegs)
+	return a.display.Refresh(dirtyRegs)
 }

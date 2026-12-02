@@ -54,7 +54,7 @@ type TouchState struct {
 	Points [MaxTouchSlots]TouchPoint
 }
 
-// Touch reads finger touch events from the touchscreen digitizer and emits
+// Touch reads finger touch events from the touch digitizer and emits
 // one TouchState per input frame (SYN_REPORT).
 type Touch struct {
 	file *os.File

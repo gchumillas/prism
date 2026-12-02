@@ -1,4 +1,4 @@
-package screen
+package display
 
 import (
 	"encoding/binary"
@@ -47,13 +47,13 @@ type Region struct {
 	Waveform       int32
 }
 
-type Screen struct {
+type Display struct {
 	conn   *net.UnixConn
 	pixels []byte
 	canvas *image.RGBA
 }
 
-func Open() (*Screen, error) {
+func Open() (*Display, error) {
 	conn, err := net.DialUnix("unix", nil, &net.UnixAddr{Name: sockAddr, Net: "unix"})
 	if err != nil {
 		return nil, fmt.Errorf("connecting to rm2fb server (is rm2fb.service running?): %w", err)
@@ -76,15 +76,15 @@ func Open() (*Screen, error) {
 	canvas := image.NewRGBA(image.Rect(0, 0, Width, Height))
 	draw.Draw(canvas, canvas.Bounds(), image.NewUniform(color.White), image.Point{}, draw.Src)
 
-	return &Screen{conn: conn, pixels: pixels, canvas: canvas}, nil
+	return &Display{conn: conn, pixels: pixels, canvas: canvas}, nil
 }
 
-func (s *Screen) Close() error {
+func (s *Display) Close() error {
 	_ = syscall.Munmap(s.pixels)
 	return s.conn.Close()
 }
 
-func (s *Screen) Refresh(x0, y0, x1, y1 int, waveform int32) error {
+func (s *Display) Refresh(x0, y0, x1, y1 int, waveform int32) error {
 	for y := y0; y < y1; y++ {
 		for x := x0; x < x1; x++ {
 			c := s.canvas.RGBAAt(x, y)
@@ -111,7 +111,7 @@ func (s *Screen) Refresh(x0, y0, x1, y1 int, waveform int32) error {
 	return nil
 }
 
-func (s *Screen) RefreshRegions(regions []Region) error {
+func (s *Display) RefreshRegions(regions []Region) error {
 	if len(regions) == 0 {
 		return nil
 	}
@@ -158,7 +158,7 @@ func (s *Screen) RefreshRegions(regions []Region) error {
 	return nil
 }
 
-func (s *Screen) Canvas() *image.RGBA {
+func (s *Display) Canvas() *image.RGBA {
 	return s.canvas
 }
 

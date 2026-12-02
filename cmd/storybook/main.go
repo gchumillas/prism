@@ -16,7 +16,7 @@ type Storybook struct {
 	vs     *prism.Stack
 	// physical devices
 	Trackpad *platform.Trackpad
-	Screen   app.Renderer
+	Display  app.Renderer
 	FontSize float64
 }
 
@@ -30,7 +30,7 @@ func (sb *Storybook) Run() error {
 		fmt.Println("clicked!")
 	})
 
-	// refresh the screen
+	// refresh the display
 	return sb.refresh()
 }
 
@@ -43,7 +43,7 @@ func (sb *Storybook) Render() {
 func (sb *Storybook) refresh() error {
 	sb.Render()
 	b := sb.canvas.Bounds()
-	return sb.Screen.Refresh([]image.Rectangle{b})
+	return sb.Display.Refresh([]image.Rectangle{b})
 }
 
 func main() {
@@ -56,7 +56,7 @@ func main() {
 	sb := &Storybook{
 		canvas:   env.Canvas,
 		Trackpad: env.Trackpad,
-		Screen:   env.Screen,
+		Display:  env.Display,
 		FontSize: env.FontSize,
 	}
 

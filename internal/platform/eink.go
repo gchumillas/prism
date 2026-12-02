@@ -7,19 +7,19 @@ import (
 	"image"
 	"slices"
 
-	"github.com/gchumillas/prism/screen"
+	"github.com/gchumillas/prism/display"
 	"github.com/gchumillas/prism/touch"
 )
 
 type Env struct {
 	Trackpad *Trackpad
-	Screen   *Screen
+	Display  *Display
 	Canvas   *image.RGBA
 	FontSize float64
 }
 
 func LoadRuntime() (_ *Env, err error) {
-	s, err := OpenScreen()
+	s, err := OpenDisplay()
 	if err != nil {
 		return nil, err
 	}
@@ -31,38 +31,38 @@ func LoadRuntime() (_ *Env, err error) {
 
 	return &Env{
 		Trackpad: td,
-		Screen:   s,
+		Display:  s,
 		Canvas:   s.Canvas(),
 		FontSize: 10,
 	}, nil
 }
 
-// ---- Screen ----
-type Screen struct {
-	screen *screen.Screen
+// ---- Display ----
+type Display struct {
+	display *display.Display
 }
 
-func OpenScreen() (s *Screen, err error) {
-	s = &Screen{}
-	if s.screen, err = screen.Open(); err != nil {
+func OpenDisplay() (s *Display, err error) {
+	s = &Display{}
+	if s.display, err = display.Open(); err != nil {
 		return
 	}
 	return
 }
 
-func (s *Screen) Canvas() *image.RGBA {
-	return s.screen.Canvas()
+func (s *Display) Canvas() *image.RGBA {
+	return s.display.Canvas()
 }
 
-func (s *Screen) Refresh(regs []image.Rectangle) error {
-	var rs []screen.Region
+func (s *Display) Refresh(regs []image.Rectangle) error {
+	var rs []display.Region
 	for _, reg := range regs {
-		rs = append(rs, screen.Region{
+		rs = append(rs, display.Region{
 			X0: int(reg.Min.X), Y0: int(reg.Min.Y), X1: int(reg.Max.X), Y1: int(reg.Max.Y),
-			Waveform: screen.WaveformGC16,
+			Waveform: display.WaveformGC16,
 		})
 	}
-	return s.screen.RefreshRegions(rs)
+	return s.display.RefreshRegions(rs)
 }
 
 // ---- Trackpad ----
@@ -149,7 +149,7 @@ func (td *Trackpad) Listen() {
 			handlers := slices.Clone(td.handlers)
 			for i := len(handlers) - 1; i >= 0; i-- {
 				handler := &handlers[i]
-				if handler.btn.Contains(int(prevPoint.X), int(screen.Height-prevPoint.Y)) {
+				if handler.btn.Contains(int(prevPoint.X), int(display.Height-prevPoint.Y)) {
 					handler.action()
 					break
 				}
