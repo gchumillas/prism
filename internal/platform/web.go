@@ -21,7 +21,7 @@ var (
 
 type Env struct {
 	Trackpad *Trackpad
-	Screen   *Screen
+	Display  *Display
 	Canvas   *image.RGBA
 	FontSize float64
 }
@@ -31,14 +31,14 @@ func LoadRuntime() (*Env, error) {
 
 	canvas := image.NewRGBA(image.Rect(0, 0, canvasWidth, canvasHeight))
 	td := &Trackpad{}
-	ws := &Screen{Canvas: canvas}
+	ws := &Display{Canvas: canvas}
 
 	syncCanvas = js.FuncOf(func(this js.Value, args []js.Value) any {
 		js.CopyBytesToGo(canvas.Pix, args[0])
 		ws.RefreshCb = args[1]
 		env <- &Env{
 			Trackpad: td,
-			Screen:   ws,
+			Display:  ws,
 			Canvas:   canvas,
 			FontSize: 10,
 		}
@@ -59,13 +59,13 @@ func LoadRuntime() (*Env, error) {
 	return <-env, nil
 }
 
-// ---- Screen ----
-type Screen struct {
+// ---- Display ----
+type Display struct {
 	Canvas    *image.RGBA
 	RefreshCb js.Value
 }
 
-func (s *Screen) Refresh(regs []image.Rectangle) error {
+func (s *Display) Refresh(regs []image.Rectangle) error {
 	buf := js.Global().Get("Uint8Array").New(len(s.Canvas.Pix))
 	js.CopyBytesToJS(buf, s.Canvas.Pix)
 	size := s.Canvas.Bounds().Size()

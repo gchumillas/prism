@@ -15,7 +15,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	a := app.NewApp(env.Trackpad, env.Screen, env.Canvas, env.FontSize)
+	a := app.NewApp(env.Trackpad, env.Display, env.Canvas, env.FontSize)
 	if err := a.Refresh(); err != nil {
 		fmt.Fprint(os.Stderr, err)
 		os.Exit(1)
