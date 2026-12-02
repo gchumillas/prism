@@ -8,28 +8,32 @@ import (
 )
 
 type ToolButton struct {
-	*prism.Stack
-	env *Env
-	btn *prism.Button[*ui.ImageButtonContent]
+	env     *Env
+	wrapper *prism.Stack
+	btn     *prism.Button[*ui.ImageButtonContent]
 }
 
 func (e *Env) NewToolButton(name string) *ToolButton {
 	tb := &ToolButton{env: e}
-	tb.Stack = prism.NewVStack()
+	tb.wrapper = prism.NewVStack()
 	// TODO: check for errors (affect others)
 	dat, _ := FS.ReadFile(name)
 	tb.btn, _ = ui.LoadImageButtonFromPNG(e.Canvas, bytes.NewReader(dat))
-	_ = tb.btn.AttachTo(tb.Stack)
+	_ = tb.btn.AttachTo(tb.wrapper)
 	return tb
 }
 
 func (tb *ToolButton) SetStyle(name string) {
-	_ = tb.btn.DetachFrom(tb.Stack)
+	_ = tb.btn.DetachFrom(tb.wrapper)
 	dat, _ := FS.ReadFile(name)
 	tb.btn, _ = ui.LoadImageButtonFromPNG(tb.env.Canvas, bytes.NewReader(dat))
-	_ = tb.btn.AttachTo(tb.Stack)
+	_ = tb.btn.AttachTo(tb.wrapper)
 }
 
 func (tb *ToolButton) Contains(x, y int) bool {
 	return tb.btn.Contains(x, y)
+}
+
+func (tb *ToolButton) AttachTo(parent *prism.Stack) error {
+	return tb.wrapper.AttachTo(parent)
 }
