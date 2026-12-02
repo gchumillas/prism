@@ -1,13 +1,16 @@
 package app
 
 import (
+	"embed"
 	"image"
 
 	"github.com/gchumillas/prism"
-	appui "github.com/gchumillas/prism/internal/app/ui"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
 )
+
+//go:embed icons/*.png
+var fs embed.FS
 
 const (
 	black       = uint32(0x000000_ff)
@@ -15,39 +18,35 @@ const (
 	transparent = uint32(0x000000_00)
 )
 
-type Renderer interface {
-	Refresh([]image.Rectangle) error
-}
-
 type App struct {
-	*appui.Env
-	display  Renderer
+	display  *platform.Display
+	touch    *platform.Touch
+	canvas   *image.RGBA
 	fontSize float64
 	vs       *prism.Stack
-	ts       *appui.Modal[*appui.ToolSelectorContent]
+	ts       *modal[*toolSelectorDialog]
 }
 
-func NewApp(touch *platform.Touch, display Renderer, canvas *image.RGBA, fontSize float64) *App {
-	a := &App{display: display, fontSize: fontSize}
-	a.Env = &appui.Env{Touch: touch, Canvas: canvas}
+func NewApp(touch *platform.Touch, display *platform.Display, canvas *image.RGBA, fontSize float64) *App {
+	a := &App{touch: touch, canvas: canvas, display: display, fontSize: fontSize}
 	th := touch.NewTapHandlers()
 
 	a.vs = prism.NewVStack()
 	a.vs.PaddingX = 100
 	a.vs.PaddingY = 50
 
-	btn := a.NewToolButton("icons/pencil.png")
-	_ = btn.AttachTo(a.vs)
+	btn := a.newToolButton("icons/pencil.png")
+	_ = btn.attachTo(a.vs)
 	th.AddHandler(btn, func() {
-		a.ts.Open()
+		a.ts.open()
 		_ = a.Refresh()
 	})
 
-	a.ts = a.NewToolSelectorDialog(func(tsc *appui.ToolSelectorContent) {
+	a.ts = a.newToolSelectorDialog(func(tsc *toolSelectorDialog) {
 		if tsc.CurStyle != "" {
-			btn.SetStyle(tsc.CurStyle)
+			btn.setStyle(tsc.CurStyle)
 		}
-		a.ts.Close()
+		a.ts.close()
 		_ = a.Refresh()
 	})
 
@@ -56,15 +55,15 @@ func NewApp(touch *platform.Touch, display Renderer, canvas *image.RGBA, fontSiz
 
 func (a *App) Refresh() error {
 	// clear the canvas
-	b := a.Canvas.Bounds()
-	bg := ui.NewRectangle(a.Canvas, b.Dx(), b.Dy(), ui.WithFillColor(white))
+	b := a.canvas.Bounds()
+	bg := ui.NewRectangle(a.canvas, b.Dx(), b.Dy(), ui.WithFillColor(white))
 	bg.Render(0, 0)
 
 	var dirtyRegs []image.Rectangle
 	regs := a.vs.Render(50, 100)
 	dirtyRegs = append(dirtyRegs, regs...)
 
-	regs = a.ts.Render()
+	regs = a.ts.render()
 	dirtyRegs = append(dirtyRegs, regs...)
 
 	dirtyRegs = prism.CombineRegions(dirtyRegs)
