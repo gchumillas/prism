@@ -16,6 +16,7 @@ type App struct {
 	canvas   *image.RGBA
 	fontSize float64
 	toolbar  *prism.Stack
+	curPen   *appui.ToolButton
 	tsd      *appui.Modal[*appui.ToolSelectorDialog]
 }
 
@@ -24,17 +25,14 @@ func NewApp(touch *platform.Touch, display *platform.Display, canvas *image.RGBA
 	th := touch.NewTapHandlers()
 
 	a.toolbar = prism.NewVStack()
-	btn := appui.NewToolButton(a, "icons/pencil.png")
-	_ = btn.AttachTo(a.toolbar)
-	th.AddHandler(btn, func() {
+	a.curPen = appui.NewToolButton(a, "icons/pencil.png")
+	_ = a.curPen.AttachTo(a.toolbar)
+	th.AddHandler(a.curPen, func() {
 		a.tsd.Open()
 		_ = a.Refresh()
 	})
 
-	a.tsd = appui.NewToolSelectorDialog(a, func(tsd *appui.ToolSelectorDialog) {
-		if tsd.CurStyle != "" {
-			_ = btn.LoadStyle(tsd.CurStyle)
-		}
+	a.tsd = appui.NewToolSelectorDialog(a, func() {
 		a.tsd.Close()
 		_ = a.Refresh()
 	})
@@ -44,6 +42,9 @@ func NewApp(touch *platform.Touch, display *platform.Display, canvas *image.RGBA
 
 func (a *App) Canvas() *image.RGBA    { return a.canvas }
 func (a *App) Touch() *platform.Touch { return a.touch }
+
+func (a *App) PenStyle() string         { return a.curPen.Style() }
+func (a *App) SetPenStyle(style string) { _ = a.curPen.LoadStyle(style) }
 
 func (a *App) Refresh() error {
 	// clear the canvas

@@ -16,14 +16,15 @@ var availStyles = []string{
 }
 
 type ToolSelectorDialog struct {
-	env      Env
-	handlers *platform.TapHandlers
-	wrapper  *prism.Stack
-	onClose  func(*ToolSelectorDialog)
-	CurStyle string
+	env       Env
+	handlers  *platform.TapHandlers
+	wrapper   *prism.Stack
+	style     string
+	styleBtns []*ToolButton
+	onClose   func()
 }
 
-func NewToolSelectorDialog(e Env, onClose func(*ToolSelectorDialog)) *Modal[*ToolSelectorDialog] {
+func NewToolSelectorDialog(e Env, onClose func()) *Modal[*ToolSelectorDialog] {
 	tsd := &ToolSelectorDialog{env: e, onClose: onClose}
 	tsd.wrapper = prism.NewVStack()
 	tsd.wrapper.PaddingX = 25
@@ -34,17 +35,26 @@ func NewToolSelectorDialog(e Env, onClose func(*ToolSelectorDialog)) *Modal[*Too
 }
 
 func (tsd *ToolSelectorDialog) mount() {
+	tsd.style = tsd.env.PenStyle()
 	styles := prism.NewHStack()
 	styles.Gap = 25
+	tsd.styleBtns = tsd.styleBtns[:0]
 	for _, style := range availStyles {
 		btn := NewToolButton(tsd.env, style)
-		tsd.handlers.AddHandler(btn, func() { tsd.CurStyle = style })
+		tsd.handlers.AddHandler(btn, func() {
+			tsd.style = style
+			_ = tsd.env.Refresh()
+		})
 		_ = btn.AttachTo(styles)
+		tsd.styleBtns = append(tsd.styleBtns, btn)
 	}
 	_ = styles.AttachTo(tsd.wrapper)
 
 	closeBtn := ui.NewLabelButton(tsd.env.Canvas(), "Apply", 10)
-	tsd.handlers.AddHandler(closeBtn, func() { tsd.onClose(tsd) })
+	tsd.handlers.AddHandler(closeBtn, func() {
+		tsd.env.SetPenStyle(tsd.style)
+		tsd.onClose()
+	})
 	_ = closeBtn.AttachTo(tsd.wrapper)
 }
 
@@ -54,6 +64,10 @@ func (tsd *ToolSelectorDialog) unmount() {
 }
 
 func (tsd *ToolSelectorDialog) Render(x, y int) []image.Rectangle {
+	for _, tb := range tsd.styleBtns {
+		tbc := tb.Content()
+		tbc.Outlined = tbc.style == tsd.style
+	}
 	return tsd.wrapper.Render(x, y)
 }
 

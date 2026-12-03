@@ -10,13 +10,15 @@ import (
 //go:embed icons/*.png
 var fs embed.FS
 
-const (
-	Black       = uint32(0x000000_ff)
-	White       = uint32(0xffffff_ff)
-	Transparent = uint32(0x000000_00)
-)
+// minimal padding
+var pad = image.Pt(8, 8)
 
 type Env interface {
 	Canvas() *image.RGBA
 	Touch() *platform.Touch
+	Refresh() error
+
+	// current pen style
+	PenStyle() string
+	SetPenStyle(file string)
 }
