@@ -1,4 +1,4 @@
-package app
+package ui
 
 import (
 	"image"
@@ -8,53 +8,54 @@ import (
 	"github.com/gchumillas/prism/internal/ui"
 )
 
-type modalContent interface {
+type ModalContent interface {
 	mount()
 	unmount()
 	Render(x, y int) (dirtyRegs []image.Rectangle)
 	Size() image.Point
 }
 
-type modal[T modalContent] struct {
-	a          *App
-	th         *platform.TapHandlers
+type Modal[T ModalContent] struct {
+	env        Env
+	handlers   *platform.TapHandlers
 	backdrop   *prism.Stack
 	panel      *prism.Stack
 	content    T
 	contentPos image.Point
 }
 
-func newModal[T modalContent](a *App, content T) *modal[T] {
-	return &modal[T]{
-		a:        a,
-		th:       a.touch.NewTapHandlers(),
+func NewModal[T ModalContent](e Env, content T) *Modal[T] {
+	return &Modal[T]{
+		env:      e,
+		handlers: e.Touch().NewTapHandlers(),
 		backdrop: prism.NewVStack(),
 		panel:    prism.NewVStack(),
 		content:  content,
 	}
 }
 
-func (m *modal[T]) open() {
-	b := m.a.canvas.Bounds()
-	backdropBtn := prism.NewButton(ui.NewRectangle(m.a.canvas, b.Dx(), b.Dy(), ui.WithFillColor(transparent)))
-	m.th.AddHandler(backdropBtn, func() {})
+func (m *Modal[T]) Open() {
+	canvas := m.env.Canvas()
+	b := canvas.Bounds()
+	backdropBtn := prism.NewButton(ui.NewRectangle(canvas, b.Dx(), b.Dy(), ui.WithFillColor(Transparent)))
+	m.handlers.AddHandler(backdropBtn, func() {})
 	_ = backdropBtn.AttachTo(m.backdrop)
 
 	m.content.mount()
 
 	size := m.content.Size()
 	m.contentPos = image.Pt((b.Dx()-size.X)/2, (b.Dy()-size.Y)/2)
-	m.panel.Add(ui.NewRectangle(m.a.canvas, size.X, size.Y, ui.WithFillColor(white), ui.WithStrokeColor(black)))
+	m.panel.Add(ui.NewRectangle(canvas, size.X, size.Y, ui.WithFillColor(White), ui.WithStrokeColor(Black)))
 }
 
-func (m *modal[T]) close() {
+func (m *Modal[T]) Close() {
 	m.backdrop.Clear()
-	m.th.Clear()
+	m.handlers.Clear()
 	m.panel.Clear()
 	m.content.unmount()
 }
 
-func (m *modal[T]) render() []image.Rectangle {
+func (m *Modal[T]) Render() []image.Rectangle {
 	x, y := m.contentPos.X, m.contentPos.Y
 	m.backdrop.Render(0, 0)
 	dirtyRegs := m.panel.Render(x, y)
