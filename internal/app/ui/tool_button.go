@@ -23,11 +23,17 @@ func NewToolButton(e Env, name string) *ToolButton {
 	return tb
 }
 
-func (tb *ToolButton) SetStyle(name string) {
+func (tb *ToolButton) LoadStyle(name string) (err error) {
 	_ = tb.btn.DetachFrom(tb.wrapper)
-	dat, _ := fs.ReadFile(name)
-	tb.btn, _ = ui.LoadImageButtonFromPNG(tb.env.Canvas(), bytes.NewReader(dat))
+	var dat []byte
+	if dat, err = fs.ReadFile(name); err != nil {
+		return
+	}
+	if tb.btn, err = ui.LoadImageButtonFromPNG(tb.env.Canvas(), bytes.NewReader(dat)); err != nil {
+		return
+	}
 	_ = tb.btn.AttachTo(tb.wrapper)
+	return
 }
 
 func (tb *ToolButton) AttachTo(parent *prism.Stack) error {

@@ -15,30 +15,27 @@ type App struct {
 	touch    *platform.Touch
 	canvas   *image.RGBA
 	fontSize float64
-	vs       *prism.Stack
-	ts       *appui.Modal[*appui.ToolSelectorDialog]
+	toolbar  *prism.Stack
+	tsd      *appui.Modal[*appui.ToolSelectorDialog]
 }
 
 func NewApp(touch *platform.Touch, display *platform.Display, canvas *image.RGBA, fontSize float64) *App {
 	a := &App{touch: touch, canvas: canvas, display: display, fontSize: fontSize}
 	th := touch.NewTapHandlers()
 
-	a.vs = prism.NewVStack()
-	a.vs.PaddingX = 100
-	a.vs.PaddingY = 50
-
+	a.toolbar = prism.NewVStack()
 	btn := appui.NewToolButton(a, "icons/pencil.png")
-	_ = btn.AttachTo(a.vs)
+	_ = btn.AttachTo(a.toolbar)
 	th.AddHandler(btn, func() {
-		a.ts.Open()
+		a.tsd.Open()
 		_ = a.Refresh()
 	})
 
-	a.ts = appui.NewToolSelectorDialog(a, func(tsd *appui.ToolSelectorDialog) {
+	a.tsd = appui.NewToolSelectorDialog(a, func(tsd *appui.ToolSelectorDialog) {
 		if tsd.CurStyle != "" {
-			btn.SetStyle(tsd.CurStyle)
+			_ = btn.LoadStyle(tsd.CurStyle)
 		}
-		a.ts.Close()
+		a.tsd.Close()
 		_ = a.Refresh()
 	})
 
@@ -56,10 +53,10 @@ func (a *App) Refresh() error {
 	bg.Render(0, 0)
 
 	var dirtyRegs []image.Rectangle
-	regs := a.vs.Render(50, 100)
+	regs := a.toolbar.Render(50, 100)
 	dirtyRegs = append(dirtyRegs, regs...)
 
-	regs = a.ts.Render()
+	regs = a.tsd.Render()
 	dirtyRegs = append(dirtyRegs, regs...)
 
 	dirtyRegs = prism.CombineRegions(dirtyRegs)
