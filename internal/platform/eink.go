@@ -19,20 +19,20 @@ type Env struct {
 }
 
 func LoadRuntime() (_ *Env, err error) {
-	s, err := OpenDisplay()
+	d, err := OpenDisplay()
 	if err != nil {
 		return nil, err
 	}
 
-	td, err := OpenTouch()
+	t, err := OpenTouch()
 	if err != nil {
 		return nil, err
 	}
 
 	return &Env{
-		Touch:    td,
-		Display:  s,
-		Canvas:   s.Canvas(),
+		Touch:    t,
+		Display:  d,
+		Canvas:   d.Canvas(),
 		FontSize: 10,
 	}, nil
 }
@@ -42,27 +42,27 @@ type Display struct {
 	display *display.Display
 }
 
-func OpenDisplay() (s *Display, err error) {
-	s = &Display{}
-	if s.display, err = display.Open(); err != nil {
+func OpenDisplay() (d *Display, err error) {
+	d = &Display{}
+	if d.display, err = display.Open(); err != nil {
 		return
 	}
 	return
 }
 
-func (s *Display) Canvas() *image.RGBA {
-	return s.display.Canvas()
+func (d *Display) Canvas() *image.RGBA {
+	return d.display.Canvas()
 }
 
-func (s *Display) Refresh(regs []image.Rectangle) error {
-	var rs []display.Region
-	for _, reg := range regs {
-		rs = append(rs, display.Region{
-			X0: int(reg.Min.X), Y0: int(reg.Min.Y), X1: int(reg.Max.X), Y1: int(reg.Max.Y),
+func (d *Display) Refresh(rects []image.Rectangle) error {
+	var regions []display.Region
+	for _, r := range rects {
+		regions = append(regions, display.Region{
+			X0: int(r.Min.X), Y0: int(r.Min.Y), X1: int(r.Max.X), Y1: int(r.Max.Y),
 			Waveform: display.WaveformGC16,
 		})
 	}
-	return s.display.RefreshRegions(rs)
+	return d.display.RefreshRegions(regions)
 }
 
 // ---- Touch ----
@@ -79,78 +79,78 @@ type Touch struct {
 }
 
 type TapHandlers struct {
-	td         *Touch
-	handlerIds []int
+	t          *Touch
+	handlerIDs []int
 }
 
-func (td *Touch) NewTapHandlers() *TapHandlers {
-	return &TapHandlers{td: td}
+func (t *Touch) NewTapHandlers() *TapHandlers {
+	return &TapHandlers{t: t}
 }
 
-func (th *TapHandlers) AddHandler(btn Button, handler func()) (handlerId int) {
-	handlerId = th.td.addHandler(btn, handler)
-	th.handlerIds = append(th.handlerIds, handlerId)
-	return handlerId
+func (th *TapHandlers) AddHandler(btn Button, action func()) (handlerID int) {
+	handlerID = th.t.addHandler(btn, action)
+	th.handlerIDs = append(th.handlerIDs, handlerID)
+	return handlerID
 }
 
-func (th *TapHandlers) RemoveHandler(handlerId int) error {
-	if i := slices.Index(th.handlerIds, handlerId); i > -1 {
-		th.handlerIds = slices.Delete(th.handlerIds, i, i+1)
-		return th.td.removeHandler(handlerId)
+func (th *TapHandlers) RemoveHandler(handlerID int) error {
+	if i := slices.Index(th.handlerIDs, handlerID); i > -1 {
+		th.handlerIDs = slices.Delete(th.handlerIDs, i, i+1)
+		return th.t.removeHandler(handlerID)
 	}
 	return errors.New("handler ID not found")
 }
 
 func (th *TapHandlers) Clear() {
-	for _, id := range th.handlerIds {
-		_ = th.td.removeHandler(id)
+	for _, id := range th.handlerIDs {
+		_ = th.t.removeHandler(id)
 	}
-	th.handlerIds = th.handlerIds[:0]
+	th.handlerIDs = th.handlerIDs[:0]
 }
 
-func OpenTouch() (td *Touch, err error) {
-	td = &Touch{}
-	if td.touch, err = touch.Open(); err != nil {
+func OpenTouch() (t *Touch, err error) {
+	t = &Touch{}
+	if t.touch, err = touch.Open(); err != nil {
 		return
 	}
 	return
 }
 
-func (td *Touch) addHandler(btn Button, action func()) (id int) {
-	td.count++
-	td.handlers = append(td.handlers, handler{
-		id:     td.count,
+func (t *Touch) addHandler(btn Button, action func()) (id int) {
+	t.count++
+	t.handlers = append(t.handlers, handler{
+		id:     t.count,
 		btn:    btn,
 		action: action,
 	})
-	return td.count
+	return t.count
 }
 
-func (td *Touch) removeHandler(id int) error {
-	for i, h := range td.handlers {
+func (t *Touch) removeHandler(id int) error {
+	for i, h := range t.handlers {
 		if h.id == id {
-			td.handlers = slices.Delete(td.handlers, i, i+1)
+			t.handlers = slices.Delete(t.handlers, i, i+1)
 			return nil
 		}
 	}
 	return errors.New("handler ID not found")
 }
 
-func (td *Touch) Listen() {
+func (t *Touch) Listen() {
 	ts := &touch.TouchState{}
 	var curPoint, prevPoint touch.TouchPoint
 	for {
-		if err := td.touch.Read(ts); err != nil {
+		if err := t.touch.Read(ts); err != nil {
 			panic(err)
 		}
 
 		curPoint = ts.Points[0]
 		if curPoint.ID < 0 && prevPoint.ID > 0 {
-			handlers := slices.Clone(td.handlers)
+			handlers := slices.Clone(t.handlers)
 			for i := len(handlers) - 1; i >= 0; i-- {
-				handler := &handlers[i]
-				if handler.btn.Contains(int(prevPoint.X), int(display.Height-prevPoint.Y)) {
-					handler.action()
+				h := &handlers[i]
+				if h.btn.Contains(int(prevPoint.X), int(display.Height-prevPoint.Y)) {
+					h.action()
 					break
 				}
 			}

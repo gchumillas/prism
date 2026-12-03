@@ -7,14 +7,14 @@ import (
 	"github.com/gchumillas/prism/internal/ui"
 )
 
-type toolButton struct {
+type ToolButton struct {
 	env     Env
 	wrapper *prism.Stack
 	btn     *prism.Button[*ui.ImageButtonContent]
 }
 
-func NewToolButton(e Env, name string) *toolButton {
-	tb := &toolButton{env: e}
+func NewToolButton(e Env, name string) *ToolButton {
+	tb := &ToolButton{env: e}
 	tb.wrapper = prism.NewVStack()
 	// TODO: check for errors (affect others)
 	dat, _ := fs.ReadFile(name)
@@ -23,17 +23,17 @@ func NewToolButton(e Env, name string) *toolButton {
 	return tb
 }
 
-func (tb *toolButton) SetStyle(name string) {
+func (tb *ToolButton) SetStyle(name string) {
 	_ = tb.btn.DetachFrom(tb.wrapper)
 	dat, _ := fs.ReadFile(name)
 	tb.btn, _ = ui.LoadImageButtonFromPNG(tb.env.Canvas(), bytes.NewReader(dat))
 	_ = tb.btn.AttachTo(tb.wrapper)
 }
 
-func (tb *toolButton) AttachTo(parent *prism.Stack) error {
+func (tb *ToolButton) AttachTo(parent *prism.Stack) error {
 	return tb.wrapper.AttachTo(parent)
 }
 
-func (tb *toolButton) Contains(x, y int) bool {
+func (tb *ToolButton) Contains(x, y int) bool {
 	return tb.btn.Contains(x, y)
 }
