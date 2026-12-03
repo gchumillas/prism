@@ -1,21 +1,12 @@
 package app
 
 import (
-	"embed"
 	"image"
 
 	"github.com/gchumillas/prism"
+	appui "github.com/gchumillas/prism/internal/app/ui"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
-)
-
-//go:embed icons/*.png
-var fs embed.FS
-
-const (
-	black       = uint32(0x000000_ff)
-	white       = uint32(0xffffff_ff)
-	transparent = uint32(0x000000_00)
 )
 
 type App struct {
@@ -24,7 +15,7 @@ type App struct {
 	canvas   *image.RGBA
 	fontSize float64
 	vs       *prism.Stack
-	ts       *modal[*toolSelectorDialog]
+	ts       *appui.Modal[*appui.ToolSelectorDialog]
 }
 
 func NewApp(touch *platform.Touch, display *platform.Display, canvas *image.RGBA, fontSize float64) *App {
@@ -35,35 +26,38 @@ func NewApp(touch *platform.Touch, display *platform.Display, canvas *image.RGBA
 	a.vs.PaddingX = 100
 	a.vs.PaddingY = 50
 
-	btn := a.newToolButton("icons/pencil.png")
-	_ = btn.attachTo(a.vs)
+	btn := appui.NewToolButton(a, "icons/pencil.png")
+	_ = btn.AttachTo(a.vs)
 	th.AddHandler(btn, func() {
-		a.ts.open()
+		a.ts.Open()
 		_ = a.Refresh()
 	})
 
-	a.ts = a.newToolSelectorDialog(func(tsc *toolSelectorDialog) {
-		if tsc.CurStyle != "" {
-			btn.setStyle(tsc.CurStyle)
+	a.ts = appui.NewToolSelectorDialog(a, func(tsd *appui.ToolSelectorDialog) {
+		if tsd.CurStyle != "" {
+			btn.SetStyle(tsd.CurStyle)
 		}
-		a.ts.close()
+		a.ts.Close()
 		_ = a.Refresh()
 	})
 
 	return a
 }
 
+func (a *App) Canvas() *image.RGBA    { return a.canvas }
+func (a *App) Touch() *platform.Touch { return a.touch }
+
 func (a *App) Refresh() error {
 	// clear the canvas
 	b := a.canvas.Bounds()
-	bg := ui.NewRectangle(a.canvas, b.Dx(), b.Dy(), ui.WithFillColor(white))
+	bg := ui.NewRectangle(a.canvas, b.Dx(), b.Dy(), ui.WithFillColor(appui.White))
 	bg.Render(0, 0)
 
 	var dirtyRegs []image.Rectangle
 	regs := a.vs.Render(50, 100)
 	dirtyRegs = append(dirtyRegs, regs...)
 
-	regs = a.ts.render()
+	regs = a.ts.Render()
 	dirtyRegs = append(dirtyRegs, regs...)
 
 	dirtyRegs = prism.CombineRegions(dirtyRegs)
