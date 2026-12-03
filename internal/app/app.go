@@ -2,6 +2,7 @@ package app
 
 import (
 	"image"
+	"image/color"
 
 	"github.com/gchumillas/prism"
 	appui "github.com/gchumillas/prism/internal/app/ui"
@@ -50,7 +51,8 @@ func (a *App) Touch() *platform.Touch { return a.touch }
 func (a *App) Refresh() error {
 	// clear the canvas
 	b := a.canvas.Bounds()
-	bg := ui.NewRectangle(a.canvas, b.Dx(), b.Dy(), ui.WithFillColor(appui.White))
+	bg := ui.NewRectangle(a.canvas, b.Dx(), b.Dy())
+	bg.FillColor = color.White
 	bg.Render(0, 0)
 
 	var dirtyRegs []image.Rectangle

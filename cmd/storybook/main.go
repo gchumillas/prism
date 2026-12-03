@@ -38,8 +38,6 @@ func (sb *Storybook) Run() error {
 }
 
 func (sb *Storybook) Render() {
-	r := sb.canvas.Bounds()
-	ui.NewRectangle(sb.canvas, r.Dx(), r.Dy(), ui.WithFillColor(0xffffff_ff))
 	sb.vs.Render(100, 200)
 }
 

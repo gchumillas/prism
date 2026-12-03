@@ -2,6 +2,7 @@ package ui
 
 import (
 	"image"
+	"image/color"
 
 	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/platform"
@@ -37,7 +38,7 @@ func NewModal[T ModalContent](e Env, content T) *Modal[T] {
 func (m *Modal[T]) Open() {
 	canvas := m.env.Canvas()
 	b := canvas.Bounds()
-	backdropBtn := prism.NewButton(ui.NewRectangle(canvas, b.Dx(), b.Dy(), ui.WithFillColor(Transparent)))
+	backdropBtn := prism.NewButton(ui.NewRectangle(canvas, b.Dx(), b.Dy()))
 	m.handlers.AddHandler(backdropBtn, func() {})
 	_ = backdropBtn.AttachTo(m.backdrop)
 
@@ -45,7 +46,10 @@ func (m *Modal[T]) Open() {
 
 	size := m.content.Size()
 	m.contentPos = image.Pt((b.Dx()-size.X)/2, (b.Dy()-size.Y)/2)
-	m.panel.Add(ui.NewRectangle(canvas, size.X, size.Y, ui.WithFillColor(White), ui.WithStrokeColor(Black)))
+	panelBg := ui.NewRectangle(canvas, size.X, size.Y)
+	panelBg.FillColor = color.White
+	panelBg.StrokeColor = color.Black
+	m.panel.Add(panelBg)
 }
 
 func (m *Modal[T]) Close() {
