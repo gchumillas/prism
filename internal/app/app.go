@@ -53,8 +53,10 @@ func (a *App) Touch() *platform.Touch { return a.touch }
 func (a *App) PenStyle() string         { return a.curPen.Style() }
 func (a *App) SetPenStyle(style string) { _ = a.curPen.LoadStyle(style) }
 
+func (a *App) clearPage() []image.Rectangle { return a.bg.Render(0, 0) }
+
 func (a *App) Refresh() error {
-	dirtyRegs := a.bg.Render(0, 0)
+	dirtyRegs := a.clearPage()
 
 	regs := a.toolbar.Render(50, 100)
 	dirtyRegs = append(dirtyRegs, regs...)
