@@ -18,11 +18,18 @@ type App struct {
 	toolbar  *prism.Stack
 	curPen   *appui.ToolButton
 	tsd      *appui.Modal[*appui.ToolSelectorDialog]
+	bg       *prism.Stack
 }
 
 func NewApp(touch *platform.Touch, display *platform.Display, canvas *image.RGBA, fontSize float64) *App {
 	a := &App{touch: touch, canvas: canvas, display: display, fontSize: fontSize}
 	th := touch.NewTapHandlers()
+
+	b := a.canvas.Bounds()
+	a.bg = prism.NewVStack()
+	bgRec := ui.NewRectangle(canvas, b.Dx(), b.Dy())
+	bgRec.FillColor = color.White
+	a.bg.Add(bgRec)
 
 	a.toolbar = prism.NewVStack()
 	a.curPen = appui.NewToolButton(a, "icons/pencil.png")
@@ -47,13 +54,8 @@ func (a *App) PenStyle() string         { return a.curPen.Style() }
 func (a *App) SetPenStyle(style string) { _ = a.curPen.LoadStyle(style) }
 
 func (a *App) Refresh() error {
-	// clear the canvas
-	b := a.canvas.Bounds()
-	bg := ui.NewRectangle(a.canvas, b.Dx(), b.Dy())
-	bg.FillColor = color.White
-	bg.Render(0, 0)
+	dirtyRegs := a.bg.Render(0, 0)
 
-	var dirtyRegs []image.Rectangle
 	regs := a.toolbar.Render(50, 100)
 	dirtyRegs = append(dirtyRegs, regs...)
 
