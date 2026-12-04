@@ -13,7 +13,6 @@ import (
 type App struct {
 	display  *platform.Display
 	touch    *platform.Touch
-	canvas   *image.RGBA
 	fontSize float64
 	toolbar  *prism.Stack
 	curPen   *appui.ToolButton
@@ -21,11 +20,12 @@ type App struct {
 	bg       *prism.Stack
 }
 
-func NewApp(touch *platform.Touch, display *platform.Display, canvas *image.RGBA, fontSize float64) *App {
-	a := &App{touch: touch, canvas: canvas, display: display, fontSize: fontSize}
+func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) *App {
+	a := &App{touch: touch, display: display, fontSize: fontSize}
 	th := touch.NewTapHandlers()
 
-	b := a.canvas.Bounds()
+	canvas := a.display.Canvas()
+	b := canvas.Bounds()
 	a.bg = prism.NewVStack()
 	bgRec := ui.NewRectangle(canvas, b.Dx(), b.Dy())
 	bgRec.FillColor = color.White
@@ -47,7 +47,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, canvas *image.RGBA
 	return a
 }
 
-func (a *App) Canvas() *image.RGBA    { return a.canvas }
+func (a *App) Canvas() *image.RGBA    { return a.display.Canvas() }
 func (a *App) Touch() *platform.Touch { return a.touch }
 
 func (a *App) PenStyle() string         { return a.curPen.Style() }

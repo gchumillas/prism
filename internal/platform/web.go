@@ -31,7 +31,7 @@ func LoadRuntime() (*Env, error) {
 
 	canvas := image.NewRGBA(image.Rect(0, 0, canvasWidth, canvasHeight))
 	t := &Touch{}
-	d := &Display{Canvas: canvas}
+	d := &Display{canvas: canvas}
 
 	syncCanvas = js.FuncOf(func(this js.Value, args []js.Value) any {
 		js.CopyBytesToGo(canvas.Pix, args[0])
@@ -61,14 +61,18 @@ func LoadRuntime() (*Env, error) {
 
 // ---- Display ----
 type Display struct {
-	Canvas    *image.RGBA
+	canvas    *image.RGBA
 	RefreshCb js.Value
 }
 
+func (d *Display) Canvas() *image.RGBA {
+	return d.canvas
+}
+
 func (d *Display) Refresh(rects []image.Rectangle) error {
-	buf := js.Global().Get("Uint8Array").New(len(d.Canvas.Pix))
-	js.CopyBytesToJS(buf, d.Canvas.Pix)
-	size := d.Canvas.Bounds().Size()
+	buf := js.Global().Get("Uint8Array").New(len(d.canvas.Pix))
+	js.CopyBytesToJS(buf, d.canvas.Pix)
+	size := d.canvas.Bounds().Size()
 	for _, r := range rects {
 		minX, minY := max(0, r.Min.X), max(0, r.Min.Y)
 		maxX, maxY := min(size.X, r.Max.X), min(size.Y, r.Max.Y)
