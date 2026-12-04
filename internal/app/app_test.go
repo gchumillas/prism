@@ -16,7 +16,7 @@ func BenchmarkApp_clearPage(b *testing.B) {
 	d, err := platform.OpenDisplay()
 	require.NoError(b, err)
 
-	a := NewApp(t, d, d.Canvas(), 10)
+	a := NewApp(t, d, 10)
 	for b.Loop() {
 		a.clearPage()
 	}

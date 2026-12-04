@@ -10,22 +10,18 @@ import (
 	"github.com/gchumillas/prism/internal/ui"
 )
 
-type refresher interface {
-	Refresh([]image.Rectangle) error
-}
-
 type Storybook struct {
-	canvas *image.RGBA
-	vs     *prism.Stack
+	vs *prism.Stack
 	// physical devices
-	Display  refresher
+	Display  *platform.Display
 	Touch    *platform.Touch
 	FontSize float64
 }
 
 func (sb *Storybook) Run() error {
+	canvas := sb.Display.Canvas()
 	sb.vs = prism.NewVStack()
-	btn := ui.NewLabelButton(sb.canvas, "Click me!", sb.FontSize)
+	btn := ui.NewLabelButton(canvas, "Click me!", sb.FontSize)
 	_ = btn.AttachTo(sb.vs)
 
 	th := sb.Touch.NewTapHandlers()
@@ -43,7 +39,7 @@ func (sb *Storybook) Render() {
 
 func (sb *Storybook) refresh() error {
 	sb.Render()
-	b := sb.canvas.Bounds()
+	b := sb.Display.Canvas().Bounds()
 	return sb.Display.Refresh([]image.Rectangle{b})
 }
 
@@ -55,7 +51,6 @@ func main() {
 	}
 
 	sb := &Storybook{
-		canvas:   env.Canvas,
 		Touch:    env.Touch,
 		Display:  env.Display,
 		FontSize: env.FontSize,

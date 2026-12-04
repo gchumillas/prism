@@ -14,7 +14,6 @@ import (
 type Env struct {
 	Touch    *Touch
 	Display  *Display
-	Canvas   *image.RGBA
 	FontSize float64
 }
 
@@ -32,7 +31,6 @@ func LoadRuntime() (_ *Env, err error) {
 	return &Env{
 		Touch:    t,
 		Display:  d,
-		Canvas:   d.Canvas(),
 		FontSize: 10,
 	}, nil
 }
