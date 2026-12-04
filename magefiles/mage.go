@@ -13,7 +13,7 @@ var Aliases = map[string]any{
 	"Docs": Docs.Start,
 }
 
-// Setup prepares the development environment.
+// Setup prepares dev env.
 func Setup() error {
 	return sh.Run("git", "config", "core.hooksPath", ".githooks")
 }
@@ -65,21 +65,14 @@ func (Web) Start() error {
 	return sh.RunV("npm", "run", "dev", "--prefix", "docs")
 }
 
-// Deploy builds the app and starts the dev server.
-func (Web) Deploy() {
-	mg.SerialDeps(Web.Build, Web.Start)
-}
-
 // ---- Eink ----
 type Eink mg.Namespace
 
-// Build builds the app.
 func (Eink) Build() error {
 	env := map[string]string{"GOOS": "linux", "GOARCH": "arm", "GOARM": "7", "CGO_ENABLED": "0"}
 	return sh.RunWithV(env, "go", "build", "-o", "prism", "./cmd/prism")
 }
 
-// Ship copies the app on the tablet.
 func (Eink) Ship() error {
 	if err := sh.RunV("scp", "./prism", "rm2:/home/root/"); err != nil {
 		return err
@@ -87,7 +80,6 @@ func (Eink) Ship() error {
 	return sh.RunV("ssh", "rm2", "chmod", "+x", "/home/root/prism")
 }
 
-// Run runs the app on the tablet.
 func (Eink) Run() error {
 	mg.Deps(Server.Start)
 	return sh.RunV("ssh", "-t", "rm2", "./prism")
@@ -139,7 +131,6 @@ func (Sb) Start() error {
 // ---- Server ----
 type Server mg.Namespace
 
-// Start starts the rm2fb server.
 func (Server) Start() (err error) {
 	if err := sh.RunV("ssh", "rm2", "systemctl", "is-active", "--quiet", "rm2fb"); err == nil {
 		return nil
@@ -148,7 +139,6 @@ func (Server) Start() (err error) {
 	return sh.RunV("ssh", "rm2", "systemd-run", "--collect", "--unit=rm2fb", "/home/root/rm2fb_server_swtcon")
 }
 
-// Stop stops the rm2fb server.
 func (Server) Stop() error {
 	return sh.RunV("ssh", "rm2",
 		"systemctl stop rm2fb 2>/dev/null;"+
@@ -164,7 +154,6 @@ func (Front) Start() error {
 	return sh.RunV("ssh", "rm2", "systemctl", "start", "xochitl")
 }
 
-// Stop stops Xochitl (the default front app)
 func (Front) Stop() error {
 	return sh.RunV("ssh", "rm2", "systemctl", "stop", "xochitl")
 }
