@@ -5,6 +5,7 @@ package platform
 import (
 	"errors"
 	"image"
+	"image/draw"
 	"slices"
 	"syscall/js"
 )
@@ -22,7 +23,7 @@ var (
 type Env struct {
 	Touch    *Touch
 	Display  *Display
-	Canvas   *image.RGBA
+	Canvas   draw.Image
 	FontSize float64
 }
 

@@ -2,22 +2,21 @@ package ui
 
 import (
 	"image"
+	"image/draw"
 	"io"
 
-	"github.com/fogleman/gg"
 	"github.com/gchumillas/prism"
 )
 
 var imgBtnPad = image.Pt(5, 5)
 
 type ImageButtonContent struct {
-	canvas *gg.Context
-	img    *prism.Image
-	size   image.Point
+	img  *prism.Image
+	size image.Point
 }
 
-func LoadImageButtonFromPNG(c *image.RGBA, r io.Reader) (_ *prism.Button[*ImageButtonContent], err error) {
-	ib := &ImageButtonContent{canvas: gg.NewContextForRGBA(c)}
+func LoadImageButtonFromPNG(c draw.Image, r io.Reader) (_ *prism.Button[*ImageButtonContent], err error) {
+	ib := &ImageButtonContent{}
 	if ib.img, err = prism.LoadImageFromPNG(c, r); err != nil {
 		return
 	}
@@ -25,8 +24,8 @@ func LoadImageButtonFromPNG(c *image.RGBA, r io.Reader) (_ *prism.Button[*ImageB
 	return prism.NewButton(ib), nil
 }
 
-func LoadImageButtonFromJPEG(c *image.RGBA, r io.Reader) (_ *prism.Button[*ImageButtonContent], err error) {
-	ib := &ImageButtonContent{canvas: gg.NewContextForRGBA(c)}
+func LoadImageButtonFromJPEG(c draw.Image, r io.Reader) (_ *prism.Button[*ImageButtonContent], err error) {
+	ib := &ImageButtonContent{}
 	if ib.img, err = prism.LoadImageFromJPEG(c, r); err != nil {
 		return
 	}
