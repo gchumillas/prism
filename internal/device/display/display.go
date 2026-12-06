@@ -84,33 +84,6 @@ func (s *Display) Close() error {
 	return s.conn.Close()
 }
 
-func (s *Display) Refresh(x0, y0, x1, y1 int, waveform int32) error {
-	for y := y0; y < y1; y++ {
-		for x := x0; x < x1; x++ {
-			c := s.canvas.RGBAAt(x, y)
-			offset := (y*Width + x) * bytesPerPixel
-			le.PutUint16(s.pixels[offset:], rgbaToRGB565(c))
-		}
-	}
-
-	msg := make([]byte, 4+32)
-	le.PutUint32(msg[0:], uint32(msgUpdate))
-	putUpdateParams(msg[4:], Region{x0, y0, x1, y1, waveform})
-	if _, err := s.conn.Write(msg); err != nil {
-		return fmt.Errorf("sending update: %w", err)
-	}
-
-	// The server acks every update with a bool.
-	var ack [1]byte
-	if _, err := io.ReadFull(s.conn, ack[:]); err != nil {
-		return fmt.Errorf("reading update ack: %w", err)
-	}
-	if ack[0] == 0 {
-		return fmt.Errorf("server rejected update")
-	}
-	return nil
-}
-
 func (s *Display) RefreshRegions(regions []Region) error {
 	if len(regions) == 0 {
 		return nil
