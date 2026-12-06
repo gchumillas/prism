@@ -3,13 +3,12 @@ package ui
 import (
 	"image"
 	"image/color"
+	"image/draw"
 	"math"
-
-	"github.com/fogleman/gg"
 )
 
 type Rectangle struct {
-	canvas      *gg.Context
+	canvas      draw.Image
 	width       int
 	height      int
 	LineWidth   float64
@@ -17,12 +16,12 @@ type Rectangle struct {
 	StrokeColor color.Color
 }
 
-func NewRectangle(c *image.RGBA, width, height int) *Rectangle {
+func NewRectangle(c draw.Image, width, height int) *Rectangle {
 	s := &Rectangle{
-		canvas:      gg.NewContextForRGBA(c),
+		canvas:      c,
 		width:       width,
 		height:      height,
-		LineWidth:   3,
+		LineWidth:   4,
 		FillColor:   color.Transparent,
 		StrokeColor: color.Transparent,
 	}
@@ -41,18 +40,17 @@ func (r *Rectangle) Footprint() []uint64 {
 
 func (r *Rectangle) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	pos := image.Pt(x, y)
+	lw := max(0, min(int(math.Round(r.LineWidth)), r.width, r.height))
 	rec := image.Rectangle{Min: pos, Max: pos.Add(r.Size())}
-	r.canvas.DrawRectangle(
-		float64(rec.Min.X), float64(rec.Min.Y),
-		float64(rec.Dx()), float64(rec.Dy()),
-	)
-	r.canvas.SetColor(r.FillColor)
-	r.canvas.FillPreserve()
-	r.canvas.SetLineWidth(r.LineWidth)
-	r.canvas.SetColor(r.StrokeColor)
-	r.canvas.Stroke()
-	pad := int(math.Ceil(r.LineWidth/2 + 1))
-	return []image.Rectangle{rec.Inset(-pad)}
+	x0, y0, x1, y1 := rec.Min.X, rec.Min.Y, rec.Max.X, rec.Max.Y
+	src := image.NewUniform(r.StrokeColor)
+	draw.Draw(r.canvas, image.Rect(x0, y0, x1, y1), image.NewUniform(r.FillColor), image.Point{}, draw.Over)
+	draw.Draw(r.canvas, image.Rect(x0+lw, y0, x1, y0+lw), src, image.Point{}, draw.Over)
+	draw.Draw(r.canvas, image.Rect(x1, y0+lw, x1-lw, y1), src, image.Point{}, draw.Over)
+	draw.Draw(r.canvas, image.Rect(x1-lw, y1, x0, y1-lw), src, image.Point{}, draw.Over)
+	draw.Draw(r.canvas, image.Rect(x1-lw, y1, x0, y1-lw), src, image.Point{}, draw.Over)
+	draw.Draw(r.canvas, image.Rect(x0, y1-lw, x0+lw, y0), src, image.Point{}, draw.Over)
+	return []image.Rectangle{rec}
 }
 
 func (r *Rectangle) Size() image.Point {
