@@ -2,7 +2,6 @@ package app
 
 import (
 	"image"
-	"image/color"
 	"image/draw"
 
 	"github.com/gchumillas/prism"
@@ -66,16 +65,16 @@ func (a *App) Refresh() error {
 }
 
 type background struct {
-	canvas draw.Image
+	canvas *image.RGBA
 }
 
-func newBackground(canvas draw.Image) *background {
+func newBackground(canvas *image.RGBA) *background {
 	return &background{canvas: canvas}
 }
 
 func (bg *background) Render(x, y int) []image.Rectangle {
 	b := bg.canvas.Bounds()
-	draw.Draw(bg.canvas, bg.canvas.Bounds(), image.NewUniform(color.White), image.Pt(0, 0), draw.Over)
+	fillSlice(bg.canvas.Pix, 0xff)
 	return []image.Rectangle{b}
 }
 
