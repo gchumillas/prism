@@ -55,14 +55,12 @@ func benchShip() {
 	}
 }
 
-func benchRun(name, outFile string) {
-	out, err := sh.Output("ssh", "rm2", "./prism_bench", "-test.bench=^"+name+"$", "-test.benchmem", "-test.count=6", "-test.run=^$")
+func benchRun(testName string) string {
+	out, err := sh.Output("ssh", "rm2", "./prism_bench", "-test.bench=^"+testName+"$", "-test.benchmem", "-test.count=6", "-test.run=^$")
 	if err != nil {
 		panic(err)
 	}
-	if err := os.WriteFile(outFile, []byte(out+"\n"), 0o644); err != nil {
-		panic(err)
-	}
+	return out
 }
 
 func (Eink) Build() error {
@@ -88,27 +86,12 @@ func (Eink) Deploy() {
 }
 
 func (Eink) Bench(pkg, testName string) error {
-	// build
-	env := map[string]string{"GOOS": "linux", "GOARCH": "arm", "GOARM": "7", "CGO_ENABLED": "0"}
-	if err := sh.RunWithV(env, "go", "test", "-c", "-o", "prism_bench", pkg); err != nil {
-		return err
-	}
-
-	// ship
-	if err := sh.Run("scp", "prism_bench", "rm2:/home/root/"); err != nil {
-		return err
-	}
-	if err := sh.Run("ssh", "rm2", "chmod", "+x", "/home/root/prism_bench"); err != nil {
-		return err
-	}
-	if err := sh.Run("rm", "prism_bench"); err != nil {
-		return err
-	}
-
-	// run on tablet
 	mg.Deps(Server.Start)
 	defer mg.SerialDeps(Server.Stop, Front.Start)
-	return sh.RunV("ssh", "rm2", "./prism_bench", "-test.bench='^"+testName+"$'", "-test.run='^$'")
+	benchCompile(pkg)
+	benchShip()
+	fmt.Fprintln(os.Stdout, benchRun(testName))
+	return nil
 }
 
 func (Eink) Bench_compare(pkg, benchName string) error {
@@ -131,7 +114,10 @@ func (Eink) Bench_compare(pkg, benchName string) error {
 		}
 		benchCompile(pkg)
 		benchShip()
-		benchRun(benchName, fmt.Sprintf("%d.out", i))
+		out := benchRun(benchName)
+		if err := os.WriteFile(fmt.Sprintf("%d.out", i), []byte(out+"\n"), 0o644); err != nil {
+			panic(err)
+		}
 	}
 
 	return sh.RunV("benchstat", "0.out", "1.out")
