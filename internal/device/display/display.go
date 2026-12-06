@@ -99,10 +99,12 @@ func (s *Display) RefreshRegions(regions []Region) error {
 		}
 		clipped = append(clipped, r)
 		for y := r.Y0; y < r.Y1; y++ {
-			for x := r.X0; x < r.X1; x++ {
-				c := s.canvas.RGBAAt(x, y)
-				offset := (y*Width + x) * bytesPerPixel
-				le.PutUint16(s.pixels[offset:], rgbaToRGB565(c))
+			src := s.canvas.Pix[s.canvas.PixOffset(r.X0, y):]
+			dst := s.pixels[(y*Width+r.X0)*bytesPerPixel:]
+			for x := 0; x < r.X1-r.X0; x++ {
+				R, G, B := src[x*4], src[x*4+1], src[x*4+2]
+				v := uint16(R>>3)<<11 | uint16(G>>2)<<5 | uint16(B>>3)
+				dst[x*2], dst[x*2+1] = byte(v), byte(v>>8)
 			}
 		}
 	}
@@ -188,8 +190,4 @@ func putUpdateParams(buf []byte, r Region) {
 	le.PutUint32(buf[20:], uint32(r.Waveform|ioctlWaveformFlag))
 	le.PutUint32(buf[24:], 0) // temperatureOverride (float32 0.0)
 	le.PutUint32(buf[28:], 0) // extraMode
-}
-
-func rgbaToRGB565(c color.RGBA) uint16 {
-	return uint16(c.R>>3)<<11 | uint16(c.G>>2)<<5 | uint16(c.B>>3)
 }
