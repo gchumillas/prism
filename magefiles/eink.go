@@ -86,6 +86,9 @@ func (Eink) Deploy() {
 }
 
 func (Eink) Bench(pkg, testName string) error {
+	if !testExists(pkg, testName) {
+		return fmt.Errorf("test not found: %s/%s", pkg, testName)
+	}
 	mg.Deps(Server.Start)
 	defer mg.SerialDeps(Server.Stop, Front.Start)
 	benchCompile(pkg)
