@@ -14,12 +14,18 @@ import (
 
 type Eink mg.Namespace
 
-func gitCurBranch() (name string, err error) {
-	return sh.Output("git", "branch", "--show-current")
+func gitCurBranch() string {
+	name, err := sh.Output("git", "branch", "--show-current")
+	if err != nil {
+		panic(err)
+	}
+	return name
 }
 
-func gitSwitch(branchName string) error {
-	return sh.Run("git", "switch", "--end-of-options", branchName)
+func gitSwitch(branchName string) {
+	if err := sh.Run("git", "switch", "--end-of-options", branchName); err != nil {
+		panic(err)
+	}
 }
 
 func testExists(pkg, testName string) bool {
@@ -30,27 +36,33 @@ func testExists(pkg, testName string) bool {
 	return strings.HasPrefix(out, testName)
 }
 
-func benchCompile(pkg string) error {
+func benchCompile(pkg string) {
 	env := map[string]string{"GOOS": "linux", "GOARCH": "arm", "GOARM": "7", "CGO_ENABLED": "0"}
-	return sh.RunWith(env, "go", "test", pkg, "-c", "-o", "prism_bench")
+	if err := sh.RunWith(env, "go", "test", pkg, "-c", "-o", "prism_bench"); err != nil {
+		panic(err)
+	}
 }
 
-func benchShip() error {
+func benchShip() {
 	if err := sh.Run("scp", "prism_bench", "rm2:/home/root/"); err != nil {
-		return err
+		panic(err)
 	}
 	if err := sh.Run("ssh", "rm2", "chmod", "+x", "/home/root/prism_bench"); err != nil {
-		return err
+		panic(err)
 	}
-	return sh.Run("rm", "prism_bench")
+	if err := sh.Run("rm", "prism_bench"); err != nil {
+		panic(err)
+	}
 }
 
-func benchRun(name, outFile string) error {
+func benchRun(name, outFile string) {
 	out, err := sh.Output("ssh", "rm2", "./prism_bench", "-test.bench=^"+name+"$", "-test.benchmem", "-test.count=6", "-test.run=^$")
 	if err != nil {
-		return err
+		panic(err)
 	}
-	return os.WriteFile(outFile, []byte(out+"\n"), 0o644)
+	if err := os.WriteFile(outFile, []byte(out+"\n"), 0o644); err != nil {
+		panic(err)
+	}
 }
 
 func (Eink) Build() error {
@@ -100,23 +112,12 @@ func (Eink) Bench(pkg, testName string) error {
 }
 
 func (Eink) Bench_compare(pkg, benchName string) error {
-	curBranch, err := gitCurBranch()
-	if err != nil {
-		return err
-	}
-	if curBranch == "" {
+	curBranch := gitCurBranch()
+	switch curBranch {
+	case "":
 		return errors.New("cannot compare benchmarks from detached HEAD")
-	}
-	if curBranch == "main" {
+	case "main":
 		return errors.New("already in main branch")
-	}
-
-	status, err := sh.Output("git", "status", "--porcelain")
-	if err != nil {
-		return err
-	}
-	if strings.TrimSpace(status) != "" {
-		return errors.New("benchmark comparison requires a clean working tree")
 	}
 
 	mg.Deps(Server.Start)
@@ -124,24 +125,14 @@ func (Eink) Bench_compare(pkg, benchName string) error {
 	defer gitSwitch(curBranch)
 	branches := []string{"main", curBranch}
 	for i, branch := range branches {
-		if err := gitSwitch(branch); err != nil {
-			return err
-		}
+		gitSwitch(branch)
 		if !testExists(pkg, benchName) {
 			return fmt.Errorf("branch %s: test not found: %s/%s", branch, pkg, benchName)
 		}
-		if err := benchCompile(pkg); err != nil {
-			return err
-		}
-		if err := benchShip(); err != nil {
-			return err
-		}
-		if err := benchRun(benchName, fmt.Sprintf("%d.out", i)); err != nil {
-			return err
-		}
+		benchCompile(pkg)
+		benchShip()
+		benchRun(benchName, fmt.Sprintf("%d.out", i))
 	}
 
-	out, err := sh.Output("benchstat", "0.out", "1.out")
-	fmt.Fprintln(os.Stdout, out)
-	return err
+	return sh.RunV("benchstat", "0.out", "1.out")
 }
