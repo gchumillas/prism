@@ -29,7 +29,7 @@ func gitSwitch(branchName string) {
 }
 
 func testExists(pkg, testName string) bool {
-	out, err := sh.Output("go", "test", pkg, "-list=^"+testName+"$")
+	out, err := sh.Output("go", "test", "-tags=eink", pkg, "-list=^"+testName+"$")
 	if err != nil {
 		panic(err)
 	}
@@ -38,7 +38,7 @@ func testExists(pkg, testName string) bool {
 
 func benchCompile(pkg string) {
 	env := map[string]string{"GOOS": "linux", "GOARCH": "arm", "GOARM": "7", "CGO_ENABLED": "0"}
-	if err := sh.RunWith(env, "go", "test", pkg, "-c", "-o", "prism_bench"); err != nil {
+	if err := sh.RunWith(env, "go", "test", "-tags=eink", pkg, "-c", "-o", "prism_bench"); err != nil {
 		panic(err)
 	}
 }
