@@ -3,6 +3,7 @@ package ui
 import (
 	"image"
 	"image/color"
+	"image/draw"
 
 	"github.com/gchumillas/prism"
 )
@@ -16,7 +17,7 @@ type LabelButtonContent struct {
 	Width int
 }
 
-func NewLabelButton(c *image.RGBA, text string, fontSize float64) *prism.Button[*LabelButtonContent] {
+func NewLabelButton(c draw.Image, text string, fontSize float64) *prism.Button[*LabelButtonContent] {
 	lbw := &LabelButtonContent{}
 	lbw.label = prism.NewLabel(c, text, fontSize)
 	lbw.size = lbw.label.Size().Add(labelBtnPad.Mul(2))

@@ -44,7 +44,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	return a
 }
 
-func (a *App) Canvas() *image.RGBA    { return a.display.Canvas() }
+func (a *App) Canvas() draw.Image     { return a.display.Canvas() }
 func (a *App) Touch() *platform.Touch { return a.touch }
 
 func (a *App) PenStyle() string         { return a.curPen.Style() }
@@ -66,10 +66,10 @@ func (a *App) Refresh() error {
 }
 
 type background struct {
-	canvas *image.RGBA
+	canvas draw.Image
 }
 
-func newBackground(canvas *image.RGBA) *background {
+func newBackground(canvas draw.Image) *background {
 	return &background{canvas: canvas}
 }
 

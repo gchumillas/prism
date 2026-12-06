@@ -5,6 +5,7 @@ package platform
 import (
 	"errors"
 	"image"
+	"image/draw"
 	"slices"
 
 	"github.com/gchumillas/prism/internal/device/display"
@@ -48,7 +49,7 @@ func OpenDisplay() (d *Display, err error) {
 	return
 }
 
-func (d *Display) Canvas() *image.RGBA {
+func (d *Display) Canvas() draw.Image {
 	return d.display.Canvas()
 }
 
