@@ -6,13 +6,13 @@ import (
 	"slices"
 )
 
-type widgetWithPos struct {
-	Widget
+type childWithPos struct {
+	drawable
 	pos image.Point
 }
 
 type Canvas struct {
-	children        []*widgetWithPos
+	children        []childWithPos
 	prevChildStates []childState
 }
 
@@ -21,7 +21,15 @@ func NewCanvas() *Canvas {
 }
 
 func (c *Canvas) Add(w Widget, x, y int) {
-	c.children = append(c.children, &widgetWithPos{Widget: w, pos: image.Pt(x, y)})
+	c.children = append(c.children, childWithPos{drawable: w, pos: image.Pt(x, y)})
+}
+
+func (c *Canvas) Remove(w Widget) (n int) {
+	oldLen := len(c.children)
+	c.children = slices.DeleteFunc(c.children, func(c childWithPos) bool {
+		return c.drawable == w
+	})
+	return oldLen - len(c.children)
 }
 
 func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
@@ -56,28 +64,35 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	childStatesStartIdx := stx.prevChildStatesIdx
 	for _, child := range c.children {
 		pos := child.pos
-		childRegs := child.Render(pos.X, pos.Y)
-		typ := reflect.TypeOf(child)
-		if stx.prevChildStatesIdx < len(stx.prevChildStates) {
-			footprint := child.Footprint()
-			prev := &stx.prevChildStates[stx.prevChildStatesIdx]
-			hasChanged := prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
-			if hasChanged {
-				prev.pos = pos
-				prev.typ = typ
-				prev.footprint = footprint
-				dirtyRegs = append(dirtyRegs, prev.regs...)
-				dirtyRegs = append(dirtyRegs, childRegs...)
-				prev.regs = childRegs
-			}
-		} else {
-			stx.prevChildStates = append(stx.prevChildStates, childState{
-				pos:       pos,
-				typ:       typ,
-				footprint: child.Footprint(),
-				regs:      childRegs,
-			})
+		switch v := child.drawable.(type) {
+		case *Stack:
+			childRegs, _ := v.layout(stx, v, pos.X, pos.Y)
 			dirtyRegs = append(dirtyRegs, childRegs...)
+		case Widget:
+			childRegs := v.Render(pos.X, pos.Y)
+			typ := reflect.TypeOf(v)
+			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
+				footprint := v.Footprint()
+				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
+				hasChanged := prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
+				if hasChanged {
+					prev.pos = pos
+					prev.typ = typ
+					prev.footprint = footprint
+					dirtyRegs = append(dirtyRegs, prev.regs...)
+					dirtyRegs = append(dirtyRegs, childRegs...)
+					prev.regs = childRegs
+				}
+			} else {
+				stx.prevChildStates = append(stx.prevChildStates, childState{
+					pos:       pos,
+					typ:       typ,
+					footprint: v.Footprint(),
+					regs:      childRegs,
+				})
+				dirtyRegs = append(dirtyRegs, childRegs...)
+			}
+			stx.prevChildStatesIdx++
 		}
 	}
 	c.prevChildStates = slices.Clone(stx.prevChildStates[childStatesStartIdx:stx.prevChildStatesIdx])

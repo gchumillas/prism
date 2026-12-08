@@ -66,3 +66,11 @@ func TestCanvas_Size(t *testing.T) {
 		})
 	}
 }
+
+func TestCanvas_DetachFrom(t *testing.T) {
+	c := prism.NewCanvas()
+	hs := prism.NewHStack()
+	_ = hs.AttachToCanvas(c, 0, 0)
+	require.NoError(t, hs.DetachFromCanvas(c))
+	require.ErrorIs(t, hs.DetachFromCanvas(c), prism.ErrNotAttached)
+}
