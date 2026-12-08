@@ -23,9 +23,9 @@ type Text struct {
 	Color    color.Color
 }
 
-func NewText(canvas draw.Image, text string, fontSize float64, width int) *Text {
+func NewText(i draw.Image, text string, fontSize float64, width int) *Text {
 	t := &Text{
-		canvas:   canvas,
+		canvas:   i,
 		text:     text,
 		width:    width,
 		fontSize: fontSize,
