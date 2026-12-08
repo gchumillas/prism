@@ -30,8 +30,8 @@ type Button[T Widget] struct {
 	bounds  image.Rectangle
 }
 
-func NewButton[T Widget](content T) *Button[T] {
-	return &Button[T]{content: content}
+func NewButton[T Widget](w T) *Button[T] {
+	return &Button[T]{content: w}
 }
 
 func (b *Button[T]) Contains(x, y int) bool {
@@ -42,18 +42,18 @@ func (b *Button[T]) Content() T {
 	return b.content
 }
 
-func (b *Button[T]) AttachTo(parent *Stack) error {
+func (b *Button[T]) AttachTo(s *Stack) error {
 	if b.wrapper != nil {
 		return fmt.Errorf("button: %w", ErrAttached)
 	}
 	b.wrapper = &buttonWrapper[T]{Button: b}
-	parent.Add(b.wrapper)
+	s.Add(b.wrapper)
 	return nil
 }
 
-func (b *Button[T]) DetachFrom(parent *Stack) error {
-	if parent.Remove(b.wrapper) > 0 {
-		parent.outdated = true
+func (b *Button[T]) DetachFrom(s *Stack) error {
+	if s.Remove(b.wrapper) > 0 {
+		s.outdated = true
 		b.wrapper = nil
 		return nil
 	}
