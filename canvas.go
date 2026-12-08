@@ -42,6 +42,16 @@ func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
 	return
 }
 
+func (c *Canvas) Size() image.Point {
+	var bounds image.Rectangle
+	for _, child := range c.children {
+		size := child.Size()
+		childBounds := image.Rectangle{Min: child.pos, Max: child.pos.Add(size)}
+		bounds = bounds.Union(childBounds)
+	}
+	return bounds.Size()
+}
+
 func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	childStatesStartIdx := stx.prevChildStatesIdx
 	for _, child := range c.children {

@@ -1,0 +1,68 @@
+package prism_test
+
+import (
+	"image"
+	"image/color"
+	"testing"
+
+	"github.com/gchumillas/prism"
+	"github.com/stretchr/testify/require"
+)
+
+func TestCanvas_Size(t *testing.T) {
+	type rectangleWithPos struct {
+		*Rectangle
+		image.Point
+	}
+
+	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+	tests := []struct {
+		name string
+		recs []rectangleWithPos
+		size image.Point
+	}{
+		{
+			"overlapping rectangles",
+			[]rectangleWithPos{
+				{NewRectangle(i, 100, 100, color.White), image.Pt(0, 0)},
+				{NewRectangle(i, 150, 100, color.White), image.Pt(50, 50)},
+			},
+			image.Pt(200, 150),
+		},
+		{
+			"disjoint rectangles",
+			[]rectangleWithPos{
+				{NewRectangle(i, 50, 50, color.White), image.Pt(0, 0)},
+				{NewRectangle(i, 100, 100, color.White), image.Pt(100, 100)},
+			},
+			image.Pt(200, 200),
+		},
+		{
+			"adjacent rectangles",
+			[]rectangleWithPos{
+				{NewRectangle(i, 100, 50, color.White), image.Pt(0, 0)},
+				{NewRectangle(i, 50, 50, color.White), image.Pt(100, 50)},
+			},
+			image.Pt(150, 100),
+		},
+		{
+			"mixed rectangles",
+			[]rectangleWithPos{
+				{NewRectangle(i, 100, 100, color.White), image.Pt(0, 0)},
+				{NewRectangle(i, 150, 100, color.White), image.Pt(50, 50)},
+				{NewRectangle(i, 150, 50, color.White), image.Pt(200, 150)},
+				{NewRectangle(i, 50, 50, color.White), image.Pt(250, -50)},
+			},
+			image.Pt(350, 250),
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			c := prism.NewCanvas()
+			for _, rec := range test.recs {
+				c.Add(rec.Rectangle, rec.X, rec.Y)
+			}
+			require.Equal(t, test.size, c.Size())
+		})
+	}
+}
