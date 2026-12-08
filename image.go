@@ -17,18 +17,18 @@ type Image struct {
 	id     uint64
 }
 
-func LoadImageFromPNG(canvas draw.Image, r io.Reader) (*Image, error) {
+func LoadImageFromPNG(i draw.Image, r io.Reader) (*Image, error) {
 	var err error
-	img := &Image{canvas: canvas, id: imgCounter.Add(1)}
+	img := &Image{canvas: i, id: imgCounter.Add(1)}
 	if img.img, err = png.Decode(r); err != nil {
 		return nil, err
 	}
 	return img, err
 }
 
-func LoadImageFromJPEG(canvas draw.Image, r io.Reader) (*Image, error) {
+func LoadImageFromJPEG(i draw.Image, r io.Reader) (*Image, error) {
 	var err error
-	img := &Image{canvas: canvas, id: imgCounter.Add(1)}
+	img := &Image{canvas: i, id: imgCounter.Add(1)}
 	if img.img, err = jpeg.Decode(r); err != nil {
 		return nil, err
 	}

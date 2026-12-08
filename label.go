@@ -23,9 +23,9 @@ type Label struct {
 	ascent  int
 }
 
-func NewLabel(canvas draw.Image, text string, fontSize float64) *Label {
+func NewLabel(i draw.Image, text string, fontSize float64) *Label {
 	l := &Label{
-		canvas:   canvas,
+		canvas:   i,
 		fontSize: fontSize,
 		Color:    defaultColor,
 		text:     text,

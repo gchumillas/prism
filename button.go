@@ -30,8 +30,8 @@ type Button[T Widget] struct {
 	bounds  image.Rectangle
 }
 
-func NewButton[T Widget](content T) *Button[T] {
-	return &Button[T]{content: content}
+func NewButton[T Widget](w T) *Button[T] {
+	return &Button[T]{content: w}
 }
 
 func (b *Button[T]) Contains(x, y int) bool {
