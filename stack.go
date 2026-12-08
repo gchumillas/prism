@@ -40,14 +40,14 @@ func newStack(layout func(*stackContext, *Stack, int, int) ([]image.Rectangle, i
 	return &Stack{layout: layout, layoutSize: layoutSize}
 }
 
-func (s *Stack) Add(child Widget) {
-	s.children = append(s.children, child)
+func (s *Stack) Add(w Widget) {
+	s.children = append(s.children, w)
 }
 
-func (s *Stack) Remove(child Widget) (n int) {
+func (s *Stack) Remove(w Widget) (n int) {
 	oldLen := len(s.children)
 	s.children = slices.DeleteFunc(s.children, func(c drawable) bool {
-		return c == child
+		return c == w
 	})
 	return oldLen - len(s.children)
 }

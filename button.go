@@ -42,18 +42,18 @@ func (b *Button[T]) Content() T {
 	return b.content
 }
 
-func (b *Button[T]) AttachTo(s *Stack) error {
+func (b *Button[T]) AttachTo(parent *Stack) error {
 	if b.wrapper != nil {
 		return fmt.Errorf("button: %w", ErrAttached)
 	}
 	b.wrapper = &buttonWrapper[T]{Button: b}
-	s.Add(b.wrapper)
+	parent.Add(b.wrapper)
 	return nil
 }
 
-func (b *Button[T]) DetachFrom(s *Stack) error {
-	if s.Remove(b.wrapper) > 0 {
-		s.outdated = true
+func (b *Button[T]) DetachFrom(parent *Stack) error {
+	if parent.Remove(b.wrapper) > 0 {
+		parent.outdated = true
 		b.wrapper = nil
 		return nil
 	}
