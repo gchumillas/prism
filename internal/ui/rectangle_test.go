@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/gchumillas/prism"
 	appui "github.com/gchumillas/prism/internal/ui"
 	"github.com/stretchr/testify/require"
 )
@@ -51,4 +52,20 @@ func TestRectangle_Footprint(t *testing.T) {
 			require.False(t, slices.Equal(r0.Footprint(), r1.Footprint()))
 		})
 	}
+}
+
+func TestRectangle_Render(t *testing.T) {
+	t.Run("transparent button", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		r := appui.NewRectangle(i, 50, 50)
+		btn := prism.NewButton(r)
+		s := prism.NewHStack()
+		_ = btn.AttachTo(s)
+		regs := s.Render(0, 0)
+
+		// the button doesn't need to be painted,
+		// but the region it bounds is still clickable
+		require.Empty(t, regs)
+		require.True(t, btn.Contains(25, 25))
+	})
 }

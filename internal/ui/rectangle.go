@@ -39,6 +39,10 @@ func (r *Rectangle) Footprint() []uint64 {
 }
 
 func (r *Rectangle) Render(x, y int) (dirtyRegs []image.Rectangle) {
+	if isTransparent(r.FillColor) && isTransparent(r.StrokeColor) {
+		return nil
+	}
+
 	pos := image.Pt(x, y)
 	lw := max(0, min(int(math.Round(r.LineWidth)), r.width, r.height))
 	rec := image.Rectangle{Min: pos, Max: pos.Add(r.Size())}
