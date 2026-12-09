@@ -1,0 +1,136 @@
+package prism
+
+import (
+	"image"
+	"reflect"
+	"slices"
+)
+
+type sized interface {
+	Size() image.Point
+}
+
+type childWithPos struct {
+	sized
+	pos image.Point
+}
+
+type Canvas struct {
+	children        []childWithPos
+	prevChildStates []childState
+}
+
+func NewCanvas() *Canvas {
+	return &Canvas{}
+}
+
+func (c *Canvas) Add(w Widget, x, y int) {
+	c.children = append(c.children, childWithPos{sized: w, pos: image.Pt(x, y)})
+}
+
+func (c *Canvas) Remove(w Widget) (n int) {
+	oldLen := len(c.children)
+	c.children = slices.DeleteFunc(c.children, func(c childWithPos) bool {
+		return c.sized == w
+	})
+	return oldLen - len(c.children)
+}
+
+func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) error {
+	// if c.attached {
+	// 	return fmt.Errorf("stack: %w", ErrAttached)
+	// }
+	// if parent == c || c.hasStack(parent) {
+	// 	return fmt.Errorf("stack: %w", ErrCircularRef)
+	// }
+	// if parent.outdated {
+	// 	return fmt.Errorf("stack: %w", ErrNeedsRender)
+	// }
+	// c.reset()
+	parent.children = append(parent.children, childWithPos{sized: c, pos: image.Pt(x, y)})
+	// c.attached = true
+	return nil
+}
+
+func (c *Canvas) DetachFromCanvas(parent *Canvas) error {
+	if i := slices.IndexFunc(parent.children, func(x childWithPos) bool {
+		return x.sized == c
+	}); i > -1 {
+		parent.children = slices.Delete(parent.children, i, i+1)
+		// c.attached = false
+		// TODO: keep in mind outdated states
+		// parent.outdated = true
+		return nil
+	}
+	return ErrNotAttached
+}
+
+func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
+	stx := &stackContext{prevChildStates: c.prevChildStates}
+	dirtyRegs = c.layout(stx)
+
+	// discarded regions must be refreshed
+	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
+		dirtyRegs = append(dirtyRegs, child.regs...)
+	}
+
+	// clear discarded childs
+	clear(stx.prevChildStates[stx.prevChildStatesIdx:])
+	stx.prevChildStates = stx.prevChildStates[:stx.prevChildStatesIdx]
+
+	dirtyRegs = CombineRegions(dirtyRegs)
+	c.prevChildStates = stx.prevChildStates
+	return
+}
+
+func (c *Canvas) Size() image.Point {
+	var bounds image.Rectangle
+	for _, child := range c.children {
+		size := child.Size() // calcular el tamaño
+		childBounds := image.Rectangle{Min: child.pos, Max: child.pos.Add(size)}
+		bounds = bounds.Union(childBounds)
+	}
+	return bounds.Size()
+}
+
+func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
+	childStatesStartIdx := stx.prevChildStatesIdx
+	for _, child := range c.children {
+		pos := child.pos
+		switch v := child.sized.(type) {
+		case *Canvas:
+			childRegs := v.layout(stx)
+			dirtyRegs = append(dirtyRegs, childRegs...)
+		case *Stack:
+			childRegs, _ := v.layout(stx, v, pos.X, pos.Y)
+			dirtyRegs = append(dirtyRegs, childRegs...)
+		case Widget:
+			childRegs := v.Render(pos.X, pos.Y)
+			typ := reflect.TypeOf(v)
+			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
+				footprint := v.Footprint()
+				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
+				hasChanged := prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
+				if hasChanged {
+					prev.pos = pos
+					prev.typ = typ
+					prev.footprint = footprint
+					dirtyRegs = append(dirtyRegs, prev.regs...)
+					dirtyRegs = append(dirtyRegs, childRegs...)
+					prev.regs = childRegs
+				}
+			} else {
+				stx.prevChildStates = append(stx.prevChildStates, childState{
+					pos:       pos,
+					typ:       typ,
+					footprint: v.Footprint(),
+					regs:      childRegs,
+				})
+				dirtyRegs = append(dirtyRegs, childRegs...)
+			}
+			stx.prevChildStatesIdx++
+		}
+	}
+	c.prevChildStates = slices.Clone(stx.prevChildStates[childStatesStartIdx:stx.prevChildStatesIdx])
+	return
+}

@@ -80,6 +80,40 @@ func (s *Stack) DetachFrom(parent *Stack) error {
 	return ErrNotAttached
 }
 
+func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) error {
+	if s.attached {
+		return fmt.Errorf("stack: %w", ErrAttached)
+	}
+
+	// TODO: keep in mind circular reference
+	// if parent == s || s.hasStack(parent) {
+	// 	return fmt.Errorf("stack: %w", ErrCircularRef)
+	// }
+
+	// TODO: keep in mind outdated states
+	// if parent.outdated {
+	// 	return fmt.Errorf("stack: %w", ErrNeedsRender)
+	// }
+
+	s.reset()
+	parent.children = append(parent.children, childWithPos{sized: s, pos: image.Pt(x, y)})
+	s.attached = true
+	return nil
+}
+
+func (s *Stack) DetachFromCanvas(parent *Canvas) error {
+	if i := slices.IndexFunc(parent.children, func(x childWithPos) bool {
+		return x.sized == s
+	}); i > -1 {
+		parent.children = slices.Delete(parent.children, i, i+1)
+		s.attached = false
+		// TODO: keep in mind outdated states
+		// parent.outdated = true
+		return nil
+	}
+	return ErrNotAttached
+}
+
 func (s *Stack) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	stx := &stackContext{prevChildStates: s.prevChildStates}
 	dirtyRegs, _ = s.layout(stx, s, x, y)

@@ -1,8 +1,6 @@
 package ui
 
 import (
-	"image"
-
 	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
@@ -16,22 +14,23 @@ var availStyles = []string{
 }
 
 type ToolSelectorDialog struct {
+	*prism.Stack
 	env       Env
 	handlers  *platform.TapHandlers
-	wrapper   *prism.Stack
 	style     string
 	styleBtns []*ToolButton
 	onClose   func()
 }
 
-func NewToolSelectorDialog(e Env, onClose func()) *Modal[*ToolSelectorDialog] {
+func NewToolSelectorDialog(e Env, onClose func()) *ToolSelectorDialog {
 	tsd := &ToolSelectorDialog{env: e, onClose: onClose}
-	tsd.wrapper = prism.NewVStack()
-	tsd.wrapper.PaddingX = 25
-	tsd.wrapper.PaddingY = 25
-	tsd.wrapper.Gap = 25
+	tsd.Stack = prism.NewVStack()
+	tsd.PaddingX = 25
+	tsd.PaddingY = 25
+	tsd.Gap = 25
 	tsd.handlers = e.Touch().NewTapHandlers()
-	return NewModal(e, tsd)
+	tsd.mount()
+	return tsd
 }
 
 func (tsd *ToolSelectorDialog) mount() {
@@ -43,34 +42,28 @@ func (tsd *ToolSelectorDialog) mount() {
 		btn := NewToolButton(tsd.env, style)
 		tsd.handlers.AddHandler(btn, func() {
 			tsd.style = style
+			for _, b := range tsd.styleBtns {
+				b.Content().Outlined = b == btn
+			}
 			_ = tsd.env.Refresh()
 		})
 		_ = btn.AttachTo(styles)
 		tsd.styleBtns = append(tsd.styleBtns, btn)
 	}
-	_ = styles.AttachTo(tsd.wrapper)
+	_ = styles.AttachTo(tsd.Stack)
 
 	closeBtn := ui.NewLabelButton(tsd.env.Image(), "Apply", 10)
 	tsd.handlers.AddHandler(closeBtn, func() {
 		tsd.env.SetPenStyle(tsd.style)
 		tsd.onClose()
 	})
-	_ = closeBtn.AttachTo(tsd.wrapper)
+	_ = closeBtn.AttachTo(tsd.Stack)
 }
 
-func (tsd *ToolSelectorDialog) unmount() {
-	tsd.handlers.Clear()
-	tsd.wrapper.Clear()
-}
-
-func (tsd *ToolSelectorDialog) Render(x, y int) []image.Rectangle {
-	for _, tb := range tsd.styleBtns {
-		tbc := tb.Content()
-		tbc.Outlined = tbc.style == tsd.style
+func (tsd *ToolSelectorDialog) AttachToCanvas(parent *prism.Canvas, x, y int) error {
+	for _, b := range tsd.styleBtns {
+		c := b.Content()
+		c.Outlined = c.style == tsd.env.PenStyle()
 	}
-	return tsd.wrapper.Render(x, y)
-}
-
-func (tsd *ToolSelectorDialog) Size() image.Point {
-	return tsd.wrapper.Size()
+	return tsd.Stack.AttachToCanvas(parent, x, y)
 }
