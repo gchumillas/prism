@@ -59,3 +59,21 @@ func (b *Button[T]) DetachFrom(parent *Stack) error {
 	}
 	return ErrNotAttached
 }
+
+func (b *Button[T]) AttachToCanvas(parent *Canvas, x, y int) error {
+	if b.wrapper != nil {
+		return fmt.Errorf("button: %w", ErrAttached)
+	}
+	b.wrapper = &buttonWrapper[T]{Button: b}
+	parent.Add(b.wrapper, x, y)
+	return nil
+}
+
+func (b *Button[T]) DetachFromCanvas(parent *Canvas) error {
+	if parent.Remove(b.wrapper) > 0 {
+		// parent.outdated = true
+		b.wrapper = nil
+		return nil
+	}
+	return ErrNotAttached
+}

@@ -96,14 +96,14 @@ func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) error {
 	// }
 
 	s.reset()
-	parent.children = append(parent.children, childWithPos{drawable: s, pos: image.Pt(x, y)})
+	parent.children = append(parent.children, childWithPos{sized: s, pos: image.Pt(x, y)})
 	s.attached = true
 	return nil
 }
 
 func (s *Stack) DetachFromCanvas(parent *Canvas) error {
 	if i := slices.IndexFunc(parent.children, func(x childWithPos) bool {
-		return x.drawable == s
+		return x.sized == s
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
 		s.attached = false

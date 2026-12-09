@@ -6,8 +6,12 @@ import (
 	"slices"
 )
 
+type sized interface {
+	Size() image.Point
+}
+
 type childWithPos struct {
-	drawable
+	sized
 	pos image.Point
 }
 
@@ -21,15 +25,44 @@ func NewCanvas() *Canvas {
 }
 
 func (c *Canvas) Add(w Widget, x, y int) {
-	c.children = append(c.children, childWithPos{drawable: w, pos: image.Pt(x, y)})
+	c.children = append(c.children, childWithPos{sized: w, pos: image.Pt(x, y)})
 }
 
 func (c *Canvas) Remove(w Widget) (n int) {
 	oldLen := len(c.children)
 	c.children = slices.DeleteFunc(c.children, func(c childWithPos) bool {
-		return c.drawable == w
+		return c.sized == w
 	})
 	return oldLen - len(c.children)
+}
+
+func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) error {
+	// if c.attached {
+	// 	return fmt.Errorf("stack: %w", ErrAttached)
+	// }
+	// if parent == c || c.hasStack(parent) {
+	// 	return fmt.Errorf("stack: %w", ErrCircularRef)
+	// }
+	// if parent.outdated {
+	// 	return fmt.Errorf("stack: %w", ErrNeedsRender)
+	// }
+	// c.reset()
+	parent.children = append(parent.children, childWithPos{sized: c, pos: image.Pt(x, y)})
+	// c.attached = true
+	return nil
+}
+
+func (c *Canvas) DetachFromCanvas(parent *Canvas) error {
+	if i := slices.IndexFunc(parent.children, func(x childWithPos) bool {
+		return x.sized == c
+	}); i > -1 {
+		parent.children = slices.Delete(parent.children, i, i+1)
+		// c.attached = false
+		// TODO: keep in mind outdated states
+		// parent.outdated = true
+		return nil
+	}
+	return ErrNotAttached
 }
 
 func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
@@ -53,7 +86,7 @@ func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
 func (c *Canvas) Size() image.Point {
 	var bounds image.Rectangle
 	for _, child := range c.children {
-		size := child.Size()
+		size := child.Size() // calcular el tamaño
 		childBounds := image.Rectangle{Min: child.pos, Max: child.pos.Add(size)}
 		bounds = bounds.Union(childBounds)
 	}
@@ -64,7 +97,10 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	childStatesStartIdx := stx.prevChildStatesIdx
 	for _, child := range c.children {
 		pos := child.pos
-		switch v := child.drawable.(type) {
+		switch v := child.sized.(type) {
+		case *Canvas:
+			childRegs := v.layout(stx)
+			dirtyRegs = append(dirtyRegs, childRegs...)
 		case *Stack:
 			childRegs, _ := v.layout(stx, v, pos.X, pos.Y)
 			dirtyRegs = append(dirtyRegs, childRegs...)
