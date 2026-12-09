@@ -48,7 +48,7 @@ func OpenDisplay() (d *Display, err error) {
 	return
 }
 
-func (d *Display) Canvas() *image.RGBA {
+func (d *Display) Image() *image.RGBA {
 	return d.display.Canvas()
 }
 

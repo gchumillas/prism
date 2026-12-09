@@ -15,7 +15,7 @@ var fs embed.FS
 var pad = image.Pt(8, 8)
 
 type Env interface {
-	Canvas() draw.Image
+	Image() draw.Image
 	Touch() *platform.Touch
 	Refresh() error
 

@@ -36,7 +36,7 @@ func NewModal[T ModalContent](e Env, content T) *Modal[T] {
 }
 
 func (m *Modal[T]) Open() {
-	canvas := m.env.Canvas()
+	canvas := m.env.Image()
 	b := canvas.Bounds()
 	backdropBtn := prism.NewButton(ui.NewRectangle(canvas, b.Dx(), b.Dy()))
 	m.handlers.AddHandler(backdropBtn, func() {})

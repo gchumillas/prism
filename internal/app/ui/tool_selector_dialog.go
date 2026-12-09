@@ -50,7 +50,7 @@ func (tsd *ToolSelectorDialog) mount() {
 	}
 	_ = styles.AttachTo(tsd.wrapper)
 
-	closeBtn := ui.NewLabelButton(tsd.env.Canvas(), "Apply", 10)
+	closeBtn := ui.NewLabelButton(tsd.env.Image(), "Apply", 10)
 	tsd.handlers.AddHandler(closeBtn, func() {
 		tsd.env.SetPenStyle(tsd.style)
 		tsd.onClose()

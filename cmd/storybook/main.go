@@ -19,9 +19,9 @@ type Storybook struct {
 }
 
 func (sb *Storybook) Run() error {
-	canvas := sb.Display.Canvas()
+	i := sb.Display.Image()
 	sb.vs = prism.NewVStack()
-	btn := ui.NewLabelButton(canvas, "Click me!", sb.FontSize)
+	btn := ui.NewLabelButton(i, "Click me!", sb.FontSize)
 	_ = btn.AttachTo(sb.vs)
 
 	th := sb.Touch.NewTapHandlers()
@@ -39,7 +39,7 @@ func (sb *Storybook) Render() {
 
 func (sb *Storybook) refresh() error {
 	sb.Render()
-	b := sb.Display.Canvas().Bounds()
+	b := sb.Display.Image().Bounds()
 	return sb.Display.Refresh([]image.Rectangle{b})
 }
 

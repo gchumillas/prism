@@ -23,9 +23,9 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	a := &App{touch: touch, display: display, fontSize: fontSize}
 	th := touch.NewTapHandlers()
 
-	canvas := a.display.Canvas()
+	i := a.display.Image()
 	a.bg = prism.NewVStack()
-	a.bg.Add(newBackground(canvas))
+	a.bg.Add(newBackground(i))
 
 	a.toolbar = prism.NewVStack()
 	a.curPen = appui.NewToolButton(a, "icons/pencil.png")
@@ -43,7 +43,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	return a
 }
 
-func (a *App) Canvas() draw.Image     { return a.display.Canvas() }
+func (a *App) Image() draw.Image      { return a.display.Image() }
 func (a *App) Touch() *platform.Touch { return a.touch }
 
 func (a *App) PenStyle() string         { return a.curPen.Style() }
@@ -65,21 +65,21 @@ func (a *App) Refresh() error {
 }
 
 type background struct {
-	canvas *image.RGBA
+	i *image.RGBA
 }
 
-func newBackground(canvas *image.RGBA) *background {
-	return &background{canvas: canvas}
+func newBackground(i *image.RGBA) *background {
+	return &background{i: i}
 }
 
 func (bg *background) Render(x, y int) []image.Rectangle {
-	b := bg.canvas.Bounds()
-	fillSlice(bg.canvas.Pix, 0xff)
+	b := bg.i.Bounds()
+	fillSlice(bg.i.Pix, 0xff)
 	return []image.Rectangle{b}
 }
 
 func (bg *background) Size() image.Point {
-	return bg.canvas.Bounds().Size()
+	return bg.i.Bounds().Size()
 }
 
 func (bg *background) Footprint() []uint64 {

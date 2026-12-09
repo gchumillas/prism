@@ -68,11 +68,11 @@ func loadToolButtonContentFromPNG(e Env, style string) (tbc *toolButtonContent, 
 	if dat, err = fs.ReadFile(style); err != nil {
 		return
 	}
-	if tbc.img, err = prism.LoadImageFromPNG(e.Canvas(), bytes.NewReader(dat)); err != nil {
+	if tbc.img, err = prism.LoadImageFromPNG(e.Image(), bytes.NewReader(dat)); err != nil {
 		return
 	}
 	tbc.size = tbc.img.Size().Add(pad.Mul(2))
-	tbc.border = ui.NewRectangle(e.Canvas(), tbc.size.X, tbc.size.Y)
+	tbc.border = ui.NewRectangle(e.Image(), tbc.size.X, tbc.size.Y)
 	tbc.border.FillColor = color.White
 	tbc.border.StrokeColor = color.Transparent
 	return tbc, nil

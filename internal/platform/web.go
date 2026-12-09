@@ -66,7 +66,7 @@ type Display struct {
 	RefreshCb js.Value
 }
 
-func (d *Display) Canvas() *image.RGBA {
+func (d *Display) Image() *image.RGBA {
 	return d.canvas
 }
 
