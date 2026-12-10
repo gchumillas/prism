@@ -1,4 +1,4 @@
-package prism
+package layout
 
 import (
 	"fmt"
@@ -24,6 +24,7 @@ func (cb *buttonWrapper[T]) Footprint() []uint64 {
 	return cb.content.Footprint()
 }
 
+// TODO: move Button outside the positioner package
 type Button[T Widget] struct {
 	wrapper Widget
 	content T

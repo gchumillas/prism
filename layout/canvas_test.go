@@ -1,11 +1,11 @@
-package prism_test
+package layout_test
 
 import (
 	"image"
 	"image/color"
 	"testing"
 
-	"github.com/gchumillas/prism"
+	"github.com/gchumillas/prism/layout"
 	"github.com/stretchr/testify/require"
 )
 
@@ -58,7 +58,7 @@ func TestCanvas_Size(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			c := prism.NewCanvas()
+			c := layout.NewCanvas()
 			for _, rec := range test.recs {
 				c.Add(rec.Rectangle, rec.X, rec.Y)
 			}
@@ -68,9 +68,9 @@ func TestCanvas_Size(t *testing.T) {
 }
 
 func TestCanvas_DetachFrom(t *testing.T) {
-	c := prism.NewCanvas()
-	hs := prism.NewHStack()
+	c := layout.NewCanvas()
+	hs := layout.NewHStack()
 	_ = hs.AttachToCanvas(c, 0, 0)
 	require.NoError(t, hs.DetachFromCanvas(c))
-	require.ErrorIs(t, hs.DetachFromCanvas(c), prism.ErrNotAttached)
+	require.ErrorIs(t, hs.DetachFromCanvas(c), layout.ErrNotAttached)
 }

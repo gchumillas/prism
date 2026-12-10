@@ -6,6 +6,7 @@ import (
 	"image/draw"
 
 	"github.com/gchumillas/prism"
+	"github.com/gchumillas/prism/layout"
 )
 
 var labelBtnPad = image.Point{38, 19}
@@ -17,7 +18,7 @@ type LabelButtonContent struct {
 	Width int
 }
 
-func NewLabelButton(c draw.Image, text string, fontSize float64) *prism.Button[*LabelButtonContent] {
+func NewLabelButton(c draw.Image, text string, fontSize float64) *layout.Button[*LabelButtonContent] {
 	lbw := &LabelButtonContent{}
 	lbw.label = prism.NewLabel(c, text, fontSize)
 	lbw.size = lbw.label.Size().Add(labelBtnPad.Mul(2))
@@ -25,7 +26,7 @@ func NewLabelButton(c draw.Image, text string, fontSize float64) *prism.Button[*
 	lbw.bg.FillColor = color.White
 	lbw.bg.StrokeColor = color.Black
 	lbw.bg.LineWidth = 3
-	return prism.NewButton(lbw)
+	return layout.NewButton(lbw)
 }
 
 func (lbw *LabelButtonContent) Footprint() []uint64 {
