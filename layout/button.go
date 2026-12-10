@@ -52,7 +52,7 @@ func (b *Button[T]) AttachToStack(parent *Stack) error {
 	return nil
 }
 
-func (b *Button[T]) DetachFrom(parent *Stack) error {
+func (b *Button[T]) DetachFromStack(parent *Stack) error {
 	if parent.Remove(b.wrapper) > 0 {
 		parent.outdated = true
 		b.wrapper = nil

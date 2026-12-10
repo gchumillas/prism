@@ -68,7 +68,7 @@ func (s *Stack) AttachToStack(parent *Stack) error {
 	return nil
 }
 
-func (s *Stack) DetachFrom(parent *Stack) error {
+func (s *Stack) DetachFromStack(parent *Stack) error {
 	if i := slices.IndexFunc(parent.children, func(x drawable) bool {
 		return x == s
 	}); i > -1 {
