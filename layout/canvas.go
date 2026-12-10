@@ -44,21 +44,44 @@ func (c *Canvas) Remove(w Widget) (n int) {
 	return oldLen - len(c.children)
 }
 
-func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) error {
+func (c *Canvas) Attach(l Layout, x, y int) error {
+	child, err := l.attachedTo(c)
+	if err != nil {
+		return err
+	}
+	c.children = append(c.children, child)
+	c.positions = append(c.positions, image.Pt(x, y))
+	return nil
+}
+
+func (c *Canvas) attachedTo(parent Layout) (Layout, error) {
 	if c.attached {
-		return fmt.Errorf("stack: %w", ErrAttached)
+		return nil, fmt.Errorf("stack: %w", ErrAttached)
 	}
-	if parent == c || c.hasCanvas(parent) {
-		return fmt.Errorf("stack: %w", ErrCircularRef)
+	if parent == c || c.hasDescendant(parent) {
+		return nil, fmt.Errorf("stack: %w", ErrCircularRef)
 	}
-	if parent.outdated {
-		return fmt.Errorf("stack: %w", ErrNeedsRender)
+	if parent.isOutdated() {
+		return nil, fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	c.reset()
-	parent.children = append(parent.children, c)
-	parent.positions = append(parent.positions, image.Pt(x, y))
 	c.attached = true
-	return nil
+	return c, nil
+}
+
+func (c *Canvas) isOutdated() bool {
+	return c.outdated
+}
+
+func (c *Canvas) hasDescendant(p Layout) bool {
+	for _, child := range c.children {
+		if v, ok := child.(Layout); ok {
+			if v == p || v.hasDescendant(p) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (c *Canvas) DetachFromCanvas(parent *Canvas) error {
@@ -139,6 +162,8 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 				dirtyRegs = append(dirtyRegs, childRegs...)
 			}
 			stx.prevChildStatesIdx++
+		default:
+			panic("unsupported type")
 		}
 	}
 	c.prevChildStates = slices.Clone(stx.prevChildStates[childStatesStartIdx:stx.prevChildStatesIdx])
@@ -146,17 +171,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	return
 }
 
-func (c *Canvas) hasCanvas(other *Canvas) bool {
-	for _, child := range c.children {
-		if v, ok := child.(*Canvas); ok {
-			if v == other || v.hasCanvas(other) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
+// TODO: reset no debería formar parte de Layout?
 func (c *Canvas) reset() {
 	c.prevChildStates = nil
 	for _, child := range c.children {

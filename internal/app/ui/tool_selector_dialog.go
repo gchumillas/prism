@@ -50,7 +50,7 @@ func (tsd *ToolSelectorDialog) mount() {
 		_ = btn.AttachToStack(styles)
 		tsd.styleBtns = append(tsd.styleBtns, btn)
 	}
-	_ = styles.AttachToStack(tsd.Stack)
+	_ = tsd.Attach(styles)
 
 	closeBtn := ui.NewLabelButton(tsd.env.Image(), "Apply", 10)
 	tsd.handlers.AddHandler(closeBtn, func() {
@@ -65,5 +65,5 @@ func (tsd *ToolSelectorDialog) AttachToCanvas(parent *layout.Canvas, x, y int) e
 		c := b.Content()
 		c.Outlined = c.style == tsd.env.PenStyle()
 	}
-	return tsd.Stack.AttachToCanvas(parent, x, y)
+	return parent.Attach(tsd, x, y)
 }

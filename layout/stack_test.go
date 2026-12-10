@@ -11,22 +11,22 @@ import (
 func TestStack_AttachToStack(t *testing.T) {
 	t.Run("self reference", func(t *testing.T) {
 		s := layout.NewHStack()
-		require.ErrorIs(t, s.AttachToStack(s), layout.ErrCircularRef)
+		require.ErrorIs(t, s.Attach(s), layout.ErrCircularRef)
 	})
 	t.Run("circular reference 1", func(t *testing.T) {
 		s1 := layout.NewHStack()
 		s2 := layout.NewVStack()
-		require.NoError(t, s2.AttachToStack(s1))
-		require.ErrorIs(t, s1.AttachToStack(s2), layout.ErrCircularRef)
+		require.NoError(t, s1.Attach(s2))
+		require.ErrorIs(t, s2.Attach(s1), layout.ErrCircularRef)
 	})
 
 	t.Run("circular reference 2", func(t *testing.T) {
 		s1 := layout.NewHStack()
 		s2 := layout.NewVStack()
 		s3 := layout.NewHStack()
-		require.NoError(t, s3.AttachToStack(s2))
-		require.NoError(t, s2.AttachToStack(s1))
-		require.ErrorIs(t, s1.AttachToStack(s3), layout.ErrCircularRef)
+		require.NoError(t, s2.Attach(s3))
+		require.NoError(t, s1.Attach(s2))
+		require.ErrorIs(t, s3.Attach(s1), layout.ErrCircularRef)
 	})
 }
 
@@ -58,8 +58,8 @@ func TestStack_AttachToCanvas(t *testing.T) {
 	c1 := layout.NewCanvas()
 	s2 := layout.NewHStack()
 
-	require.NoError(t, s2.AttachToCanvas(c1, 0, 0))
-	require.ErrorIs(t, s2.AttachToCanvas(c1, 0, 0), layout.ErrAttached)
+	require.NoError(t, c1.Attach(s2, 0, 0))
+	require.ErrorIs(t, c1.Attach(s2, 0, 0), layout.ErrAttached)
 }
 
 func TestStack_DetachFromCanvas(t *testing.T) {
@@ -67,7 +67,7 @@ func TestStack_DetachFromCanvas(t *testing.T) {
 	s2 := layout.NewVStack()
 
 	require.ErrorIs(t, s2.DetachFromCanvas(c1), layout.ErrNotAttached)
-	require.NoError(t, s2.AttachToCanvas(c1, 0, 0))
+	require.NoError(t, c1.Attach(s2, 0, 0))
 	require.NoError(t, s2.DetachFromCanvas(c1))
 	require.ErrorIs(t, s2.DetachFromCanvas(c1), layout.ErrNotAttached)
 }

@@ -42,7 +42,7 @@ func (tb *ToolButton) LoadStyle(style string) (err error) {
 }
 
 func (tb *ToolButton) AttachToStack(parent *layout.Stack) error {
-	return tb.wrapper.AttachToStack(parent)
+	return parent.Attach(tb.wrapper)
 }
 
 func (tb *ToolButton) Content() *toolButtonContent {

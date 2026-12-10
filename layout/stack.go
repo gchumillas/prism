@@ -7,11 +7,6 @@ import (
 	"slices"
 )
 
-type drawable interface {
-	Render(x, y int) (dirtyRegs []image.Rectangle)
-	Size() image.Point
-}
-
 type childState struct {
 	pos       image.Point
 	regs      []image.Rectangle
@@ -28,7 +23,7 @@ type Stack struct {
 	PaddingX        int
 	PaddingY        int
 	Gap             int
-	children        []drawable
+	children        []sized
 	prevChildStates []childState
 	layout          func(*stackContext, *Stack, int, int) ([]image.Rectangle, image.Point)
 	layoutSize      func(*Stack) image.Point
@@ -40,36 +35,59 @@ func newStack(layout func(*stackContext, *Stack, int, int) ([]image.Rectangle, i
 	return &Stack{layout: layout, layoutSize: layoutSize}
 }
 
+func (s *Stack) Attach(l Layout) error {
+	child, err := l.attachedTo(s)
+	if err != nil {
+		return err
+	}
+	s.children = append(s.children, child)
+	return nil
+}
+
+func (s *Stack) attachedTo(parent Layout) (Layout, error) {
+	if s.attached {
+		return nil, fmt.Errorf("stack: %w", ErrAttached)
+	}
+	if parent == s || s.hasDescendant(parent) {
+		return nil, fmt.Errorf("stack: %w", ErrCircularRef)
+	}
+	if parent.isOutdated() {
+		return nil, fmt.Errorf("stack: %w", ErrNeedsRender)
+	}
+	s.reset()
+	s.attached = true
+	return s, nil
+}
+
+func (s *Stack) isOutdated() bool {
+	return s.outdated
+}
+
+func (s *Stack) hasDescendant(p Layout) bool {
+	for _, child := range s.children {
+		if v, ok := child.(Layout); ok {
+			if v == p || v.hasDescendant(p) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (s *Stack) Add(w Widget) {
 	s.children = append(s.children, w)
 }
 
 func (s *Stack) Remove(w Widget) (n int) {
 	oldLen := len(s.children)
-	s.children = slices.DeleteFunc(s.children, func(x drawable) bool {
+	s.children = slices.DeleteFunc(s.children, func(x sized) bool {
 		return x == w
 	})
 	return oldLen - len(s.children)
 }
 
-func (s *Stack) AttachToStack(parent *Stack) error {
-	if s.attached {
-		return fmt.Errorf("stack: %w", ErrAttached)
-	}
-	if parent == s || s.hasStack(parent) {
-		return fmt.Errorf("stack: %w", ErrCircularRef)
-	}
-	if parent.outdated {
-		return fmt.Errorf("stack: %w", ErrNeedsRender)
-	}
-	s.reset()
-	parent.children = append(parent.children, s)
-	s.attached = true
-	return nil
-}
-
 func (s *Stack) DetachFromStack(parent *Stack) error {
-	if i := slices.IndexFunc(parent.children, func(x drawable) bool {
+	if i := slices.IndexFunc(parent.children, func(x sized) bool {
 		return x == s
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
@@ -78,27 +96,6 @@ func (s *Stack) DetachFromStack(parent *Stack) error {
 		return nil
 	}
 	return ErrNotAttached
-}
-
-func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) error {
-	if s.attached {
-		return fmt.Errorf("stack: %w", ErrAttached)
-	}
-
-	// TODO: keep in mind circular reference
-	// if parent == s || s.hasStack(parent) {
-	// 	return fmt.Errorf("stack: %w", ErrCircularRef)
-	// }
-
-	if parent.outdated {
-		return fmt.Errorf("stack: %w", ErrNeedsRender)
-	}
-
-	s.reset()
-	parent.children = append(parent.children, s)
-	parent.positions = append(parent.positions, image.Pt(x, y))
-	s.attached = true
-	return nil
 }
 
 func (s *Stack) DetachFromCanvas(parent *Canvas) error {
@@ -134,17 +131,6 @@ func (s *Stack) Render(x, y int) (dirtyRegs []image.Rectangle) {
 
 func (s *Stack) Size() image.Point {
 	return s.layoutSize(s)
-}
-
-func (s *Stack) hasStack(other *Stack) bool {
-	for _, child := range s.children {
-		if v, ok := child.(*Stack); ok {
-			if v == other || v.hasStack(other) {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 func (s *Stack) reset() {

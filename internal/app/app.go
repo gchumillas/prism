@@ -31,7 +31,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	a.toolbar = layout.NewVStack()
 	a.curPen = appui.NewToolButton(a, "icons/pencil.png")
 	_ = a.curPen.AttachToStack(a.toolbar)
-	_ = a.toolbar.AttachToCanvas(a.canvas, 50, 100)
+	_ = a.canvas.Attach(a.toolbar, 50, 100)
 	th.AddHandler(a.curPen, func() {
 		_ = a.backdropBtn.AttachToCanvas(a.canvas, 0, 0)
 
