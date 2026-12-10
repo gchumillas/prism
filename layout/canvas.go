@@ -43,9 +43,9 @@ func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) error {
 	if c.attached {
 		return fmt.Errorf("stack: %w", ErrAttached)
 	}
-	// if parent == c || c.hasStack(parent) {
-	// 	return fmt.Errorf("stack: %w", ErrCircularRef)
-	// }
+	if parent == c || c.hasCanvas(parent) {
+		return fmt.Errorf("stack: %w", ErrCircularRef)
+	}
 	if parent.outdated {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
@@ -136,6 +136,17 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	c.prevChildStates = slices.Clone(stx.prevChildStates[childStatesStartIdx:stx.prevChildStatesIdx])
 	c.outdated = false
 	return
+}
+
+func (c *Canvas) hasCanvas(other *Canvas) bool {
+	for _, child := range c.children {
+		if v, ok := child.sized.(*Canvas); ok {
+			if v == other || v.hasCanvas(other) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (c *Canvas) reset() {
