@@ -67,10 +67,21 @@ func TestCanvas_Size(t *testing.T) {
 	}
 }
 
-func TestCanvas_DetachFrom(t *testing.T) {
-	c := layout.NewCanvas()
-	hs := layout.NewHStack()
-	_ = hs.AttachToCanvas(c, 0, 0)
-	require.NoError(t, hs.DetachFromCanvas(c))
-	require.ErrorIs(t, hs.DetachFromCanvas(c), layout.ErrNotAttached)
+func TestCanvas_AttachToCanvas(t *testing.T) {
+	c1 := layout.NewCanvas()
+	c2 := layout.NewCanvas()
+
+	require.NoError(t, c2.AttachToCanvas(c1, 0, 0))
+	require.ErrorIs(t, c2.AttachToCanvas(c1, 0, 0), layout.ErrAttached)
+}
+
+func TestCanvas_DetachFromCanvas(t *testing.T) {
+	c1 := layout.NewCanvas()
+	c2 := layout.NewCanvas()
+
+	require.ErrorIs(t, c2.DetachFromCanvas(c1), layout.ErrNotAttached)
+	require.NoError(t, c2.AttachToCanvas(c1, 0, 0))
+	require.NoError(t, c2.DetachFromCanvas(c1))
+	require.ErrorIs(t, c2.DetachFromCanvas(c1), layout.ErrNotAttached)
+	require.NoError(t, c2.AttachToCanvas(c1, 0, 0))
 }

@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"fmt"
 	"image"
 	"reflect"
 	"slices"
@@ -18,6 +19,7 @@ type childWithPos struct {
 type Canvas struct {
 	children        []childWithPos
 	prevChildStates []childState
+	attached        bool
 }
 
 func NewCanvas() *Canvas {
@@ -37,9 +39,9 @@ func (c *Canvas) Remove(w Widget) (n int) {
 }
 
 func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) error {
-	// if c.attached {
-	// 	return fmt.Errorf("stack: %w", ErrAttached)
-	// }
+	if c.attached {
+		return fmt.Errorf("stack: %w", ErrAttached)
+	}
 	// if parent == c || c.hasStack(parent) {
 	// 	return fmt.Errorf("stack: %w", ErrCircularRef)
 	// }
@@ -48,7 +50,7 @@ func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) error {
 	// }
 	// c.reset()
 	parent.children = append(parent.children, childWithPos{sized: c, pos: image.Pt(x, y)})
-	// c.attached = true
+	c.attached = true
 	return nil
 }
 
@@ -57,7 +59,7 @@ func (c *Canvas) DetachFromCanvas(parent *Canvas) error {
 		return x.sized == c
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
-		// c.attached = false
+		c.attached = false
 		// TODO: keep in mind outdated states
 		// parent.outdated = true
 		return nil
