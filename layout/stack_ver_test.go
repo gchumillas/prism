@@ -54,7 +54,7 @@ func NewSuperBox(canvas draw.Image, x0, y0, x1, y1 int, c color.Color) *SuperBox
 func TestVStack_DetachFrom(t *testing.T) {
 	hs := layout.NewHStack()
 	vs := layout.NewVStack()
-	_ = vs.AttachTo(hs)
+	_ = vs.AttachToStack(hs)
 	require.NoError(t, vs.DetachFrom(hs))
 	require.ErrorIs(t, vs.DetachFrom(hs), layout.ErrNotAttached)
 }
@@ -64,7 +64,7 @@ func TestVStack_AddButton(t *testing.T) {
 		env := NewEnv()
 		vs := layout.NewVStack()
 		btn := layout.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
-		_ = btn.AttachTo(vs)
+		_ = btn.AttachToStack(vs)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 25))
 	})
@@ -73,7 +73,7 @@ func TestVStack_AddButton(t *testing.T) {
 		env := NewEnv()
 		vs := layout.NewVStack()
 		btn := layout.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
-		_ = btn.AttachTo(vs)
+		_ = btn.AttachToStack(vs)
 		vs.Render(0, 0)
 		vs.Render(100, 50)
 		require.True(t, btn.Contains(150, 75))
@@ -85,7 +85,7 @@ func TestVStack_AddButton(t *testing.T) {
 		r := NewBox(env.canvas, 0, 0, 100, 50, color.Black)
 		vs.Add(r)
 		btn := layout.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
-		_ = btn.AttachTo(vs)
+		_ = btn.AttachToStack(vs)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 75))
 
@@ -103,7 +103,7 @@ func TestVStack_AddButton(t *testing.T) {
 		r := NewBox(env.canvas, 0, 0, 100, 50, color.Black)
 		vs.Add(r)
 		btn := layout.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
-		_ = btn.AttachTo(vs)
+		_ = btn.AttachToStack(vs)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 75))
 
@@ -215,7 +215,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
-		_ = vs2.AttachTo(vs1)
+		_ = vs2.AttachToStack(vs1)
 
 		sh := NewBox(env.canvas, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
@@ -233,7 +233,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
-		_ = vs2.AttachTo(vs1)
+		_ = vs2.AttachToStack(vs1)
 
 		sh := NewBox(env.canvas, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
@@ -256,8 +256,8 @@ func TestVStack_Render(t *testing.T) {
 		vs := layout.NewVStack()
 		btn1 := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
 		btn2 := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-		_ = btn1.AttachTo(vs)
-		_ = btn2.AttachTo(vs)
+		_ = btn1.AttachToStack(vs)
+		_ = btn2.AttachToStack(vs)
 		vs.Render(0, 0)
 
 		// btn2 is clickable at position p
@@ -358,7 +358,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
-		_ = vs2.AttachTo(vs1)
+		_ = vs2.AttachToStack(vs1)
 
 		sh := NewBox(env.canvas, 0, 0, 100, 50, color.Black)
 		vs2.Add(sh)

@@ -19,7 +19,7 @@ func TestLoadImageButton(t *testing.T) {
 		require.NoError(t, err)
 		btn, err := appui.LoadImageButtonFromPNG(c, bytes.NewReader(dat))
 		require.NoError(t, err)
-		_ = btn.AttachTo(vs)
+		_ = btn.AttachToStack(vs)
 		size := vs.Size()
 		require.Equal(t, image.Pt(34, 34), size)
 	})
@@ -31,7 +31,7 @@ func TestLoadImageButton(t *testing.T) {
 		require.NoError(t, err)
 		btn, err := appui.LoadImageButtonFromJPEG(c, bytes.NewReader(dat))
 		require.NoError(t, err)
-		_ = btn.AttachTo(vs)
+		_ = btn.AttachToStack(vs)
 		size := vs.Size()
 		require.Equal(t, image.Pt(34, 34), size)
 	})
@@ -43,7 +43,7 @@ func TestLoadImageButton(t *testing.T) {
 		require.NoError(t, err)
 		btn, err := appui.LoadImageButtonFromPNG(c, bytes.NewReader(dat))
 		require.NoError(t, err)
-		_ = btn.AttachTo(vs)
+		_ = btn.AttachToStack(vs)
 		vs.Render(100, 50)
 
 		require.False(t, btn.Contains(0, 0))   // outside

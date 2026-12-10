@@ -43,7 +43,7 @@ func (b *Button[T]) Content() T {
 	return b.content
 }
 
-func (b *Button[T]) AttachTo(parent *Stack) error {
+func (b *Button[T]) AttachToStack(parent *Stack) error {
 	if b.wrapper != nil {
 		return fmt.Errorf("button: %w", ErrAttached)
 	}

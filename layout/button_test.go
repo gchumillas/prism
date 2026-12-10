@@ -8,12 +8,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestButton_AttachTo(t *testing.T) {
+func TestButton_AttachToStack(t *testing.T) {
 	env := NewEnv()
 	hs := layout.NewHStack()
 	btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-	require.NoError(t, btn.AttachTo(hs))
-	require.ErrorIs(t, btn.AttachTo(hs), layout.ErrAttached)
+	require.NoError(t, btn.AttachToStack(hs))
+	require.ErrorIs(t, btn.AttachToStack(hs), layout.ErrAttached)
 }
 
 func TestButton_AttachToCanvas(t *testing.T) {
@@ -30,7 +30,7 @@ func TestButton_DetachFrom(t *testing.T) {
 		vs := layout.NewVStack()
 		hs := layout.NewHStack()
 		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-		_ = btn.AttachTo(vs)
+		_ = btn.AttachToStack(vs)
 		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFrom(hs))
 	})
 
@@ -38,7 +38,7 @@ func TestButton_DetachFrom(t *testing.T) {
 		env := NewEnv()
 		vs := layout.NewVStack()
 		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-		_ = btn.AttachTo(vs)
+		_ = btn.AttachToStack(vs)
 		require.NoError(t, btn.DetachFrom(vs))
 		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFrom(vs))
 	})
@@ -50,7 +50,7 @@ func TestButton_DetachFromCanvas(t *testing.T) {
 		vs := layout.NewVStack()
 		c := layout.NewCanvas()
 		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-		_ = btn.AttachTo(vs)
+		_ = btn.AttachToStack(vs)
 		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFromCanvas(c))
 	})
 

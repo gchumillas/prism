@@ -8,25 +8,25 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestStack_AttachTo(t *testing.T) {
+func TestStack_AttachToStack(t *testing.T) {
 	t.Run("self reference", func(t *testing.T) {
 		s := layout.NewHStack()
-		require.ErrorIs(t, s.AttachTo(s), layout.ErrCircularRef)
+		require.ErrorIs(t, s.AttachToStack(s), layout.ErrCircularRef)
 	})
 	t.Run("circular reference 1", func(t *testing.T) {
 		s1 := layout.NewHStack()
 		s2 := layout.NewVStack()
-		require.NoError(t, s2.AttachTo(s1))
-		require.ErrorIs(t, s1.AttachTo(s2), layout.ErrCircularRef)
+		require.NoError(t, s2.AttachToStack(s1))
+		require.ErrorIs(t, s1.AttachToStack(s2), layout.ErrCircularRef)
 	})
 
 	t.Run("circular reference 2", func(t *testing.T) {
 		s1 := layout.NewHStack()
 		s2 := layout.NewVStack()
 		s3 := layout.NewHStack()
-		require.NoError(t, s3.AttachTo(s2))
-		require.NoError(t, s2.AttachTo(s1))
-		require.ErrorIs(t, s1.AttachTo(s3), layout.ErrCircularRef)
+		require.NoError(t, s3.AttachToStack(s2))
+		require.NoError(t, s2.AttachToStack(s1))
+		require.ErrorIs(t, s1.AttachToStack(s3), layout.ErrCircularRef)
 	})
 }
 
