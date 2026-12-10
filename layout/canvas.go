@@ -20,6 +20,7 @@ type Canvas struct {
 	children        []childWithPos
 	prevChildStates []childState
 	attached        bool
+	outdated        bool
 }
 
 func NewCanvas() *Canvas {
@@ -45,10 +46,10 @@ func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) error {
 	// if parent == c || c.hasStack(parent) {
 	// 	return fmt.Errorf("stack: %w", ErrCircularRef)
 	// }
-	// if parent.outdated {
-	// 	return fmt.Errorf("stack: %w", ErrNeedsRender)
-	// }
-	// c.reset()
+	if parent.outdated {
+		return fmt.Errorf("stack: %w", ErrNeedsRender)
+	}
+	c.reset()
 	parent.children = append(parent.children, childWithPos{sized: c, pos: image.Pt(x, y)})
 	c.attached = true
 	return nil
@@ -60,8 +61,7 @@ func (c *Canvas) DetachFromCanvas(parent *Canvas) error {
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
 		c.attached = false
-		// TODO: keep in mind outdated states
-		// parent.outdated = true
+		parent.outdated = true
 		return nil
 	}
 	return ErrNotAttached
@@ -134,5 +134,18 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 		}
 	}
 	c.prevChildStates = slices.Clone(stx.prevChildStates[childStatesStartIdx:stx.prevChildStatesIdx])
+	c.outdated = false
 	return
+}
+
+func (c *Canvas) reset() {
+	c.prevChildStates = nil
+	for _, child := range c.children {
+		switch v := child.sized.(type) {
+		case *Stack:
+			v.reset()
+		case *Canvas:
+			v.reset()
+		}
+	}
 }

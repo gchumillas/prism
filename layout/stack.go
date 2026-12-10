@@ -90,10 +90,9 @@ func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) error {
 	// 	return fmt.Errorf("stack: %w", ErrCircularRef)
 	// }
 
-	// TODO: keep in mind outdated states
-	// if parent.outdated {
-	// 	return fmt.Errorf("stack: %w", ErrNeedsRender)
-	// }
+	if parent.outdated {
+		return fmt.Errorf("stack: %w", ErrNeedsRender)
+	}
 
 	s.reset()
 	parent.children = append(parent.children, childWithPos{sized: s, pos: image.Pt(x, y)})
@@ -107,8 +106,7 @@ func (s *Stack) DetachFromCanvas(parent *Canvas) error {
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
 		s.attached = false
-		// TODO: keep in mind outdated states
-		// parent.outdated = true
+		parent.outdated = true
 		return nil
 	}
 	return ErrNotAttached
