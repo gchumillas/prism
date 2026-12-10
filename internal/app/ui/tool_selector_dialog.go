@@ -1,9 +1,9 @@
 package ui
 
 import (
-	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
+	"github.com/gchumillas/prism/layout"
 )
 
 var availStyles = []string{
@@ -14,7 +14,7 @@ var availStyles = []string{
 }
 
 type ToolSelectorDialog struct {
-	*prism.Stack
+	*layout.Stack
 	env       Env
 	handlers  *platform.TapHandlers
 	style     string
@@ -24,7 +24,7 @@ type ToolSelectorDialog struct {
 
 func NewToolSelectorDialog(e Env, onClose func()) *ToolSelectorDialog {
 	tsd := &ToolSelectorDialog{env: e, onClose: onClose}
-	tsd.Stack = prism.NewVStack()
+	tsd.Stack = layout.NewVStack()
 	tsd.PaddingX = 25
 	tsd.PaddingY = 25
 	tsd.Gap = 25
@@ -35,7 +35,7 @@ func NewToolSelectorDialog(e Env, onClose func()) *ToolSelectorDialog {
 
 func (tsd *ToolSelectorDialog) mount() {
 	tsd.style = tsd.env.PenStyle()
-	styles := prism.NewHStack()
+	styles := layout.NewHStack()
 	styles.Gap = 25
 	tsd.styleBtns = tsd.styleBtns[:0]
 	for _, style := range availStyles {
@@ -60,7 +60,7 @@ func (tsd *ToolSelectorDialog) mount() {
 	_ = closeBtn.AttachTo(tsd.Stack)
 }
 
-func (tsd *ToolSelectorDialog) AttachToCanvas(parent *prism.Canvas, x, y int) error {
+func (tsd *ToolSelectorDialog) AttachToCanvas(parent *layout.Canvas, x, y int) error {
 	for _, b := range tsd.styleBtns {
 		c := b.Content()
 		c.Outlined = c.style == tsd.env.PenStyle()

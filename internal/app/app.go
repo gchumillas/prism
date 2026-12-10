@@ -4,31 +4,31 @@ import (
 	"image/color"
 	"image/draw"
 
-	"github.com/gchumillas/prism"
 	appui "github.com/gchumillas/prism/internal/app/ui"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
+	"github.com/gchumillas/prism/layout"
 )
 
 type App struct {
 	display  *platform.Display
 	touch    *platform.Touch
 	fontSize float64
-	toolbar  *prism.Stack
+	toolbar  *layout.Stack
 	curPen   *appui.ToolButton
-	canvas   *prism.Canvas
+	canvas   *layout.Canvas
 
 	// modal
-	backdropBtn *prism.Button[*ui.Rectangle]
+	backdropBtn *layout.Button[*ui.Rectangle]
 	panelBg     *ui.Rectangle
 	content     *appui.ToolSelectorDialog
 }
 
 func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) *App {
-	a := &App{touch: touch, display: display, fontSize: fontSize, canvas: prism.NewCanvas()}
+	a := &App{touch: touch, display: display, fontSize: fontSize, canvas: layout.NewCanvas()}
 	th := touch.NewTapHandlers()
 
-	a.toolbar = prism.NewVStack()
+	a.toolbar = layout.NewVStack()
 	a.curPen = appui.NewToolButton(a, "icons/pencil.png")
 	_ = a.curPen.AttachTo(a.toolbar)
 	_ = a.toolbar.AttachToCanvas(a.canvas, 50, 100)
@@ -47,7 +47,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 
 	i := a.Image()
 	is := i.Bounds().Size()
-	a.backdropBtn = prism.NewButton(ui.NewRectangle(i, is.X, is.Y))
+	a.backdropBtn = layout.NewButton(ui.NewRectangle(i, is.X, is.Y))
 	backdropId := th.AddHandler(a.backdropBtn, func() {})
 	a.content = appui.NewToolSelectorDialog(a, func() {
 		_ = a.content.DetachFromCanvas(a.canvas)
@@ -77,6 +77,6 @@ func (a *App) clearPage() {
 
 func (a *App) Refresh() error {
 	a.clearPage()
-	dirtyRegs := prism.CombineRegions(a.canvas.Render())
+	dirtyRegs := layout.CombineRegions(a.canvas.Render())
 	return a.display.Refresh(dirtyRegs)
 }

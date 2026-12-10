@@ -5,13 +5,13 @@ import (
 	"image"
 	"os"
 
-	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
+	"github.com/gchumillas/prism/layout"
 )
 
 type Storybook struct {
-	vs *prism.Stack
+	vs *layout.Stack
 	// physical devices
 	Display  *platform.Display
 	Touch    *platform.Touch
@@ -20,7 +20,7 @@ type Storybook struct {
 
 func (sb *Storybook) Run() error {
 	i := sb.Display.Image()
-	sb.vs = prism.NewVStack()
+	sb.vs = layout.NewVStack()
 	btn := ui.NewLabelButton(i, "Click me!", sb.FontSize)
 	_ = btn.AttachTo(sb.vs)
 
