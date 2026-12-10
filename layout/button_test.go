@@ -16,6 +16,14 @@ func TestButton_AttachTo(t *testing.T) {
 	require.ErrorIs(t, btn.AttachTo(hs), layout.ErrAttached)
 }
 
+func TestButton_AttachToCanvas(t *testing.T) {
+	env := NewEnv()
+	c := layout.NewCanvas()
+	btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
+	require.NoError(t, btn.AttachToCanvas(c, 0, 0))
+	require.ErrorIs(t, btn.AttachToCanvas(c, 0, 0), layout.ErrAttached)
+}
+
 func TestButton_DetachFrom(t *testing.T) {
 	t.Run("zero button", func(t *testing.T) {
 		env := NewEnv()
@@ -33,5 +41,25 @@ func TestButton_DetachFrom(t *testing.T) {
 		_ = btn.AttachTo(vs)
 		require.NoError(t, btn.DetachFrom(vs))
 		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFrom(vs))
+	})
+}
+
+func TestButton_DetachFromCanvas(t *testing.T) {
+	t.Run("zero button", func(t *testing.T) {
+		env := NewEnv()
+		vs := layout.NewVStack()
+		c := layout.NewCanvas()
+		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
+		_ = btn.AttachTo(vs)
+		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFromCanvas(c))
+	})
+
+	t.Run("one button", func(t *testing.T) {
+		env := NewEnv()
+		c := layout.NewCanvas()
+		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
+		_ = btn.AttachToCanvas(c, 0, 0)
+		require.NoError(t, btn.DetachFromCanvas(c))
+		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFromCanvas(c))
 	})
 }
