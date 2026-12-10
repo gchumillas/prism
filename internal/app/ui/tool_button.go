@@ -7,20 +7,21 @@ import (
 
 	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/ui"
+	"github.com/gchumillas/prism/layout"
 )
 
 type ToolButton struct {
 	env     Env
-	wrapper *prism.Stack
-	btn     *prism.Button[*toolButtonContent]
+	wrapper *layout.Stack
+	btn     *layout.Button[*toolButtonContent]
 }
 
 func NewToolButton(e Env, style string) *ToolButton {
 	tb := &ToolButton{env: e}
-	tb.wrapper = prism.NewVStack()
+	tb.wrapper = layout.NewVStack()
 	// TODO: check for errors (affect others)
 	tbc, _ := loadToolButtonContentFromPNG(e, style)
-	tb.btn = prism.NewButton(tbc)
+	tb.btn = layout.NewButton(tbc)
 	_ = tb.btn.AttachTo(tb.wrapper)
 	return tb
 }
@@ -35,12 +36,12 @@ func (tb *ToolButton) LoadStyle(style string) (err error) {
 	if tbc, err = loadToolButtonContentFromPNG(tb.env, style); err != nil {
 		return
 	}
-	tb.btn = prism.NewButton(tbc)
+	tb.btn = layout.NewButton(tbc)
 	_ = tb.btn.AttachTo(tb.wrapper)
 	return
 }
 
-func (tb *ToolButton) AttachTo(parent *prism.Stack) error {
+func (tb *ToolButton) AttachTo(parent *layout.Stack) error {
 	return tb.wrapper.AttachTo(parent)
 }
 
@@ -85,7 +86,7 @@ func (tbc *toolButtonContent) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	}
 	dirtyRegs = tbc.border.Render(x, y)
 	dirtyRegs = append(dirtyRegs, tbc.img.Render(x+pad.X, y+pad.Y)...)
-	return prism.CombineRegions(dirtyRegs)
+	return layout.CombineRegions(dirtyRegs)
 }
 
 func (tbc *toolButtonContent) Size() image.Point {

@@ -1,7 +1,6 @@
 package prism_test
 
 import (
-	"hash/maphash"
 	"image"
 	"image/color"
 
@@ -9,10 +8,6 @@ import (
 
 	_ "image/png"
 )
-
-// ---- common variables and constants ----
-
-var seed = maphash.MakeSeed()
 
 // ---- Env ----
 

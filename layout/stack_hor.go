@@ -1,4 +1,4 @@
-package prism
+package layout
 
 import (
 	"image"
@@ -6,42 +6,42 @@ import (
 	"slices"
 )
 
-func NewVStack() *Stack {
-	return newStack(verticalLayout, verticalLayoutSize)
+func NewHStack() *Stack {
+	return newStack(horizontalLayout, horizontalLayoutSize)
 }
 
-func verticalLayoutSize(st *Stack) (size image.Point) {
-	size.Y += st.PaddingY
+func horizontalLayoutSize(st *Stack) (size image.Point) {
+	size.X = st.PaddingX
 	for i, child := range st.children {
 		if i > 0 {
-			size.Y += st.Gap
+			size.X += st.Gap
 		}
 		childSize := child.Size()
-		size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
+		size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 	}
-	size.X += 2 * st.PaddingX
-	size.Y += st.PaddingY
+	size.X += st.PaddingX
+	size.Y += 2 * st.PaddingY
 	return
 }
 
-func verticalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.Rectangle, size image.Point) {
+func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.Rectangle, size image.Point) {
 	childStatesStartIdx := stx.prevChildStatesIdx
-	size.Y += st.PaddingY
+	size.X = st.PaddingX
 	for i, child := range st.children {
 		if i > 0 {
-			size.Y += st.Gap
+			size.X += st.Gap
 		}
-		pos := image.Pt(x+st.PaddingX, y+size.Y)
+		pos := image.Pt(x+size.X, y+st.PaddingY)
 		switch v := child.(type) {
 		case *Stack:
 			childRegs, childSize := v.layout(stx, v, pos.X, pos.Y)
 			dirtyRegs = append(dirtyRegs, childRegs...)
-			size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
+			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 		case Widget:
-			childRegs := v.Render(pos.X, pos.Y)
-			childSize := v.Size()
-			size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
-			typ := reflect.TypeOf(v)
+			childRegs := child.Render(pos.X, pos.Y)
+			childSize := child.Size()
+			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
+			typ := reflect.TypeOf(child)
 			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
 				footprint := v.Footprint()
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
@@ -68,8 +68,8 @@ func verticalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.R
 			panic("unsupported type")
 		}
 	}
-	size.X += 2 * st.PaddingX
-	size.Y += st.PaddingY
+	size.X += st.PaddingX
+	size.Y += 2 * st.PaddingY
 	st.prevChildStates = slices.Clone(stx.prevChildStates[childStatesStartIdx:stx.prevChildStatesIdx])
 	st.outdated = false
 	return

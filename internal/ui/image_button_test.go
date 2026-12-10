@@ -6,15 +6,15 @@ import (
 	"os"
 	"testing"
 
-	"github.com/gchumillas/prism"
 	appui "github.com/gchumillas/prism/internal/ui"
+	"github.com/gchumillas/prism/layout"
 	"github.com/stretchr/testify/require"
 )
 
 func TestLoadImageButton(t *testing.T) {
 	t.Run("load png", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 230))
-		vs := prism.NewVStack()
+		vs := layout.NewVStack()
 		dat, err := os.ReadFile("testdata/icon1.png")
 		require.NoError(t, err)
 		btn, err := appui.LoadImageButtonFromPNG(c, bytes.NewReader(dat))
@@ -26,7 +26,7 @@ func TestLoadImageButton(t *testing.T) {
 
 	t.Run("load jpeg", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 230))
-		vs := prism.NewVStack()
+		vs := layout.NewVStack()
 		dat, err := os.ReadFile("testdata/icon1.jpg")
 		require.NoError(t, err)
 		btn, err := appui.LoadImageButtonFromJPEG(c, bytes.NewReader(dat))
@@ -38,7 +38,7 @@ func TestLoadImageButton(t *testing.T) {
 
 	t.Run("Contains", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 230))
-		vs := prism.NewVStack()
+		vs := layout.NewVStack()
 		dat, err := os.ReadFile("testdata/icon1.png")
 		require.NoError(t, err)
 		btn, err := appui.LoadImageButtonFromPNG(c, bytes.NewReader(dat))

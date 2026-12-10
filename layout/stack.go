@@ -1,4 +1,4 @@
-package prism
+package layout
 
 import (
 	"fmt"

@@ -4,9 +4,9 @@ import (
 	"image"
 	"image/color"
 
-	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/internal/ui"
+	"github.com/gchumillas/prism/layout"
 )
 
 type ModalContent interface {
@@ -19,8 +19,8 @@ type ModalContent interface {
 type Modal[T ModalContent] struct {
 	env        Env
 	handlers   *platform.TapHandlers
-	backdrop   *prism.Stack
-	panel      *prism.Stack
+	backdrop   *layout.Stack
+	panel      *layout.Stack
 	content    T
 	contentPos image.Point
 }
@@ -29,8 +29,8 @@ func NewModal[T ModalContent](e Env, content T) *Modal[T] {
 	return &Modal[T]{
 		env:      e,
 		handlers: e.Touch().NewTapHandlers(),
-		backdrop: prism.NewVStack(),
-		panel:    prism.NewVStack(),
+		backdrop: layout.NewVStack(),
+		panel:    layout.NewVStack(),
 		content:  content,
 	}
 }
@@ -38,7 +38,7 @@ func NewModal[T ModalContent](e Env, content T) *Modal[T] {
 func (m *Modal[T]) Open() {
 	canvas := m.env.Image()
 	b := canvas.Bounds()
-	backdropBtn := prism.NewButton(ui.NewRectangle(canvas, b.Dx(), b.Dy()))
+	backdropBtn := layout.NewButton(ui.NewRectangle(canvas, b.Dx(), b.Dy()))
 	m.handlers.AddHandler(backdropBtn, func() {})
 	_ = backdropBtn.AttachTo(m.backdrop)
 
@@ -64,5 +64,5 @@ func (m *Modal[T]) Render() []image.Rectangle {
 	m.backdrop.Render(0, 0)
 	dirtyRegs := m.panel.Render(x, y)
 	dirtyRegs = append(dirtyRegs, m.content.Render(x, y)...)
-	return prism.CombineRegions(dirtyRegs)
+	return layout.CombineRegions(dirtyRegs)
 }

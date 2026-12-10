@@ -6,7 +6,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/gchumillas/prism"
+	"github.com/gchumillas/prism/layout"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,7 +18,7 @@ func (csw UncomparableWidget) Footprint() []uint64               { return nil }
 
 // https://github.com/gchumillas/prism/issues/146
 func Test146(t *testing.T) {
-	s := prism.NewHStack()
+	s := layout.NewHStack()
 	csw := UncomparableWidget{}
 	s.Add(csw)
 	require.NotPanics(t, func() { s.Remove(csw) })

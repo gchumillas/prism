@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/gchumillas/prism"
 	appui "github.com/gchumillas/prism/internal/ui"
+	"github.com/gchumillas/prism/layout"
 	"github.com/stretchr/testify/require"
 )
 
@@ -58,8 +58,8 @@ func TestRectangle_Render(t *testing.T) {
 	t.Run("transparent button", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		r := appui.NewRectangle(i, 50, 50)
-		btn := prism.NewButton(r)
-		s := prism.NewHStack()
+		btn := layout.NewButton(r)
+		s := layout.NewHStack()
 		_ = btn.AttachTo(s)
 		regs := s.Render(0, 0)
 
