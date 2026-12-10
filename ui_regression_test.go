@@ -72,7 +72,7 @@ func TestIssue110(t *testing.T) {
 
 	// render a external stack that contains a internal stack
 	hs := layout.NewHStack()
-	_ = hs1.AttachTo(hs)
+	_ = hs1.AttachToStack(hs)
 	hs.Render(x0, y0)
 
 	// remove the internal stack, render and clear "dirty regions"
@@ -84,7 +84,7 @@ func TestIssue110(t *testing.T) {
 	test.RectIsColor(t, c, x0, y0, x1, y1, color.Transparent) // has been cleared correctly
 
 	// add the internal stack again and render
-	_ = hs1.AttachTo(hs)
+	_ = hs1.AttachToStack(hs)
 	hs.Render(x0, y0)
 	test.RectIsColor(t, c, x0+10, y0+10, x1-10, y1-10, color.White) // has been rendered correctly
 
@@ -168,7 +168,7 @@ func TestIssue113(t *testing.T) {
 	b := NewRectangle(c, 50, 50, color.Gray{Y: 150})
 	hs2.Add(a)
 	hs2.Add(b)
-	hs2.AttachTo(hs1)
+	hs2.AttachToStack(hs1)
 
 	// An inner HStack contains rectangles A and B.
 	// The first render returns the regions of A and B, which are cached.
@@ -205,7 +205,7 @@ func TestIssue114(t *testing.T) {
 			recs = append(recs, r)
 			hs2.Add(r)
 		}
-		hs2.AttachTo(hs1)
+		hs2.AttachToStack(hs1)
 		hs1.Render(0, 0)
 
 		recs[1].height = 100
@@ -229,7 +229,7 @@ func TestIssue114(t *testing.T) {
 		hs1.Remove(big)
 		hs2 := layout.NewHStack()
 		hs2.Add(NewRectangle(c, 20, 20, color.White))
-		hs2.AttachTo(hs1)
+		hs2.AttachToStack(hs1)
 		regs := hs1.Render(0, 0)
 
 		// the old 50x50 region must be refreshed, otherwise stale pixels remain
@@ -245,7 +245,7 @@ func TestPull120(t *testing.T) {
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 	hs := layout.NewHStack()
 	hs1 := layout.NewHStack()
-	hs1.AttachTo(hs)
+	hs1.AttachToStack(hs)
 
 	regs := hs.Render(0, 0)
 	require.Empty(t, regs)
@@ -276,14 +276,14 @@ func TestIssue124(t *testing.T) {
 		vs2 := layout.NewVStack()
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
-		vs1.AttachTo(vs)
+		vs1.AttachToStack(vs)
 		regs := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 100),
 		}, regs)
 
 		vs1.DetachFrom(vs)
-		err := vs2.AttachTo(vs)
+		err := vs2.AttachToStack(vs)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
 	t.Run("horizontal", func(t *testing.T) {
@@ -296,14 +296,14 @@ func TestIssue124(t *testing.T) {
 		hs2 := layout.NewHStack()
 		hs2.Add(NewRectangle(c, 20, 20, color.White))
 
-		hs1.AttachTo(hs)
+		hs1.AttachToStack(hs)
 		regs := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 100),
 		}, regs)
 
 		hs1.DetachFrom(hs)
-		err := hs2.AttachTo(hs)
+		err := hs2.AttachToStack(hs)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
 	t.Run("detached button", func(t *testing.T) {
@@ -314,14 +314,14 @@ func TestIssue124(t *testing.T) {
 		vs2 := layout.NewVStack()
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
-		btn.AttachTo(vs)
+		btn.AttachToStack(vs)
 		regs := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 100),
 		}, regs)
 
 		btn.DetachFrom(vs)
-		err := vs2.AttachTo(vs)
+		err := vs2.AttachToStack(vs)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
 }
@@ -336,11 +336,11 @@ func TestIssue126(t *testing.T) {
 
 		hs1 := layout.NewHStack()
 		hs1.Add(r)
-		hs1.AttachTo(hs)
+		hs1.AttachToStack(hs)
 
 		hs2 := layout.NewHStack()
 		hs2.Add(r)
-		hs2.AttachTo(hs)
+		hs2.AttachToStack(hs)
 
 		hs.Render(0, 0)
 		hs1.DetachFrom(hs)
@@ -380,12 +380,12 @@ func TestIssue126(t *testing.T) {
 		st1 := layout.NewHStack()
 		red := NewRectangle(c, 50, 50, color.RGBA{R: 255})
 		st1.Add(red)
-		st1.AttachTo(st)
+		st1.AttachToStack(st)
 
 		st2 := layout.NewHStack()
 		blue := NewRectangle(c, 50, 50, color.RGBA{B: 255})
 		st2.Add(blue)
-		st2.AttachTo(st)
+		st2.AttachToStack(st)
 
 		regs := st.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
@@ -409,7 +409,7 @@ func TestIssue126(t *testing.T) {
 		st.Add(r)
 		st1 := layout.NewHStack()
 		st1.Add(NewRectangle(c, 50, 50, color.White))
-		st1.AttachTo(st)
+		st1.AttachToStack(st)
 		st.Render(0, 0)
 		r.width = 100
 		regs := st.Render(0, 0)
@@ -425,7 +425,7 @@ func TestIssue126(t *testing.T) {
 		vs := layout.NewVStack()
 		vs.Add(NewRectangle(c, 50, 50, color.White))
 		vs.Add(NewRectangle(c, 50, 50, color.Black))
-		_ = vs.AttachTo(hs)
+		_ = vs.AttachToStack(hs)
 		regs := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),
@@ -439,11 +439,11 @@ func TestIssue126(t *testing.T) {
 		hs1 := layout.NewHStack()
 		hs1.PaddingY = 5
 		hs1.Add(NewRectangle(c, 50, 50, color.Black))
-		_ = hs1.AttachTo(hs)
+		_ = hs1.AttachToStack(hs)
 		hs2 := layout.NewHStack()
 		hs2.PaddingY = 5
 		hs2.Add(NewRectangle(c, 50, 50, color.Black))
-		_ = hs2.AttachTo(hs)
+		_ = hs2.AttachToStack(hs)
 		size := hs.Size()
 		require.Equal(t, image.Pt(100, 60), size)
 
@@ -451,11 +451,11 @@ func TestIssue126(t *testing.T) {
 		vs1 := layout.NewVStack()
 		vs1.PaddingX = 5
 		vs1.Add(NewRectangle(c, 50, 50, color.Black))
-		_ = vs1.AttachTo(vs)
+		_ = vs1.AttachToStack(vs)
 		vs2 := layout.NewVStack()
 		vs2.PaddingX = 5
 		vs2.Add(NewRectangle(c, 50, 50, color.Black))
-		_ = vs2.AttachTo(vs)
+		_ = vs2.AttachToStack(vs)
 		size1 := vs.Size()
 		require.Equal(t, image.Pt(60, 100), size1)
 	})
@@ -466,20 +466,20 @@ func TestIssue126(t *testing.T) {
 		hs := layout.NewHStack()
 		hs1 := layout.NewHStack()
 		hs1.Add(NewRectangle(c, 50, 50, color.White))
-		hs1.AttachTo(hs)
+		hs1.AttachToStack(hs)
 		vs1 := layout.NewVStack()
 		vs1.Add(NewRectangle(c, 50, 50, color.White))
-		vs1.AttachTo(hs)
+		vs1.AttachToStack(hs)
 		size := hs.Size()
 		require.Equal(t, image.Pt(100, 50), size)
 
 		vs := layout.NewVStack()
 		vs2 := layout.NewVStack()
 		vs2.Add(NewRectangle(c, 50, 50, color.White))
-		vs2.AttachTo(vs)
+		vs2.AttachToStack(vs)
 		hs2 := layout.NewHStack()
 		hs2.Add(NewRectangle(c, 50, 50, color.White))
-		hs2.AttachTo(vs)
+		hs2.AttachToStack(vs)
 		size1 := vs.Size()
 		require.Equal(t, image.Pt(50, 100), size1)
 	})
@@ -517,7 +517,7 @@ func TestIssue130(t *testing.T) {
 	removed := NewRectangle(c, 50, 50, color.Black)
 	hs.Add(previous)
 	hs1.Add(removed)
-	hs1.AttachTo(hs)
+	hs1.AttachToStack(hs)
 	hs.Render(0, 0)
 
 	hs1.Remove(removed)

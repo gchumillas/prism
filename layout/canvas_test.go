@@ -68,11 +68,31 @@ func TestCanvas_Size(t *testing.T) {
 }
 
 func TestCanvas_AttachToCanvas(t *testing.T) {
-	c1 := layout.NewCanvas()
-	c2 := layout.NewCanvas()
+	t.Run("already attached", func(t *testing.T) {
+		c1 := layout.NewCanvas()
+		c2 := layout.NewCanvas()
+		require.NoError(t, c2.AttachToCanvas(c1, 0, 0))
+		require.ErrorIs(t, c2.AttachToCanvas(c1, 0, 0), layout.ErrAttached)
+	})
+	t.Run("self reference", func(t *testing.T) {
+		c := layout.NewCanvas()
+		require.ErrorIs(t, c.AttachToCanvas(c, 0, 0), layout.ErrCircularRef)
+	})
+	t.Run("circular reference 1", func(t *testing.T) {
+		c1 := layout.NewCanvas()
+		c2 := layout.NewCanvas()
+		require.NoError(t, c2.AttachToCanvas(c1, 0, 0))
+		require.ErrorIs(t, c1.AttachToCanvas(c2, 0, 0), layout.ErrCircularRef)
+	})
 
-	require.NoError(t, c2.AttachToCanvas(c1, 0, 0))
-	require.ErrorIs(t, c2.AttachToCanvas(c1, 0, 0), layout.ErrAttached)
+	t.Run("circular reference 2", func(t *testing.T) {
+		c1 := layout.NewCanvas()
+		c2 := layout.NewCanvas()
+		c3 := layout.NewCanvas()
+		require.NoError(t, c3.AttachToCanvas(c2, 0, 0))
+		require.NoError(t, c2.AttachToCanvas(c1, 0, 0))
+		require.ErrorIs(t, c1.AttachToCanvas(c3, 0, 0), layout.ErrCircularRef)
+	})
 }
 
 func TestCanvas_DetachFromCanvas(t *testing.T) {

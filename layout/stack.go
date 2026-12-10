@@ -52,7 +52,7 @@ func (s *Stack) Remove(w Widget) (n int) {
 	return oldLen - len(s.children)
 }
 
-func (s *Stack) AttachTo(parent *Stack) error {
+func (s *Stack) AttachToStack(parent *Stack) error {
 	if s.attached {
 		return fmt.Errorf("stack: %w", ErrAttached)
 	}
