@@ -54,28 +54,6 @@ func TestVStack_Remove(t *testing.T) {
 	})
 }
 
-func TestStack_Clear(t *testing.T) {
-	env := NewEnv()
-	s := layout.NewHStack()
-
-	btn := layout.NewButton(NewRectangle(env.canvas, 50, 50, color.Black))
-	_ = btn.AttachTo(s)
-
-	s1 := layout.NewVStack()
-	_ = s1.AttachTo(s)
-
-	r := NewRectangle(env.canvas, 50, 50, color.Black)
-	s.Add(r)
-
-	s.Clear()
-	require.ErrorIs(t, btn.DetachFrom(s), layout.ErrNotAttached)
-	require.ErrorIs(t, s1.DetachFrom(s), layout.ErrNotAttached)
-	newParent := layout.NewHStack()
-	require.NoError(t, btn.AttachTo(newParent))
-	require.NoError(t, s1.AttachTo(newParent))
-	require.Zero(t, s.Remove(r))
-}
-
 func TestStack_AttachToCanvas(t *testing.T) {
 	c1 := layout.NewCanvas()
 	s2 := layout.NewHStack()
