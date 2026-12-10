@@ -31,7 +31,7 @@ func (tb *ToolButton) Style() string {
 }
 
 func (tb *ToolButton) LoadStyle(style string) (err error) {
-	_ = tb.btn.DetachFrom(tb.wrapper)
+	_ = tb.btn.DetachFromStack(tb.wrapper)
 	var tbc *toolButtonContent
 	if tbc, err = loadToolButtonContentFromPNG(tb.env, style); err != nil {
 		return

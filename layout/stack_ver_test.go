@@ -51,12 +51,12 @@ func NewSuperBox(canvas draw.Image, x0, y0, x1, y1 int, c color.Color) *SuperBox
 	return &SuperBox{Box: NewBox(canvas, x0, y0, x1, y1, c)}
 }
 
-func TestVStack_DetachFrom(t *testing.T) {
+func TestVStack_DetachFromStack(t *testing.T) {
 	hs := layout.NewHStack()
 	vs := layout.NewVStack()
 	_ = vs.AttachToStack(hs)
-	require.NoError(t, vs.DetachFrom(hs))
-	require.ErrorIs(t, vs.DetachFrom(hs), layout.ErrNotAttached)
+	require.NoError(t, vs.DetachFromStack(hs))
+	require.ErrorIs(t, vs.DetachFromStack(hs), layout.ErrNotAttached)
 }
 
 func TestVStack_AddButton(t *testing.T) {
@@ -267,7 +267,7 @@ func TestVStack_Render(t *testing.T) {
 
 		// btn2 is no longer clickable at position p
 		// because removing btn1 shifts btn2 upward
-		_ = btn1.DetachFrom(vs)
+		_ = btn1.DetachFromStack(vs)
 		vs.Render(0, 0)
 		require.False(t, btn2.Contains(p.X, p.Y))
 	})

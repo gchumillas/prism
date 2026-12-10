@@ -24,14 +24,14 @@ func TestButton_AttachToCanvas(t *testing.T) {
 	require.ErrorIs(t, btn.AttachToCanvas(c, 0, 0), layout.ErrAttached)
 }
 
-func TestButton_DetachFrom(t *testing.T) {
+func TestButton_DetachFromStack(t *testing.T) {
 	t.Run("zero button", func(t *testing.T) {
 		env := NewEnv()
 		vs := layout.NewVStack()
 		hs := layout.NewHStack()
 		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
 		_ = btn.AttachToStack(vs)
-		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFrom(hs))
+		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFromStack(hs))
 	})
 
 	t.Run("one button", func(t *testing.T) {
@@ -39,8 +39,8 @@ func TestButton_DetachFrom(t *testing.T) {
 		vs := layout.NewVStack()
 		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
 		_ = btn.AttachToStack(vs)
-		require.NoError(t, btn.DetachFrom(vs))
-		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFrom(vs))
+		require.NoError(t, btn.DetachFromStack(vs))
+		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFromStack(vs))
 	})
 }
 
