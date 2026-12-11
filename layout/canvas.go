@@ -44,38 +44,34 @@ func (c *Canvas) Remove(w Widget) (n int) {
 	return oldLen - len(c.children)
 }
 
-func (c *Canvas) Attach(l Layout, x, y int) error {
-	child, err := l.attachedTo(c)
-	if err != nil {
-		return err
+func (c *Canvas) Attach(a Attachable, x, y int) error {
+	return a.attachToCanvas(c, x, y)
+}
+
+func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
+	if c.attached {
+		return fmt.Errorf("stack: %w", ErrAttached)
 	}
-	c.children = append(c.children, child)
-	c.positions = append(c.positions, image.Pt(x, y))
+	if parent == c || c.hasDescendant(parent) {
+		return fmt.Errorf("stack: %w", ErrCircularRef)
+	}
+	if parent.outdated {
+		return fmt.Errorf("stack: %w", ErrNeedsRender)
+	}
+	c.reset()
+	parent.children = append(parent.children, c)
+	parent.positions = append(parent.positions, image.Pt(x, y))
+	c.attached = true
 	return nil
 }
 
-func (c *Canvas) attachedTo(parent Layout) (Layout, error) {
-	if c.attached {
-		return nil, fmt.Errorf("stack: %w", ErrAttached)
-	}
-	if parent == c || c.hasDescendant(parent) {
-		return nil, fmt.Errorf("stack: %w", ErrCircularRef)
-	}
-	if parent.isOutdated() {
-		return nil, fmt.Errorf("stack: %w", ErrNeedsRender)
-	}
-	c.reset()
-	c.attached = true
-	return c, nil
+func (c *Canvas) attachToStack(parent *Stack) error {
+	return fmt.Errorf("canvas: %w", ErrNotStackable)
 }
 
-func (c *Canvas) isOutdated() bool {
-	return c.outdated
-}
-
-func (c *Canvas) hasDescendant(p Layout) bool {
+func (c *Canvas) hasDescendant(p layout) bool {
 	for _, child := range c.children {
-		if v, ok := child.(Layout); ok {
+		if v, ok := child.(layout); ok {
 			if v == p || v.hasDescendant(p) {
 				return true
 			}

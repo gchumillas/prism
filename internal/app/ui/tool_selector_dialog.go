@@ -57,7 +57,7 @@ func (tsd *ToolSelectorDialog) mount() {
 		tsd.env.SetPenStyle(tsd.style)
 		tsd.onClose()
 	})
-	_ = closeBtn.AttachToStack(tsd.Stack)
+	_ = tsd.Attach(closeBtn)
 }
 
 func (tsd *ToolSelectorDialog) AttachToCanvas(parent *layout.Canvas, x, y int) error {

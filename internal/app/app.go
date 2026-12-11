@@ -33,7 +33,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	_ = a.curPen.AttachToStack(a.toolbar)
 	_ = a.canvas.Attach(a.toolbar, 50, 100)
 	th.AddHandler(a.curPen, func() {
-		_ = a.backdropBtn.AttachToCanvas(a.canvas, 0, 0)
+		_ = a.canvas.Attach(a.backdropBtn, 0, 0)
 
 		cs := a.content.Size()
 		i := a.Image()

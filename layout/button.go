@@ -24,7 +24,6 @@ func (cb *buttonWrapper[T]) Footprint() []uint64 {
 	return cb.content.Footprint()
 }
 
-// TODO: move Button outside the positioner package
 type Button[T Widget] struct {
 	wrapper Widget
 	content T
@@ -43,7 +42,7 @@ func (b *Button[T]) Content() T {
 	return b.content
 }
 
-func (b *Button[T]) AttachToStack(parent *Stack) error {
+func (b *Button[T]) attachToStack(parent *Stack) error {
 	if b.wrapper != nil {
 		return fmt.Errorf("button: %w", ErrAttached)
 	}
@@ -61,7 +60,7 @@ func (b *Button[T]) DetachFromStack(parent *Stack) error {
 	return ErrNotAttached
 }
 
-func (b *Button[T]) AttachToCanvas(parent *Canvas, x, y int) error {
+func (b *Button[T]) attachToCanvas(parent *Canvas, x, y int) error {
 	if b.wrapper != nil {
 		return fmt.Errorf("button: %w", ErrAttached)
 	}
