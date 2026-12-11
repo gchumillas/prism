@@ -48,38 +48,6 @@ func (c *Canvas) Attach(a Attachable, x, y int) error {
 	return a.attachToCanvas(c, x, y)
 }
 
-func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
-	if c.attached {
-		return fmt.Errorf("stack: %w", ErrAttached)
-	}
-	if parent == c || c.hasDescendant(parent) {
-		return fmt.Errorf("stack: %w", ErrCircularRef)
-	}
-	if parent.outdated {
-		return fmt.Errorf("stack: %w", ErrNeedsRender)
-	}
-	c.reset()
-	parent.children = append(parent.children, c)
-	parent.positions = append(parent.positions, image.Pt(x, y))
-	c.attached = true
-	return nil
-}
-
-func (c *Canvas) attachToStack(parent *Stack) error {
-	return fmt.Errorf("canvas: %w", ErrNotStackable)
-}
-
-func (c *Canvas) hasDescendant(p layout) bool {
-	for _, child := range c.children {
-		if v, ok := child.(layout); ok {
-			if v == p || v.hasDescendant(p) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 func (c *Canvas) DetachFromCanvas(parent *Canvas) error {
 	if i := slices.IndexFunc(parent.children, func(x sized) bool {
 		return x == c
@@ -167,7 +135,38 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	return
 }
 
-// TODO: reset no debería formar parte de Layout?
+func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
+	if c.attached {
+		return fmt.Errorf("stack: %w", ErrAttached)
+	}
+	if parent == c || c.hasDescendant(parent) {
+		return fmt.Errorf("stack: %w", ErrCircularRef)
+	}
+	if parent.outdated {
+		return fmt.Errorf("stack: %w", ErrNeedsRender)
+	}
+	c.reset()
+	parent.children = append(parent.children, c)
+	parent.positions = append(parent.positions, image.Pt(x, y))
+	c.attached = true
+	return nil
+}
+
+func (c *Canvas) attachToStack(parent *Stack) error {
+	return fmt.Errorf("canvas: %w", ErrNotStackable)
+}
+
+func (c *Canvas) hasDescendant(p layout) bool {
+	for _, child := range c.children {
+		if v, ok := child.(layout); ok {
+			if v == p || v.hasDescendant(p) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (c *Canvas) reset() {
 	c.prevChildStates = nil
 	for _, child := range c.children {

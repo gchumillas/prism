@@ -35,54 +35,6 @@ func newStack(layout func(*stackContext, *Stack, int, int) ([]image.Rectangle, i
 	return &Stack{layout: layout, layoutSize: layoutSize}
 }
 
-func (s *Stack) Attach(a Attachable) error {
-	return a.attachToStack(s)
-}
-
-func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
-	if s.attached {
-		return fmt.Errorf("stack: %w", ErrAttached)
-	}
-	if s.hasDescendant(parent) {
-		return fmt.Errorf("stack: %w", ErrCircularRef)
-	}
-	if parent.outdated {
-		return fmt.Errorf("stack: %w", ErrNeedsRender)
-	}
-	s.reset()
-	parent.children = append(parent.children, s)
-	parent.positions = append(parent.positions, image.Pt(x, y))
-	s.attached = true
-	return nil
-}
-
-func (s *Stack) attachToStack(parent *Stack) error {
-	if s.attached {
-		return fmt.Errorf("stack: %w", ErrAttached)
-	}
-	if parent == s || s.hasDescendant(parent) {
-		return fmt.Errorf("stack: %w", ErrCircularRef)
-	}
-	if parent.outdated {
-		return fmt.Errorf("stack: %w", ErrNeedsRender)
-	}
-	s.reset()
-	parent.children = append(parent.children, s)
-	s.attached = true
-	return nil
-}
-
-func (s *Stack) hasDescendant(p layout) bool {
-	for _, child := range s.children {
-		if v, ok := child.(layout); ok {
-			if v == p || v.hasDescendant(p) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 func (s *Stack) Add(w Widget) {
 	s.children = append(s.children, w)
 }
@@ -93,6 +45,10 @@ func (s *Stack) Remove(w Widget) (n int) {
 		return x == w
 	})
 	return oldLen - len(s.children)
+}
+
+func (s *Stack) Attach(a Attachable) error {
+	return a.attachToStack(s)
 }
 
 func (s *Stack) DetachFromStack(parent *Stack) error {
@@ -140,6 +96,50 @@ func (s *Stack) Render(x, y int) (dirtyRegs []image.Rectangle) {
 
 func (s *Stack) Size() image.Point {
 	return s.layoutSize(s)
+}
+
+func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
+	if s.attached {
+		return fmt.Errorf("stack: %w", ErrAttached)
+	}
+	if s.hasDescendant(parent) {
+		return fmt.Errorf("stack: %w", ErrCircularRef)
+	}
+	if parent.outdated {
+		return fmt.Errorf("stack: %w", ErrNeedsRender)
+	}
+	s.reset()
+	parent.children = append(parent.children, s)
+	parent.positions = append(parent.positions, image.Pt(x, y))
+	s.attached = true
+	return nil
+}
+
+func (s *Stack) attachToStack(parent *Stack) error {
+	if s.attached {
+		return fmt.Errorf("stack: %w", ErrAttached)
+	}
+	if parent == s || s.hasDescendant(parent) {
+		return fmt.Errorf("stack: %w", ErrCircularRef)
+	}
+	if parent.outdated {
+		return fmt.Errorf("stack: %w", ErrNeedsRender)
+	}
+	s.reset()
+	parent.children = append(parent.children, s)
+	s.attached = true
+	return nil
+}
+
+func (s *Stack) hasDescendant(p layout) bool {
+	for _, child := range s.children {
+		if v, ok := child.(layout); ok {
+			if v == p || v.hasDescendant(p) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (s *Stack) reset() {
