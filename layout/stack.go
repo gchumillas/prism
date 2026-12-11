@@ -46,8 +46,8 @@ func (s *Stack) Add(w Widget) {
 
 func (s *Stack) Remove(w Widget) (n int) {
 	oldLen := len(s.children)
-	s.children = slices.DeleteFunc(s.children, func(c drawable) bool {
-		return c == w
+	s.children = slices.DeleteFunc(s.children, func(x drawable) bool {
+		return x == w
 	})
 	return oldLen - len(s.children)
 }
@@ -95,16 +95,18 @@ func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) error {
 	}
 
 	s.reset()
-	parent.children = append(parent.children, childWithPos{sized: s, pos: image.Pt(x, y)})
+	parent.children = append(parent.children, s)
+	parent.positions = append(parent.positions, image.Pt(x, y))
 	s.attached = true
 	return nil
 }
 
 func (s *Stack) DetachFromCanvas(parent *Canvas) error {
-	if i := slices.IndexFunc(parent.children, func(x childWithPos) bool {
-		return x.sized == s
+	if i := slices.IndexFunc(parent.children, func(x sized) bool {
+		return x == s
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
+		parent.positions = slices.Delete(parent.positions, i, i+1)
 		s.attached = false
 		parent.outdated = true
 		return nil
