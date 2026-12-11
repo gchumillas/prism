@@ -314,7 +314,7 @@ func TestIssue124(t *testing.T) {
 		vs2 := layout.NewVStack()
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
-		btn.AttachToStack(vs)
+		vs.Attach(btn)
 		regs := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 100),
@@ -539,14 +539,12 @@ func TestPull220(t *testing.T) {
 		t.Run("HStack panics when attaching a Canvas", func(t *testing.T) {
 			hs := layout.NewHStack()
 			c := layout.NewCanvas()
-			require.NoError(t, hs.Attach(c))
-			require.Panics(t, func() { hs.Render(0, 0) })
+			require.Error(t, hs.Attach(c))
 		})
 		t.Run("VStack panics when attaching a Canvas", func(t *testing.T) {
 			hs := layout.NewVStack()
 			c := layout.NewCanvas()
-			require.NoError(t, hs.Attach(c))
-			require.Panics(t, func() { hs.Render(0, 0) })
+			require.Error(t, hs.Attach(c))
 		})
 		t.Run("Canvas can attach both HStack and VStack", func(t *testing.T) {
 			c := layout.NewCanvas()

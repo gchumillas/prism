@@ -22,7 +22,7 @@ func NewToolButton(e Env, style string) *ToolButton {
 	// TODO: check for errors (affect others)
 	tbc, _ := loadToolButtonContentFromPNG(e, style)
 	tb.btn = layout.NewButton(tbc)
-	_ = tb.btn.AttachToStack(tb.wrapper)
+	_ = tb.wrapper.Attach(tb.btn)
 	return tb
 }
 
@@ -37,7 +37,7 @@ func (tb *ToolButton) LoadStyle(style string) (err error) {
 		return
 	}
 	tb.btn = layout.NewButton(tbc)
-	_ = tb.btn.AttachToStack(tb.wrapper)
+	_ = tb.wrapper.Attach(tb.btn)
 	return
 }
 

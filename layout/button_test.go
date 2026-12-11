@@ -12,16 +12,16 @@ func TestButton_AttachToStack(t *testing.T) {
 	env := NewEnv()
 	hs := layout.NewHStack()
 	btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-	require.NoError(t, btn.AttachToStack(hs))
-	require.ErrorIs(t, btn.AttachToStack(hs), layout.ErrAttached)
+	require.NoError(t, hs.Attach(btn))
+	require.ErrorIs(t, hs.Attach(btn), layout.ErrAttached)
 }
 
 func TestButton_AttachToCanvas(t *testing.T) {
 	env := NewEnv()
 	c := layout.NewCanvas()
 	btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-	require.NoError(t, btn.AttachToCanvas(c, 0, 0))
-	require.ErrorIs(t, btn.AttachToCanvas(c, 0, 0), layout.ErrAttached)
+	require.NoError(t, c.Attach(btn, 0, 0))
+	require.ErrorIs(t, c.Attach(btn, 0, 0), layout.ErrAttached)
 }
 
 func TestButton_DetachFromStack(t *testing.T) {
@@ -30,7 +30,7 @@ func TestButton_DetachFromStack(t *testing.T) {
 		vs := layout.NewVStack()
 		hs := layout.NewHStack()
 		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-		_ = btn.AttachToStack(vs)
+		_ = vs.Attach(btn)
 		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFromStack(hs))
 	})
 
@@ -38,7 +38,7 @@ func TestButton_DetachFromStack(t *testing.T) {
 		env := NewEnv()
 		vs := layout.NewVStack()
 		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-		_ = btn.AttachToStack(vs)
+		_ = vs.Attach(btn)
 		require.NoError(t, btn.DetachFromStack(vs))
 		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFromStack(vs))
 	})
@@ -50,7 +50,7 @@ func TestButton_DetachFromCanvas(t *testing.T) {
 		vs := layout.NewVStack()
 		c := layout.NewCanvas()
 		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-		_ = btn.AttachToStack(vs)
+		_ = vs.Attach(btn)
 		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFromCanvas(c))
 	})
 
@@ -58,7 +58,7 @@ func TestButton_DetachFromCanvas(t *testing.T) {
 		env := NewEnv()
 		c := layout.NewCanvas()
 		btn := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-		_ = btn.AttachToCanvas(c, 0, 0)
+		_ = c.Attach(btn, 0, 0)
 		require.NoError(t, btn.DetachFromCanvas(c))
 		require.ErrorIs(t, layout.ErrNotAttached, btn.DetachFromCanvas(c))
 	})

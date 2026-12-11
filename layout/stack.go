@@ -35,37 +35,46 @@ func newStack(layout func(*stackContext, *Stack, int, int) ([]image.Rectangle, i
 	return &Stack{layout: layout, layoutSize: layoutSize}
 }
 
-func (s *Stack) Attach(l Layout) error {
-	child, err := l.attachedTo(s)
-	if err != nil {
-		return err
+func (s *Stack) Attach(a Attachable) error {
+	return a.attachToStack(s)
+}
+
+func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
+	if s.attached {
+		return fmt.Errorf("stack: %w", ErrAttached)
 	}
-	s.children = append(s.children, child)
+	if s.hasDescendant(parent) {
+		return fmt.Errorf("stack: %w", ErrCircularRef)
+	}
+	if parent.outdated {
+		return fmt.Errorf("stack: %w", ErrNeedsRender)
+	}
+	s.reset()
+	parent.children = append(parent.children, s)
+	parent.positions = append(parent.positions, image.Pt(x, y))
+	s.attached = true
 	return nil
 }
 
-func (s *Stack) attachedTo(parent Layout) (Layout, error) {
+func (s *Stack) attachToStack(parent *Stack) error {
 	if s.attached {
-		return nil, fmt.Errorf("stack: %w", ErrAttached)
+		return fmt.Errorf("stack: %w", ErrAttached)
 	}
 	if parent == s || s.hasDescendant(parent) {
-		return nil, fmt.Errorf("stack: %w", ErrCircularRef)
+		return fmt.Errorf("stack: %w", ErrCircularRef)
 	}
-	if parent.isOutdated() {
-		return nil, fmt.Errorf("stack: %w", ErrNeedsRender)
+	if parent.outdated {
+		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	s.reset()
+	parent.children = append(parent.children, s)
 	s.attached = true
-	return s, nil
+	return nil
 }
 
-func (s *Stack) isOutdated() bool {
-	return s.outdated
-}
-
-func (s *Stack) hasDescendant(p Layout) bool {
+func (s *Stack) hasDescendant(p layout) bool {
 	for _, child := range s.children {
-		if v, ok := child.(Layout); ok {
+		if v, ok := child.(layout); ok {
 			if v == p || v.hasDescendant(p) {
 				return true
 			}

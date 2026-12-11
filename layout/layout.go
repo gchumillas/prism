@@ -6,10 +6,11 @@ import (
 )
 
 var (
-	ErrAttached    = errors.New("already attached to another stack")
-	ErrNotAttached = errors.New("not found or already detached from the stack")
-	ErrCircularRef = errors.New("circular reference")
-	ErrNeedsRender = errors.New("call Render() first")
+	ErrAttached     = errors.New("already attached to another stack")
+	ErrNotAttached  = errors.New("not found or already detached from the stack")
+	ErrCircularRef  = errors.New("circular reference")
+	ErrNeedsRender  = errors.New("call Render() first")
+	ErrNotStackable = errors.New("cannot be stacked")
 )
 
 type Widget interface {
@@ -18,9 +19,11 @@ type Widget interface {
 	Footprint() []uint64
 }
 
-type Layout interface {
-	Size() image.Point
-	attachedTo(Layout) (Layout, error)
-	isOutdated() bool
-	hasDescendant(Layout) bool
+type layout interface {
+	hasDescendant(layout) bool
+}
+
+type Attachable interface {
+	attachToCanvas(parent *Canvas, x, y int) error
+	attachToStack(parent *Stack) error
 }

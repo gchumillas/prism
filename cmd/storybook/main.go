@@ -22,7 +22,7 @@ func (sb *Storybook) Run() error {
 	i := sb.Display.Image()
 	sb.vs = layout.NewVStack()
 	btn := ui.NewLabelButton(i, "Click me!", sb.FontSize)
-	_ = btn.AttachToStack(sb.vs)
+	_ = sb.vs.Attach(btn)
 
 	th := sb.Touch.NewTapHandlers()
 	th.AddHandler(btn, func() {
