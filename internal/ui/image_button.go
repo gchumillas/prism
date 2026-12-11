@@ -5,20 +5,20 @@ import (
 	"image/draw"
 	"io"
 
-	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/layout"
+	"github.com/gchumillas/prism/widget"
 )
 
 var imgBtnPad = image.Pt(5, 5)
 
 type ImageButtonContent struct {
-	img  *prism.Image
+	img  *widget.Image
 	size image.Point
 }
 
 func LoadImageButtonFromPNG(c draw.Image, r io.Reader) (_ *layout.Button[*ImageButtonContent], err error) {
 	ib := &ImageButtonContent{}
-	if ib.img, err = prism.LoadImageFromPNG(c, r); err != nil {
+	if ib.img, err = widget.LoadImageFromPNG(c, r); err != nil {
 		return
 	}
 	ib.size = ib.img.Size().Add(imgBtnPad.Mul(2))
@@ -27,7 +27,7 @@ func LoadImageButtonFromPNG(c draw.Image, r io.Reader) (_ *layout.Button[*ImageB
 
 func LoadImageButtonFromJPEG(c draw.Image, r io.Reader) (_ *layout.Button[*ImageButtonContent], err error) {
 	ib := &ImageButtonContent{}
-	if ib.img, err = prism.LoadImageFromJPEG(c, r); err != nil {
+	if ib.img, err = widget.LoadImageFromJPEG(c, r); err != nil {
 		return
 	}
 	ib.size = ib.img.Size().Add(imgBtnPad.Mul(2))

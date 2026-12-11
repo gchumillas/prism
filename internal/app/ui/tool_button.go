@@ -5,9 +5,9 @@ import (
 	"image"
 	"image/color"
 
-	"github.com/gchumillas/prism"
 	"github.com/gchumillas/prism/internal/ui"
 	"github.com/gchumillas/prism/layout"
+	"github.com/gchumillas/prism/widget"
 )
 
 type ToolButton struct {
@@ -56,7 +56,7 @@ func (tb *ToolButton) Contains(x, y int) bool {
 type toolButtonContent struct {
 	env    Env
 	border *ui.Rectangle
-	img    *prism.Image
+	img    *widget.Image
 	size   image.Point
 	style  string
 
@@ -69,7 +69,7 @@ func loadToolButtonContentFromPNG(e Env, style string) (tbc *toolButtonContent, 
 	if dat, err = fs.ReadFile(style); err != nil {
 		return
 	}
-	if tbc.img, err = prism.LoadImageFromPNG(e.Image(), bytes.NewReader(dat)); err != nil {
+	if tbc.img, err = widget.LoadImageFromPNG(e.Image(), bytes.NewReader(dat)); err != nil {
 		return
 	}
 	tbc.size = tbc.img.Size().Add(pad.Mul(2))
