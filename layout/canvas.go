@@ -48,7 +48,11 @@ func (c *Canvas) Attach(a Attachable, x, y int) error {
 	return a.attachToCanvas(c, x, y)
 }
 
-func (c *Canvas) DetachFromCanvas(parent *Canvas) error {
+func (c *Canvas) Detach(d Detachable) error {
+	return d.detachFromCanvas(c)
+}
+
+func (c *Canvas) detachFromCanvas(parent *Canvas) error {
 	if i := slices.IndexFunc(parent.children, func(x sized) bool {
 		return x == c
 	}); i > -1 {
@@ -59,6 +63,10 @@ func (c *Canvas) DetachFromCanvas(parent *Canvas) error {
 		return nil
 	}
 	return ErrNotAttached
+}
+
+func (c *Canvas) detachFromStack(parent *Stack) error {
+	return fmt.Errorf("canvas: %w", ErrNotStackable)
 }
 
 func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {

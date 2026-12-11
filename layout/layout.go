@@ -27,3 +27,8 @@ type Attachable interface {
 	attachToCanvas(parent *Canvas, x, y int) error
 	attachToStack(parent *Stack) error
 }
+
+type Detachable interface {
+	detachFromCanvas(parent *Canvas) error
+	detachFromStack(parent *Stack) error
+}
