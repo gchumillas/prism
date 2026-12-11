@@ -66,8 +66,8 @@ func TestStack_DetachFromCanvas(t *testing.T) {
 	c1 := layout.NewCanvas()
 	s2 := layout.NewVStack()
 
-	require.ErrorIs(t, s2.DetachFromCanvas(c1), layout.ErrNotAttached)
+	require.ErrorIs(t, c1.Detach(s2), layout.ErrNotAttached)
 	require.NoError(t, c1.Attach(s2, 0, 0))
-	require.NoError(t, s2.DetachFromCanvas(c1))
-	require.ErrorIs(t, s2.DetachFromCanvas(c1), layout.ErrNotAttached)
+	require.NoError(t, c1.Detach(s2))
+	require.ErrorIs(t, c1.Detach(s2), layout.ErrNotAttached)
 }

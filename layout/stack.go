@@ -51,7 +51,11 @@ func (s *Stack) Attach(a Attachable) error {
 	return a.attachToStack(s)
 }
 
-func (s *Stack) DetachFromStack(parent *Stack) error {
+func (s *Stack) Detach(d Detachable) error {
+	return d.detachFromStack(s)
+}
+
+func (s *Stack) detachFromStack(parent *Stack) error {
 	if i := slices.IndexFunc(parent.children, func(x sized) bool {
 		return x == s
 	}); i > -1 {
@@ -63,7 +67,7 @@ func (s *Stack) DetachFromStack(parent *Stack) error {
 	return ErrNotAttached
 }
 
-func (s *Stack) DetachFromCanvas(parent *Canvas) error {
+func (s *Stack) detachFromCanvas(parent *Canvas) error {
 	if i := slices.IndexFunc(parent.children, func(x sized) bool {
 		return x == s
 	}); i > -1 {
