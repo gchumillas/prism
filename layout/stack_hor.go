@@ -38,8 +38,8 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 			dirtyRegs = append(dirtyRegs, childRegs...)
 			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 		case Widget:
-			childRegs := child.Render(pos.X, pos.Y)
-			childSize := child.Size()
+			childRegs := v.Render(pos.X, pos.Y)
+			childSize := v.Size()
 			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 			typ := reflect.TypeOf(child)
 			if stx.prevChildStatesIdx < len(stx.prevChildStates) {

@@ -17,3 +17,10 @@ type Widget interface {
 	Size() image.Point
 	Footprint() []uint64
 }
+
+type Layout interface {
+	Size() image.Point
+	attachedTo(Layout) (Layout, error)
+	isOutdated() bool
+	hasDescendant(Layout) bool
+}

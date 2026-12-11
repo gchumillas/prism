@@ -72,7 +72,7 @@ func TestIssue110(t *testing.T) {
 
 	// render a external stack that contains a internal stack
 	hs := layout.NewHStack()
-	_ = hs1.AttachToStack(hs)
+	_ = hs.Attach(hs1)
 	hs.Render(x0, y0)
 
 	// remove the internal stack, render and clear "dirty regions"
@@ -84,7 +84,7 @@ func TestIssue110(t *testing.T) {
 	test.RectIsColor(t, c, x0, y0, x1, y1, color.Transparent) // has been cleared correctly
 
 	// add the internal stack again and render
-	_ = hs1.AttachToStack(hs)
+	_ = hs.Attach(hs1)
 	hs.Render(x0, y0)
 	test.RectIsColor(t, c, x0+10, y0+10, x1-10, y1-10, color.White) // has been rendered correctly
 
@@ -168,7 +168,7 @@ func TestIssue113(t *testing.T) {
 	b := NewRectangle(c, 50, 50, color.Gray{Y: 150})
 	hs2.Add(a)
 	hs2.Add(b)
-	hs2.AttachToStack(hs1)
+	hs1.Attach(hs2)
 
 	// An inner HStack contains rectangles A and B.
 	// The first render returns the regions of A and B, which are cached.
@@ -205,7 +205,7 @@ func TestIssue114(t *testing.T) {
 			recs = append(recs, r)
 			hs2.Add(r)
 		}
-		hs2.AttachToStack(hs1)
+		hs1.Attach(hs2)
 		hs1.Render(0, 0)
 
 		recs[1].height = 100
@@ -229,7 +229,7 @@ func TestIssue114(t *testing.T) {
 		hs1.Remove(big)
 		hs2 := layout.NewHStack()
 		hs2.Add(NewRectangle(c, 20, 20, color.White))
-		hs2.AttachToStack(hs1)
+		hs1.Attach(hs2)
 		regs := hs1.Render(0, 0)
 
 		// the old 50x50 region must be refreshed, otherwise stale pixels remain
@@ -245,7 +245,7 @@ func TestPull120(t *testing.T) {
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 	hs := layout.NewHStack()
 	hs1 := layout.NewHStack()
-	hs1.AttachToStack(hs)
+	hs.Attach(hs1)
 
 	regs := hs.Render(0, 0)
 	require.Empty(t, regs)
@@ -276,14 +276,14 @@ func TestIssue124(t *testing.T) {
 		vs2 := layout.NewVStack()
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
-		vs1.AttachToStack(vs)
+		vs.Attach(vs1)
 		regs := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 100),
 		}, regs)
 
 		vs1.DetachFromStack(vs)
-		err := vs2.AttachToStack(vs)
+		err := vs.Attach(vs2)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
 	t.Run("horizontal", func(t *testing.T) {
@@ -296,14 +296,14 @@ func TestIssue124(t *testing.T) {
 		hs2 := layout.NewHStack()
 		hs2.Add(NewRectangle(c, 20, 20, color.White))
 
-		hs1.AttachToStack(hs)
+		hs.Attach(hs1)
 		regs := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 100),
 		}, regs)
 
 		hs1.DetachFromStack(hs)
-		err := hs2.AttachToStack(hs)
+		err := hs.Attach(hs2)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
 	t.Run("detached button", func(t *testing.T) {
@@ -321,7 +321,7 @@ func TestIssue124(t *testing.T) {
 		}, regs)
 
 		btn.DetachFromStack(vs)
-		err := vs2.AttachToStack(vs)
+		err := vs.Attach(vs2)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
 }
@@ -336,11 +336,11 @@ func TestIssue126(t *testing.T) {
 
 		hs1 := layout.NewHStack()
 		hs1.Add(r)
-		hs1.AttachToStack(hs)
+		hs.Attach(hs1)
 
 		hs2 := layout.NewHStack()
 		hs2.Add(r)
-		hs2.AttachToStack(hs)
+		hs.Attach(hs2)
 
 		hs.Render(0, 0)
 		hs1.DetachFromStack(hs)
@@ -380,12 +380,12 @@ func TestIssue126(t *testing.T) {
 		st1 := layout.NewHStack()
 		red := NewRectangle(c, 50, 50, color.RGBA{R: 255})
 		st1.Add(red)
-		st1.AttachToStack(st)
+		st.Attach(st1)
 
 		st2 := layout.NewHStack()
 		blue := NewRectangle(c, 50, 50, color.RGBA{B: 255})
 		st2.Add(blue)
-		st2.AttachToStack(st)
+		st.Attach(st2)
 
 		regs := st.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
@@ -409,7 +409,7 @@ func TestIssue126(t *testing.T) {
 		st.Add(r)
 		st1 := layout.NewHStack()
 		st1.Add(NewRectangle(c, 50, 50, color.White))
-		st1.AttachToStack(st)
+		st.Attach(st1)
 		st.Render(0, 0)
 		r.width = 100
 		regs := st.Render(0, 0)
@@ -425,7 +425,7 @@ func TestIssue126(t *testing.T) {
 		vs := layout.NewVStack()
 		vs.Add(NewRectangle(c, 50, 50, color.White))
 		vs.Add(NewRectangle(c, 50, 50, color.Black))
-		_ = vs.AttachToStack(hs)
+		_ = hs.Attach(vs)
 		regs := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),
@@ -439,11 +439,11 @@ func TestIssue126(t *testing.T) {
 		hs1 := layout.NewHStack()
 		hs1.PaddingY = 5
 		hs1.Add(NewRectangle(c, 50, 50, color.Black))
-		_ = hs1.AttachToStack(hs)
+		_ = hs.Attach(hs1)
 		hs2 := layout.NewHStack()
 		hs2.PaddingY = 5
 		hs2.Add(NewRectangle(c, 50, 50, color.Black))
-		_ = hs2.AttachToStack(hs)
+		_ = hs.Attach(hs2)
 		size := hs.Size()
 		require.Equal(t, image.Pt(100, 60), size)
 
@@ -451,11 +451,11 @@ func TestIssue126(t *testing.T) {
 		vs1 := layout.NewVStack()
 		vs1.PaddingX = 5
 		vs1.Add(NewRectangle(c, 50, 50, color.Black))
-		_ = vs1.AttachToStack(vs)
+		_ = vs.Attach(vs1)
 		vs2 := layout.NewVStack()
 		vs2.PaddingX = 5
 		vs2.Add(NewRectangle(c, 50, 50, color.Black))
-		_ = vs2.AttachToStack(vs)
+		_ = vs.Attach(vs2)
 		size1 := vs.Size()
 		require.Equal(t, image.Pt(60, 100), size1)
 	})
@@ -466,20 +466,20 @@ func TestIssue126(t *testing.T) {
 		hs := layout.NewHStack()
 		hs1 := layout.NewHStack()
 		hs1.Add(NewRectangle(c, 50, 50, color.White))
-		hs1.AttachToStack(hs)
+		hs.Attach(hs1)
 		vs1 := layout.NewVStack()
 		vs1.Add(NewRectangle(c, 50, 50, color.White))
-		vs1.AttachToStack(hs)
+		hs.Attach(vs1)
 		size := hs.Size()
 		require.Equal(t, image.Pt(100, 50), size)
 
 		vs := layout.NewVStack()
 		vs2 := layout.NewVStack()
 		vs2.Add(NewRectangle(c, 50, 50, color.White))
-		vs2.AttachToStack(vs)
+		vs.Attach(vs2)
 		hs2 := layout.NewHStack()
 		hs2.Add(NewRectangle(c, 50, 50, color.White))
-		hs2.AttachToStack(vs)
+		vs.Attach(hs2)
 		size1 := vs.Size()
 		require.Equal(t, image.Pt(50, 100), size1)
 	})
@@ -517,7 +517,7 @@ func TestIssue130(t *testing.T) {
 	removed := NewRectangle(c, 50, 50, color.Black)
 	hs.Add(previous)
 	hs1.Add(removed)
-	hs1.AttachToStack(hs)
+	hs.Attach(hs1)
 	hs.Render(0, 0)
 
 	hs1.Remove(removed)
@@ -530,4 +530,31 @@ func TestIssue130(t *testing.T) {
 	require.Equal(t, []image.Rectangle{
 		image.Rect(50, 0, 100, 50),
 	}, regs)
+}
+
+// https://github.com/gchumillas/prism/pull/220
+func TestPull220(t *testing.T) {
+	// https://github.com/gchumillas/prism/pull/220#discussion_r4890691616
+	t.Run("Prevent attached Canvas from causing stack render panic", func(t *testing.T) {
+		t.Run("HStack panics when attaching a Canvas", func(t *testing.T) {
+			hs := layout.NewHStack()
+			c := layout.NewCanvas()
+			require.NoError(t, hs.Attach(c))
+			require.Panics(t, func() { hs.Render(0, 0) })
+		})
+		t.Run("VStack panics when attaching a Canvas", func(t *testing.T) {
+			hs := layout.NewVStack()
+			c := layout.NewCanvas()
+			require.NoError(t, hs.Attach(c))
+			require.Panics(t, func() { hs.Render(0, 0) })
+		})
+		t.Run("Canvas can attach both HStack and VStack", func(t *testing.T) {
+			c := layout.NewCanvas()
+			hs := layout.NewHStack()
+			vs := layout.NewVStack()
+			require.NoError(t, c.Attach(hs, 0, 0))
+			require.NoError(t, c.Attach(vs, 0, 0))
+			require.NotPanics(t, func() { c.Render() })
+		})
+	})
 }
