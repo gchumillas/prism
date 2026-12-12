@@ -11,8 +11,8 @@ import (
 
 func TestLabel_Render(t *testing.T) {
 	t.Run("size", func(t *testing.T) {
-		env := NewEnv()
-		lb := widget.NewLabel(env.canvas, "Hello, World!", 10)
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
+		lb := widget.NewLabel(i, "Hello, World!", 10)
 		size := lb.Size()
 		require.Equal(t, image.Pt(181, 37), size)
 	})
