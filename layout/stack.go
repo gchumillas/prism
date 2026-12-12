@@ -23,7 +23,7 @@ type Stack struct {
 	PaddingX        int
 	PaddingY        int
 	Gap             int
-	children        []sized
+	children        []entry
 	prevChildStates []childState
 	layout          func(*stackContext, *Stack, int, int) ([]image.Rectangle, image.Point)
 	layoutSize      func(*Stack) image.Point
@@ -35,14 +35,19 @@ func newStack(layout func(*stackContext, *Stack, int, int) ([]image.Rectangle, i
 	return &Stack{layout: layout, layoutSize: layoutSize}
 }
 
-func (s *Stack) Add(w Widget) {
-	s.children = append(s.children, w)
+func (s *Stack) Add(w Widget) (widgetId int) {
+	widgetId = nextId()
+	s.children = append(s.children, entry{sized: w, id: widgetId})
+	return widgetId
 }
 
-func (s *Stack) Remove(w Widget) (n int) {
+func (s *Stack) Remove(widgetId int) (n int) {
+	if widgetId < 0 {
+		return 0
+	}
 	oldLen := len(s.children)
-	s.children = slices.DeleteFunc(s.children, func(x sized) bool {
-		return x == w
+	s.children = slices.DeleteFunc(s.children, func(x entry) bool {
+		return x.id == widgetId
 	})
 	return oldLen - len(s.children)
 }
@@ -56,8 +61,8 @@ func (s *Stack) Detach(d Detachable) error {
 }
 
 func (s *Stack) detachFromStack(parent *Stack) error {
-	if i := slices.IndexFunc(parent.children, func(x sized) bool {
-		return x == s
+	if i := slices.IndexFunc(parent.children, func(x entry) bool {
+		return x.sized == s
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
 		s.attached = false
@@ -68,8 +73,8 @@ func (s *Stack) detachFromStack(parent *Stack) error {
 }
 
 func (s *Stack) detachFromCanvas(parent *Canvas) error {
-	if i := slices.IndexFunc(parent.children, func(x sized) bool {
-		return x == s
+	if i := slices.IndexFunc(parent.children, func(x entry) bool {
+		return x.sized == s
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
 		parent.positions = slices.Delete(parent.positions, i, i+1)
@@ -113,7 +118,7 @@ func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	s.reset()
-	parent.children = append(parent.children, s)
+	parent.children = append(parent.children, entry{sized: s, id: -1})
 	parent.positions = append(parent.positions, image.Pt(x, y))
 	s.attached = true
 	return nil
@@ -130,14 +135,14 @@ func (s *Stack) attachToStack(parent *Stack) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	s.reset()
-	parent.children = append(parent.children, s)
+	parent.children = append(parent.children, entry{sized: s, id: -1})
 	s.attached = true
 	return nil
 }
 
 func (s *Stack) hasDescendant(p layout) bool {
 	for _, child := range s.children {
-		if v, ok := child.(layout); ok {
+		if v, ok := child.sized.(layout); ok {
 			if v == p || v.hasDescendant(p) {
 				return true
 			}
@@ -149,7 +154,7 @@ func (s *Stack) hasDescendant(p layout) bool {
 func (s *Stack) reset() {
 	s.prevChildStates = nil
 	for _, child := range s.children {
-		if v, ok := child.(*Stack); ok {
+		if v, ok := child.sized.(*Stack); ok {
 			v.reset()
 		}
 	}
