@@ -19,7 +19,6 @@ type ToolButton struct {
 func NewToolButton(e Env, style string) *ToolButton {
 	tb := &ToolButton{env: e}
 	tb.wrapper = layout.NewVStack()
-	// TODO: check for errors (affect others)
 	tbc, _ := loadToolButtonContentFromPNG(e, style)
 	tb.btn = layout.NewButton(tbc)
 	_ = tb.wrapper.Attach(tb.btn)

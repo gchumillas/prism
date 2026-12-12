@@ -19,11 +19,11 @@ func TestHStack_DetachFromStack(t *testing.T) {
 
 func TestHStack_Render(t *testing.T) {
 	t.Run("full paint", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		recs := []*Rectangle{
-			NewRectangle(env.canvas, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(env.canvas, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
+			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -43,9 +43,9 @@ func TestHStack_Render(t *testing.T) {
 	})
 
 	t.Run("nested items", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
-		r := NewRectangle(env.canvas, 50, 100, color.Gray{Y: 100})
+		r := NewRectangle(i, 50, 100, color.Gray{Y: 100})
 		hs1 := layout.NewHStack()
 		hs2 := layout.NewHStack()
 		_ = hs1.Attach(hs2)
@@ -60,9 +60,9 @@ func TestHStack_Render(t *testing.T) {
 	// diff painting
 	// deleting an item returns the ghost regions to the right
 	t.Run("diff/remove item", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		recs := []*Rectangle{
-			NewRectangle(env.canvas, 50, 100, color.Gray{Y: 100}),
+			NewRectangle(i, 50, 100, color.Gray{Y: 100}),
 		}
 
 		hs := layout.NewHStack()
@@ -80,11 +80,11 @@ func TestHStack_Render(t *testing.T) {
 
 	// calling Render() twice returns an empty slice
 	t.Run("diff/call twice", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		recs := []*Rectangle{
-			NewRectangle(env.canvas, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(env.canvas, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
+			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -100,11 +100,11 @@ func TestHStack_Render(t *testing.T) {
 
 	// changing item height only returns the region of that item
 	t.Run("diff/change item height", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		recs := []*Rectangle{
-			NewRectangle(env.canvas, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(env.canvas, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
+			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -120,11 +120,11 @@ func TestHStack_Render(t *testing.T) {
 
 	// changing the item width returns the region of that item and the others
 	t.Run("diff/change item width", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		recs := []*Rectangle{
-			NewRectangle(env.canvas, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(env.canvas, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
+			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -143,11 +143,11 @@ func TestHStack_Render(t *testing.T) {
 
 	// deleting an item return the regions of the remaining items and the ghost region
 	t.Run("diff/delete item", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		recs := []*Rectangle{
-			NewRectangle(env.canvas, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(env.canvas, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
+			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -167,10 +167,10 @@ func TestHStack_Render(t *testing.T) {
 
 	// items with the same footprint are not repainted
 	t.Run("diff/same footprint", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		recs := []*Rectangle{
-			NewRectangle(env.canvas, 50, 100, color.Gray{Y: 100}),
-			NewRectangle(env.canvas, 50, 100, color.Gray{Y: 100}),
+			NewRectangle(i, 50, 100, color.Gray{Y: 100}),
+			NewRectangle(i, 50, 100, color.Gray{Y: 100}),
 		}
 
 		hs := layout.NewHStack()
@@ -188,11 +188,11 @@ func TestHStack_Render(t *testing.T) {
 
 	// changing the stack position repaint all items
 	t.Run("diff/change position", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		recs := []*Rectangle{
-			NewRectangle(env.canvas, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(env.canvas, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(env.canvas, 100, 100, color.Gray{Y: 200}),
+			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -214,10 +214,10 @@ func TestHStack_Render(t *testing.T) {
 
 	// hit area follows widget after sibling removal
 	t.Run("remove button", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		hs := layout.NewHStack()
-		btn1 := layout.NewButton(NewRectangle(env.canvas, 200, 100, color.Gray{Y: 100}))
-		btn2 := layout.NewButton(NewRectangle(env.canvas, 200, 100, color.Gray{Y: 200}))
+		btn1 := layout.NewButton(NewRectangle(i, 200, 100, color.Gray{Y: 100}))
+		btn2 := layout.NewButton(NewRectangle(i, 200, 100, color.Gray{Y: 200}))
 		_ = hs.Attach(btn1)
 		_ = hs.Attach(btn2)
 

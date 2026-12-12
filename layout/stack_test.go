@@ -1,6 +1,7 @@
 package layout_test
 
 import (
+	"image"
 	"image/color"
 	"testing"
 
@@ -37,17 +38,17 @@ func TestVStack_Remove(t *testing.T) {
 	})
 
 	t.Run("one item", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
-		r := NewRectangle(env.canvas, 100, 50, color.White)
+		r := NewRectangle(i, 100, 50, color.White)
 		vs.Add(r)
 		require.Equal(t, vs.Remove(r), 1)
 	})
 
 	t.Run("two items", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
-		r := NewRectangle(env.canvas, 100, 50, color.White)
+		r := NewRectangle(i, 100, 50, color.White)
 		vs.Add(r)
 		vs.Add(r)
 		require.Equal(t, vs.Remove(r), 2)

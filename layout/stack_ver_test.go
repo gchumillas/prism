@@ -61,18 +61,18 @@ func TestVStack_DetachFromStack(t *testing.T) {
 
 func TestVStack_AddButton(t *testing.T) {
 	t.Run("add button", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
-		btn := layout.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
+		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_ = vs.Attach(btn)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 25))
 	})
 
 	t.Run("repaint stacker in a different position", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
-		btn := layout.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
+		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_ = vs.Attach(btn)
 		vs.Render(0, 0)
 		vs.Render(100, 50)
@@ -80,11 +80,11 @@ func TestVStack_AddButton(t *testing.T) {
 	})
 
 	t.Run("remove item", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
-		r := NewBox(env.canvas, 0, 0, 100, 50, color.Black)
+		r := NewBox(i, 0, 0, 100, 50, color.Black)
 		vs.Add(r)
-		btn := layout.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
+		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_ = vs.Attach(btn)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 75))
@@ -98,11 +98,11 @@ func TestVStack_AddButton(t *testing.T) {
 	})
 
 	t.Run("change item height", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
-		r := NewBox(env.canvas, 0, 0, 100, 50, color.Black)
+		r := NewBox(i, 0, 0, 100, 50, color.Black)
 		vs.Add(r)
-		btn := layout.NewButton(NewBox(env.canvas, 0, 0, 100, 50, color.White))
+		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_ = vs.Attach(btn)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 75))
@@ -118,21 +118,21 @@ func TestVStack_AddButton(t *testing.T) {
 
 func TestVStack_Render(t *testing.T) {
 	t.Run("size", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
 		vs.Gap = 10
-		vs.Add(NewBox(env.canvas, 0, 0, 100, 50, color.Black))
-		vs.Add(NewBox(env.canvas, 0, 0, 50, 50, color.White))
+		vs.Add(NewBox(i, 0, 0, 100, 50, color.Black))
+		vs.Add(NewBox(i, 0, 0, 50, 50, color.White))
 		size := vs.Size()
 		require.Equal(t, image.Pt(100, 110), size)
 	})
 
 	t.Run("render all widgets", func(t *testing.T) {
-		env := NewEnv()
+		img := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
 		vs := layout.NewVStack()
 		for i := range 3 {
-			shape := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
+			shape := NewBox(img, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
 			vs.Add(shape)
 		}
 
@@ -146,12 +146,12 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("render only affected widget", func(t *testing.T) {
-		env := NewEnv()
+		img := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
 		vs := layout.NewVStack()
 		var shapes []*Box
 		for i := range 3 {
-			shape := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
+			shape := NewBox(img, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
 			shapes = append(shapes, shape)
 			vs.Add(shape)
 		}
@@ -163,12 +163,12 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("render affected widget and below", func(t *testing.T) {
-		env := NewEnv()
+		img := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
 		vs := layout.NewVStack()
 		var shapes []*Box
 		for i := range 3 {
-			shape := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
+			shape := NewBox(img, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
 			shapes = append(shapes, shape)
 			vs.Add(shape)
 		}
@@ -180,12 +180,12 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("render widgets below deleted", func(t *testing.T) {
-		env := NewEnv()
+		img := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
 		vs := layout.NewVStack()
 		var shapes []*Box
 		for i := range 3 {
-			shape := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
+			shape := NewBox(img, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
 			shapes = append(shapes, shape)
 			vs.Add(shape)
 		}
@@ -197,11 +197,11 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("render on change position", func(t *testing.T) {
-		env := NewEnv()
+		img := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
 		vs := layout.NewVStack()
 		for i := range 3 {
-			shape := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
+			shape := NewBox(img, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
 			vs.Add(shape)
 		}
 
@@ -211,13 +211,13 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("nested", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
 		_ = vs1.Attach(vs2)
 
-		sh := NewBox(env.canvas, 0, 0, 100, 50, color.White)
+		sh := NewBox(i, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
 
 		regs := vs1.Render(0, 0)
@@ -229,13 +229,13 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("nested change after steady state", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
 		_ = vs1.Attach(vs2)
 
-		sh := NewBox(env.canvas, 0, 0, 100, 50, color.White)
+		sh := NewBox(i, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
 
 		regs := vs1.Render(0, 0)
@@ -252,10 +252,10 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("hit area follows widget after sibling removal", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
-		btn1 := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
-		btn2 := layout.NewButton(NewRectangle(env.canvas, 100, 50, color.White))
+		btn1 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
+		btn2 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
 		_ = vs.Attach(btn1)
 		_ = vs.Attach(btn2)
 		vs.Render(0, 0)
@@ -273,11 +273,11 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("remove from list of different widgets", func(t *testing.T) {
-		env := NewEnv()
+		img := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
 		var shapes []*Box
 		for i := range uint8(2) {
-			r := NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: i})
+			r := NewBox(img, 0, 0, 100, 50, color.Gray{Y: i})
 			shapes = append(shapes, r)
 			vs.Add(r)
 		}
@@ -290,11 +290,11 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("remove from list of identical widgets", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
 		var shapes []*Box
 		for range uint8(3) {
-			r := NewBox(env.canvas, 0, 0, 100, 50, color.White)
+			r := NewBox(i, 0, 0, 100, 50, color.White)
 			shapes = append(shapes, r)
 			vs.Add(r)
 		}
@@ -310,10 +310,10 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("render different widget sizes", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		recs := []*Box{
-			NewBox(env.canvas, 0, 0, 100, 50, color.Gray{Y: 25}),  // landscape
-			NewBox(env.canvas, 0, 50, 50, 100, color.Gray{Y: 50}), // square
+			NewBox(i, 0, 0, 100, 50, color.Gray{Y: 25}),  // landscape
+			NewBox(i, 0, 50, 50, 100, color.Gray{Y: 50}), // square
 		}
 		vs := layout.NewVStack()
 		for _, rec := range recs {
@@ -329,10 +329,10 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("different widget with the same footprint", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		recs := []layout.Widget{
-			NewBox(env.canvas, 0, 0, 100, 50, color.White),
-			NewSuperBox(env.canvas, 0, 50, 100, 100, color.White),
+			NewBox(i, 0, 0, 100, 50, color.White),
+			NewSuperBox(i, 0, 50, 100, 100, color.White),
 		}
 		vs := layout.NewVStack()
 		vs.Gap = 10
@@ -354,20 +354,20 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("nested vstack child replaced by different type", func(t *testing.T) {
-		env := NewEnv()
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
 		_ = vs1.Attach(vs2)
 
-		sh := NewBox(env.canvas, 0, 0, 100, 50, color.Black)
+		sh := NewBox(i, 0, 0, 100, 50, color.Black)
 		vs2.Add(sh)
 		regs := vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 
 		// replace child with another one with identical footprint and different type
 		vs2.Remove(sh)
-		vs2.Add(NewSuperBox(env.canvas, 0, 0, 100, 50, color.Black))
+		vs2.Add(NewSuperBox(i, 0, 0, 100, 50, color.Black))
 		regs = vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 	})
