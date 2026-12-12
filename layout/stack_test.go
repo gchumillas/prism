@@ -1,6 +1,8 @@
 package layout_test
 
 import (
+	"image"
+	"image/color"
 	"testing"
 
 	"github.com/gchumillas/prism/layout"
@@ -29,31 +31,6 @@ func TestStack_AttachToStack(t *testing.T) {
 	})
 }
 
-// TODO: refactor this test
-// func TestVStack_Remove(t *testing.T) {
-// 	t.Run("zero items", func(t *testing.T) {
-// 		vs := layout.NewVStack()
-// 		require.Equal(t, vs.Remove(nil), 0)
-// 	})
-
-// 	t.Run("one item", func(t *testing.T) {
-// 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-// 		vs := layout.NewVStack()
-// 		r := NewRectangle(i, 100, 50, color.White)
-// 		vs.Add(r)
-// 		require.Equal(t, vs.Remove(r), 1)
-// 	})
-
-// 	t.Run("two items", func(t *testing.T) {
-// 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-// 		vs := layout.NewVStack()
-// 		r := NewRectangle(i, 100, 50, color.White)
-// 		vs.Add(r)
-// 		vs.Add(r)
-// 		require.Equal(t, vs.Remove(r), 2)
-// 	})
-// }
-
 func TestStack_AttachToCanvas(t *testing.T) {
 	c1 := layout.NewCanvas()
 	s2 := layout.NewHStack()
@@ -70,4 +47,14 @@ func TestStack_DetachFromCanvas(t *testing.T) {
 	require.NoError(t, c1.Attach(s2, 0, 0))
 	require.NoError(t, c1.Detach(s2))
 	require.ErrorIs(t, c1.Detach(s2), layout.ErrNotAttached)
+}
+
+func TestStack_Add(t *testing.T) {
+	t.Run("remove twice", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		s := layout.NewHStack()
+		remove := s.Add(NewRectangle(i, 50, 50, color.White))
+		require.NoError(t, remove())
+		require.ErrorIs(t, remove(), layout.ErrNotAttached)
+	})
 }

@@ -23,14 +23,28 @@ func NewCanvas() *Canvas {
 	return &Canvas{}
 }
 
-func (c *Canvas) Add(w Widget, x, y int) (widgetId int) {
+func (c *Canvas) Add(w Widget, x, y int) (remove func() error) {
+	widgetId := c.add(w, x, y)
+	return func() error {
+		if i := slices.IndexFunc(c.children, func(x entry) bool {
+			return x.id == widgetId
+		}); i > -1 {
+			c.children = slices.Delete(c.children, i, i+1)
+			c.positions = slices.Delete(c.positions, i, i+1)
+			return nil
+		}
+		return fmt.Errorf("remove: %w", ErrNotAttached)
+	}
+}
+
+func (c *Canvas) add(w Widget, x, y int) (widgetId int) {
 	widgetId = nextId()
 	c.children = append(c.children, entry{sized: w, id: widgetId})
 	c.positions = append(c.positions, image.Pt(x, y))
 	return widgetId
 }
 
-func (c *Canvas) Remove(widgetId int) (n int) {
+func (c *Canvas) remove(widgetId int) (n int) {
 	if widgetId < 0 {
 		return 0
 	}

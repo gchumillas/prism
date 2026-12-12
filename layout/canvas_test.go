@@ -104,3 +104,13 @@ func TestCanvas_DetachFromCanvas(t *testing.T) {
 	require.NoError(t, c1.Detach(c2))
 	require.ErrorIs(t, c1.Detach(c2), layout.ErrNotAttached)
 }
+
+func TestCanvas_Add(t *testing.T) {
+	t.Run("remove twice", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+		remove := c.Add(NewRectangle(i, 50, 50, color.White), 0, 0)
+		require.NoError(t, remove())
+		require.ErrorIs(t, remove(), layout.ErrNotAttached)
+	})
+}

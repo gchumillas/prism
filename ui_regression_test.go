@@ -105,13 +105,13 @@ func TestIssue73(t *testing.T) {
 		sq2 := NewSquare(c, 50, 0)  // square without a border
 		hs := layout.NewHStack()
 		hs.Gap = 50
-		sq1Id := hs.Add(sq1)
-		sq2Id := hs.Add(sq2)
+		sq1Remove := hs.Add(sq1)
+		sq2Remove := hs.Add(sq2)
 		hs.Render(10, 10)
 
 		// clear the squares and repaint
-		hs.Remove(sq1Id)
-		hs.Remove(sq2Id)
+		sq1Remove()
+		sq2Remove()
 		dirtyRegs := hs.Render(10, 10)
 
 		// clear "dirty regions"
@@ -129,16 +129,16 @@ func TestIssue73(t *testing.T) {
 		hs := layout.NewHStack()
 
 		square := NewRectangle(c, 20, 20, color.White)
-		squareId := hs.Add(square)
+		squareRemove := hs.Add(square)
 		dirtyRegs := hs.Render(0, 0)
 		// "dirtyRegs" contains the square and only it
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 20, 20),
 		}, dirtyRegs)
 
-		hs.Remove(squareId)
+		squareRemove()
 		landscape := NewRectangle(c, 30, 10, color.White)
-		landscapeId := hs.Add(landscape)
+		landscapeRemove := hs.Add(landscape)
 		dirtyRegs = hs.Render(0, 0)
 		// "dirtyRegs" contains the square and the landscape and only them
 		require.Equal(t, []image.Rectangle{
@@ -146,7 +146,7 @@ func TestIssue73(t *testing.T) {
 			image.Rect(0, 10, 20, 20),
 		}, dirtyRegs)
 
-		hs.Remove(landscapeId)
+		landscapeRemove()
 		portrait := NewRectangle(c, 10, 30, color.Black)
 		hs.Add(portrait)
 		// "dirtyRegs" contains the landscape and the portrait and only them
@@ -167,7 +167,7 @@ func TestIssue113(t *testing.T) {
 	a := NewRectangle(c, 50, 50, color.Gray{Y: 75})
 	b := NewRectangle(c, 50, 50, color.Gray{Y: 150})
 	hs2.Add(a)
-	bId := hs2.Add(b)
+	bRemove := hs2.Add(b)
 	hs1.Attach(hs2)
 
 	// An inner HStack contains rectangles A and B.
@@ -179,7 +179,7 @@ func TestIssue113(t *testing.T) {
 
 	// B is removed and rendered again. The inner HStack returns only B's old
 	// region, because that's the only thing that changed. Only that is cached.
-	hs2.Remove(bId)
+	bRemove()
 	regs = hs1.Render(0, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(50, 0, 100, 50),
@@ -222,11 +222,11 @@ func TestIssue114(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs1 := layout.NewHStack()
 		big := NewRectangle(c, 50, 50, color.White)
-		bigId := hs1.Add(big)
+		bigRemove := hs1.Add(big)
 		hs1.Render(0, 0)
 
 		// replace the rectangle with a nested stack that has a smaller content
-		hs1.Remove(bigId)
+		bigRemove()
 		hs2 := layout.NewHStack()
 		hs2.Add(NewRectangle(c, 20, 20, color.White))
 		hs1.Attach(hs2)
@@ -376,14 +376,14 @@ func TestIssue126(t *testing.T) {
 		stacks := []*layout.Stack{layout.NewHStack()}
 		for _, st := range stacks {
 			r := NewRectangle(c, 50, 50, color.White)
-			rId := st.Add(r)
+			rRemove := st.Add(r)
 
 			regs := st.Render(0, 0)
 			require.Equal(t, []image.Rectangle{
 				image.Rect(0, 0, 50, 50),
 			}, regs)
 
-			st.Remove(rId)
+			rRemove()
 			regs = st.Render(100, 100)
 			require.Equal(t, []image.Rectangle{
 				image.Rect(0, 0, 50, 50),
@@ -535,11 +535,11 @@ func TestIssue130(t *testing.T) {
 	previous := NewRectangle(c, 50, 50, color.Gray{Y: 100})
 	removed := NewRectangle(c, 50, 50, color.Black)
 	hs.Add(previous)
-	removedId := hs1.Add(removed)
+	removedRemove := hs1.Add(removed)
 	hs.Attach(hs1)
 	hs.Render(0, 0)
 
-	hs1.Remove(removedId)
+	removedRemove()
 	regs := hs1.Render(50, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(50, 0, 100, 50),
@@ -587,19 +587,15 @@ func Test146(t *testing.T) {
 	t.Run("stack", func(t *testing.T) {
 		s := layout.NewHStack()
 		csw := UncomparableWidget{}
-		id := s.Add(csw)
-		var n int
-		require.NotPanics(t, func() { n = s.Remove(id) })
-		require.Equal(t, 1, n)
-		require.Equal(t, 0, s.Remove(id)) // the widget was successfully removed
+		cswRemove := s.Add(csw)
+		require.NoError(t, cswRemove())
+		require.ErrorIs(t, cswRemove(), layout.ErrNotAttached) // the widget was successfully removed
 	})
 	t.Run("canvas", func(t *testing.T) {
 		c := layout.NewCanvas()
 		csw := UncomparableWidget{}
-		id := c.Add(csw, 0, 0)
-		var n int
-		require.NotPanics(t, func() { n = c.Remove(id) })
-		require.Equal(t, 1, n)
-		require.Equal(t, 0, c.Remove(id)) // the widget was successfully removed
+		cswRemove := c.Add(csw, 0, 0)
+		require.NoError(t, cswRemove())
+		require.ErrorIs(t, cswRemove(), layout.ErrNotAttached) // the widget was successfully removed
 	})
 }
