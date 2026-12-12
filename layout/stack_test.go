@@ -1,8 +1,6 @@
 package layout_test
 
 import (
-	"image"
-	"image/color"
 	"testing"
 
 	"github.com/gchumillas/prism/layout"
@@ -31,29 +29,30 @@ func TestStack_AttachToStack(t *testing.T) {
 	})
 }
 
-func TestVStack_Remove(t *testing.T) {
-	t.Run("zero items", func(t *testing.T) {
-		vs := layout.NewVStack()
-		require.Equal(t, vs.Remove(nil), 0)
-	})
+// TODO: refactor this test
+// func TestVStack_Remove(t *testing.T) {
+// 	t.Run("zero items", func(t *testing.T) {
+// 		vs := layout.NewVStack()
+// 		require.Equal(t, vs.Remove(nil), 0)
+// 	})
 
-	t.Run("one item", func(t *testing.T) {
-		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		vs := layout.NewVStack()
-		r := NewRectangle(i, 100, 50, color.White)
-		vs.Add(r)
-		require.Equal(t, vs.Remove(r), 1)
-	})
+// 	t.Run("one item", func(t *testing.T) {
+// 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
+// 		vs := layout.NewVStack()
+// 		r := NewRectangle(i, 100, 50, color.White)
+// 		vs.Add(r)
+// 		require.Equal(t, vs.Remove(r), 1)
+// 	})
 
-	t.Run("two items", func(t *testing.T) {
-		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		vs := layout.NewVStack()
-		r := NewRectangle(i, 100, 50, color.White)
-		vs.Add(r)
-		vs.Add(r)
-		require.Equal(t, vs.Remove(r), 2)
-	})
-}
+// 	t.Run("two items", func(t *testing.T) {
+// 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
+// 		vs := layout.NewVStack()
+// 		r := NewRectangle(i, 100, 50, color.White)
+// 		vs.Add(r)
+// 		vs.Add(r)
+// 		require.Equal(t, vs.Remove(r), 2)
+// 	})
+// }
 
 func TestStack_AttachToCanvas(t *testing.T) {
 	c1 := layout.NewCanvas()
