@@ -32,7 +32,7 @@ func verticalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.R
 			size.Y += st.Gap
 		}
 		pos := image.Pt(x+st.PaddingX, y+size.Y)
-		switch v := child.(type) {
+		switch v := child.sized.(type) {
 		case *Stack:
 			childRegs, childSize := v.layout(stx, v, pos.X, pos.Y)
 			dirtyRegs = append(dirtyRegs, childRegs...)

@@ -12,7 +12,7 @@ type sized interface {
 }
 
 type Canvas struct {
-	children        []sized
+	children        []entry
 	positions       []image.Point
 	prevChildStates []childState
 	attached        bool
@@ -23,16 +23,21 @@ func NewCanvas() *Canvas {
 	return &Canvas{}
 }
 
-func (c *Canvas) Add(w Widget, x, y int) {
-	c.children = append(c.children, w)
+func (c *Canvas) Add(w Widget, x, y int) (widgetId int) {
+	widgetId = nextId()
+	c.children = append(c.children, entry{sized: w, id: widgetId})
 	c.positions = append(c.positions, image.Pt(x, y))
+	return widgetId
 }
 
-func (c *Canvas) Remove(w Widget) (n int) {
+func (c *Canvas) Remove(widgetId int) (n int) {
+	if widgetId < 0 {
+		return 0
+	}
 	oldLen := len(c.children)
 	kept := 0
 	for i, child := range c.children {
-		if child == w {
+		if child.id == widgetId {
 			continue
 		}
 		c.children[kept] = child
@@ -53,8 +58,8 @@ func (c *Canvas) Detach(d Detachable) error {
 }
 
 func (c *Canvas) detachFromCanvas(parent *Canvas) error {
-	if i := slices.IndexFunc(parent.children, func(x sized) bool {
-		return x == c
+	if i := slices.IndexFunc(parent.children, func(x entry) bool {
+		return x.sized == c
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
 		parent.positions = slices.Delete(parent.positions, i, i+1)
@@ -102,7 +107,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	childStatesStartIdx := stx.prevChildStatesIdx
 	for i, child := range c.children {
 		pos := c.positions[i]
-		switch v := child.(type) {
+		switch v := child.sized.(type) {
 		case *Canvas:
 			childRegs := v.layout(stx)
 			dirtyRegs = append(dirtyRegs, childRegs...)
@@ -154,7 +159,7 @@ func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	c.reset()
-	parent.children = append(parent.children, c)
+	parent.children = append(parent.children, entry{sized: c, id: -1})
 	parent.positions = append(parent.positions, image.Pt(x, y))
 	c.attached = true
 	return nil
@@ -166,7 +171,7 @@ func (c *Canvas) attachToStack(parent *Stack) error {
 
 func (c *Canvas) hasDescendant(p layout) bool {
 	for _, child := range c.children {
-		if v, ok := child.(layout); ok {
+		if v, ok := child.sized.(layout); ok {
 			if v == p || v.hasDescendant(p) {
 				return true
 			}
@@ -178,7 +183,7 @@ func (c *Canvas) hasDescendant(p layout) bool {
 func (c *Canvas) reset() {
 	c.prevChildStates = nil
 	for _, child := range c.children {
-		switch v := child.(type) {
+		switch v := child.sized.(type) {
 		case *Stack:
 			v.reset()
 		case *Canvas:

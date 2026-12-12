@@ -3,6 +3,7 @@ package layout
 import (
 	"errors"
 	"image"
+	"sync/atomic"
 )
 
 var (
@@ -31,4 +32,15 @@ type Attachable interface {
 type Detachable interface {
 	detachFromCanvas(parent *Canvas) error
 	detachFromStack(parent *Stack) error
+}
+
+type entry struct {
+	sized
+	id int
+}
+
+var curId atomic.Uint64
+
+func nextId() int {
+	return int(curId.Add(1))
 }

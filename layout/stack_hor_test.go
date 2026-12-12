@@ -66,12 +66,17 @@ func TestHStack_Render(t *testing.T) {
 		}
 
 		hs := layout.NewHStack()
-		for _, r := range recs {
-			hs.Add(r)
+		var recs0Id int
+		for i, r := range recs {
+			if i > 0 {
+				hs.Add(r)
+			} else {
+				recs0Id = hs.Add(r)
+			}
 		}
 
 		hs.Render(0, 0)
-		hs.Remove(recs[0])
+		hs.Remove(recs0Id)
 		regs := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),
@@ -151,12 +156,17 @@ func TestHStack_Render(t *testing.T) {
 		}
 
 		hs := layout.NewHStack()
-		for _, r := range recs {
-			hs.Add(r)
+		var recs0Id int
+		for i, r := range recs {
+			if i > 0 {
+				hs.Add(r)
+			} else {
+				recs0Id = hs.Add(r)
+			}
 		}
 
 		hs.Render(0, 0)
-		hs.Remove(recs[0]) // deleting an item shifts the rest of the items
+		hs.Remove(recs0Id) // deleting an item shifts the rest of the items
 		regs := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 300, 50),
@@ -174,12 +184,17 @@ func TestHStack_Render(t *testing.T) {
 		}
 
 		hs := layout.NewHStack()
-		for _, r := range recs {
-			hs.Add(r)
+		var recs0Id int
+		for i, r := range recs {
+			if i > 0 {
+				hs.Add(r)
+			} else {
+				recs0Id = hs.Add(r)
+			}
 		}
 
 		hs.Render(0, 0)
-		hs.Remove(recs[0])
+		hs.Remove(recs0Id)
 		regs := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(50, 0, 100, 100), // only the ghost region is repainted

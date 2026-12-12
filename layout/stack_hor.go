@@ -32,7 +32,7 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 			size.X += st.Gap
 		}
 		pos := image.Pt(x+size.X, y+st.PaddingY)
-		switch v := child.(type) {
+		switch v := child.sized.(type) {
 		case *Stack:
 			childRegs, childSize := v.layout(stx, v, pos.X, pos.Y)
 			dirtyRegs = append(dirtyRegs, childRegs...)
@@ -41,7 +41,7 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 			childRegs := v.Render(pos.X, pos.Y)
 			childSize := v.Size()
 			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
-			typ := reflect.TypeOf(child)
+			typ := reflect.TypeOf(v)
 			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
 				footprint := v.Footprint()
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]

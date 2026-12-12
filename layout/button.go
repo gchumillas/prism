@@ -25,9 +25,10 @@ func (cb *buttonWrapper[T]) Footprint() []uint64 {
 }
 
 type Button[T Widget] struct {
-	wrapper Widget
-	content T
-	bounds  image.Rectangle
+	wrapper   Widget
+	wrapperId int
+	content   T
+	bounds    image.Rectangle
 }
 
 func NewButton[T Widget](w T) *Button[T] {
@@ -47,12 +48,12 @@ func (b *Button[T]) attachToStack(parent *Stack) error {
 		return fmt.Errorf("button: %w", ErrAttached)
 	}
 	b.wrapper = &buttonWrapper[T]{Button: b}
-	parent.Add(b.wrapper)
+	b.wrapperId = parent.Add(b.wrapper)
 	return nil
 }
 
 func (b *Button[T]) detachFromStack(parent *Stack) error {
-	if parent.Remove(b.wrapper) > 0 {
+	if parent.Remove(b.wrapperId) > 0 {
 		parent.outdated = true
 		b.wrapper = nil
 		return nil
@@ -65,12 +66,12 @@ func (b *Button[T]) attachToCanvas(parent *Canvas, x, y int) error {
 		return fmt.Errorf("button: %w", ErrAttached)
 	}
 	b.wrapper = &buttonWrapper[T]{Button: b}
-	parent.Add(b.wrapper, x, y)
+	b.wrapperId = parent.Add(b.wrapper, x, y)
 	return nil
 }
 
 func (b *Button[T]) detachFromCanvas(parent *Canvas) error {
-	if parent.Remove(b.wrapper) > 0 {
+	if parent.Remove(b.wrapperId) > 0 {
 		// parent.outdated = true
 		b.wrapper = nil
 		return nil
