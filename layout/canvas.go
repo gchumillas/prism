@@ -9,7 +9,6 @@ import (
 
 type Canvas struct {
 	children        []entryWithPos
-	positions       []image.Point
 	prevChildStates []childState
 	attached        bool
 	outdated        bool
@@ -26,7 +25,6 @@ func (c *Canvas) Add(w Widget, x, y int) (remove func() error) {
 			return x.id == widgetId
 		}); i > -1 {
 			c.children = slices.Delete(c.children, i, i+1)
-			c.positions = slices.Delete(c.positions, i, i+1)
 			return nil
 		}
 		return fmt.Errorf("remove: %w", ErrNotAttached)
@@ -35,8 +33,7 @@ func (c *Canvas) Add(w Widget, x, y int) (remove func() error) {
 
 func (c *Canvas) add(w Widget, x, y int) (widgetId int) {
 	widgetId = nextId()
-	c.children = append(c.children, entryWithPos{sizer: w, id: widgetId})
-	c.positions = append(c.positions, image.Pt(x, y))
+	c.children = append(c.children, entryWithPos{sizer: w, id: widgetId, pos: image.Pt(x, y)})
 	return widgetId
 }
 
@@ -46,16 +43,14 @@ func (c *Canvas) remove(widgetId int) (n int) {
 	}
 	oldLen := len(c.children)
 	kept := 0
-	for i, child := range c.children {
+	for _, child := range c.children {
 		if child.id == widgetId {
 			continue
 		}
 		c.children[kept] = child
-		c.positions[kept] = c.positions[i]
 		kept++
 	}
 	c.children = slices.Delete(c.children, kept, len(c.children))
-	c.positions = slices.Delete(c.positions, kept, len(c.positions))
 	return oldLen - len(c.children)
 }
 
@@ -72,7 +67,6 @@ func (c *Canvas) detachFromCanvas(parent *Canvas) error {
 		return x.sizer == c
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
-		parent.positions = slices.Delete(parent.positions, i, i+1)
 		c.attached = false
 		parent.outdated = true
 		return nil
@@ -104,8 +98,8 @@ func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
 
 func (c *Canvas) Size() image.Point {
 	var bounds image.Rectangle
-	for i, child := range c.children {
-		pos := c.positions[i]
+	for _, child := range c.children {
+		pos := child.pos
 		size := child.Size()
 		childBounds := image.Rectangle{Min: pos, Max: pos.Add(size)}
 		bounds = bounds.Union(childBounds)
@@ -115,8 +109,8 @@ func (c *Canvas) Size() image.Point {
 
 func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	childStatesStartIdx := stx.prevChildStatesIdx
-	for i, child := range c.children {
-		pos := c.positions[i]
+	for _, child := range c.children {
+		pos := child.pos
 		switch v := child.sizer.(type) {
 		case *Canvas:
 			childRegs := v.layout(stx)
@@ -169,8 +163,7 @@ func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	c.reset()
-	parent.children = append(parent.children, entryWithPos{sizer: c, id: -1})
-	parent.positions = append(parent.positions, image.Pt(x, y))
+	parent.children = append(parent.children, entryWithPos{sizer: c, id: -1, pos: image.Pt(x, y)})
 	c.attached = true
 	return nil
 }
