@@ -6,6 +6,8 @@
 # snapshots for testing
 **/testdata/Test*/*.png
 **/testdata/Test*.png
+**/testdata/Bench*/*.png
+**/testdata/Bench*.png
 
 # misc
 .DS_Store
