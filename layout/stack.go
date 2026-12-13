@@ -29,6 +29,7 @@ type Stack struct {
 	layoutSize      func(*Stack) image.Point
 	outdated        bool
 	attached        bool
+	nextWidgetId    uint64
 }
 
 func newStack(layout func(*stackContext, *Stack, int, int) ([]image.Rectangle, image.Point), layoutSize func(*Stack) image.Point) *Stack {
@@ -48,16 +49,14 @@ func (s *Stack) Add(w Widget) (remove func() error) {
 	}
 }
 
-func (s *Stack) add(w Widget) (widgetId int) {
-	widgetId = nextId()
+func (s *Stack) add(w Widget) (widgetId uint64) {
+	s.nextWidgetId++
+	widgetId = s.nextWidgetId
 	s.children = append(s.children, entry{sized: w, id: widgetId})
 	return widgetId
 }
 
-func (s *Stack) remove(widgetId int) (n int) {
-	if widgetId < 0 {
-		return 0
-	}
+func (s *Stack) remove(widgetId uint64) (n int) {
 	oldLen := len(s.children)
 	s.children = slices.DeleteFunc(s.children, func(x entry) bool {
 		return x.id == widgetId
@@ -131,7 +130,7 @@ func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	s.reset()
-	parent.children = append(parent.children, entry{sized: s, id: -1})
+	parent.children = append(parent.children, entry{sized: s})
 	parent.positions = append(parent.positions, image.Pt(x, y))
 	s.attached = true
 	return nil
@@ -148,7 +147,7 @@ func (s *Stack) attachToStack(parent *Stack) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	s.reset()
-	parent.children = append(parent.children, entry{sized: s, id: -1})
+	parent.children = append(parent.children, entry{sized: s})
 	s.attached = true
 	return nil
 }

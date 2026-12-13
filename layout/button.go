@@ -26,7 +26,7 @@ func (cb *buttonWrapper[T]) Footprint() []uint64 {
 
 type Button[T Widget] struct {
 	wrapper   Widget
-	wrapperId int
+	wrapperId uint64
 	content   T
 	bounds    image.Rectangle
 }

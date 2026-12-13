@@ -17,6 +17,7 @@ type Canvas struct {
 	prevChildStates []childState
 	attached        bool
 	outdated        bool
+	nextWidgetId    uint64
 }
 
 func NewCanvas() *Canvas {
@@ -37,17 +38,15 @@ func (c *Canvas) Add(w Widget, x, y int) (remove func() error) {
 	}
 }
 
-func (c *Canvas) add(w Widget, x, y int) (widgetId int) {
-	widgetId = nextId()
+func (c *Canvas) add(w Widget, x, y int) (widgetId uint64) {
+	c.nextWidgetId++
+	widgetId = c.nextWidgetId
 	c.children = append(c.children, entry{sized: w, id: widgetId})
 	c.positions = append(c.positions, image.Pt(x, y))
 	return widgetId
 }
 
-func (c *Canvas) remove(widgetId int) (n int) {
-	if widgetId < 0 {
-		return 0
-	}
+func (c *Canvas) remove(widgetId uint64) (n int) {
 	oldLen := len(c.children)
 	kept := 0
 	for i, child := range c.children {
@@ -173,7 +172,7 @@ func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	c.reset()
-	parent.children = append(parent.children, entry{sized: c, id: -1})
+	parent.children = append(parent.children, entry{sized: c})
 	parent.positions = append(parent.positions, image.Pt(x, y))
 	c.attached = true
 	return nil
