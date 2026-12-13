@@ -11,9 +11,10 @@ import (
 )
 
 type ToolButton struct {
-	env     Env
-	wrapper *layout.Stack
-	btn     *layout.Button[*toolButtonContent]
+	env       Env
+	wrapper   *layout.Stack
+	btn       *layout.Button[*toolButtonContent]
+	btnDetach func() error
 }
 
 func NewToolButton(e Env, style string) *ToolButton {
@@ -21,7 +22,7 @@ func NewToolButton(e Env, style string) *ToolButton {
 	tb.wrapper = layout.NewVStack()
 	tbc, _ := loadToolButtonContentFromPNG(e, style)
 	tb.btn = layout.NewButton(tbc)
-	_ = tb.wrapper.Attach(tb.btn)
+	tb.btnDetach, _ = tb.wrapper.Attach(tb.btn)
 	return tb
 }
 
@@ -30,18 +31,19 @@ func (tb *ToolButton) Style() string {
 }
 
 func (tb *ToolButton) LoadStyle(style string) (err error) {
-	_ = tb.wrapper.Detach(tb.btn)
+	_ = tb.btnDetach()
 	var tbc *toolButtonContent
 	if tbc, err = loadToolButtonContentFromPNG(tb.env, style); err != nil {
 		return
 	}
 	tb.btn = layout.NewButton(tbc)
-	_ = tb.wrapper.Attach(tb.btn)
+	tb.btnDetach, _ = tb.wrapper.Attach(tb.btn)
 	return
 }
 
 func (tb *ToolButton) AttachToStack(parent *layout.Stack) error {
-	return parent.Attach(tb.wrapper)
+	_, err := parent.Attach(tb.wrapper)
+	return err
 }
 
 func (tb *ToolButton) Content() *toolButtonContent {

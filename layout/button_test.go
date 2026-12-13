@@ -13,54 +13,40 @@ func TestButton_AttachToStack(t *testing.T) {
 	i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 	hs := layout.NewHStack()
 	btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-	require.NoError(t, hs.Attach(btn))
-	require.ErrorIs(t, hs.Attach(btn), layout.ErrAttached)
+	_, err := hs.Attach(btn)
+	require.NoError(t, err)
+	_, err = hs.Attach(btn)
+	require.ErrorIs(t, err, layout.ErrAttached)
 }
 
 func TestButton_AttachToCanvas(t *testing.T) {
 	i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 	c := layout.NewCanvas()
 	btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-	require.NoError(t, c.Attach(btn, 0, 0))
-	require.ErrorIs(t, c.Attach(btn, 0, 0), layout.ErrAttached)
+	_, err := c.Attach(btn, 0, 0)
+	require.NoError(t, err)
+	_, err = c.Attach(btn, 0, 0)
+	require.ErrorIs(t, err, layout.ErrAttached)
 }
 
 func TestButton_DetachFromStack(t *testing.T) {
-	t.Run("zero button", func(t *testing.T) {
-		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		vs := layout.NewVStack()
-		hs := layout.NewHStack()
-		btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-		_ = vs.Attach(btn)
-		require.ErrorIs(t, hs.Detach(btn), layout.ErrNotAttached)
-	})
-
 	t.Run("one button", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
 		btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-		_ = vs.Attach(btn)
-		require.NoError(t, vs.Detach(btn))
-		require.ErrorIs(t, vs.Detach(btn), layout.ErrNotAttached)
+		btnDetach, _ := vs.Attach(btn)
+		require.NoError(t, btnDetach())
+		require.ErrorIs(t, btnDetach(), layout.ErrNotAttached)
 	})
 }
 
 func TestButton_DetachFromCanvas(t *testing.T) {
-	t.Run("zero button", func(t *testing.T) {
-		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		vs := layout.NewVStack()
-		c := layout.NewCanvas()
-		btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-		_ = vs.Attach(btn)
-		require.ErrorIs(t, c.Detach(btn), layout.ErrNotAttached)
-	})
-
 	t.Run("one button", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		c := layout.NewCanvas()
 		btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-		_ = c.Attach(btn, 0, 0)
-		require.NoError(t, c.Detach(btn))
-		require.ErrorIs(t, c.Detach(btn), layout.ErrNotAttached)
+		btnDetach, _ := c.Attach(btn, 0, 0)
+		require.NoError(t, btnDetach())
+		require.ErrorIs(t, btnDetach(), layout.ErrNotAttached)
 	})
 }

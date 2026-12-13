@@ -63,11 +63,11 @@ func (c *Canvas) remove(widgetId int) (n int) {
 	return oldLen - len(c.children)
 }
 
-func (c *Canvas) Attach(a attacher, x, y int) error {
-	return a.attachToCanvas(c, x, y)
+func (c *Canvas) Attach(a attacher, x, y int) (detach func() error, err error) {
+	return func() error { return c.detach(a) }, a.attachToCanvas(c, x, y)
 }
 
-func (c *Canvas) Detach(d Detachable) error {
+func (c *Canvas) detach(d attacher) error {
 	return d.detachFromCanvas(c)
 }
 

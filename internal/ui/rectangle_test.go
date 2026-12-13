@@ -60,7 +60,7 @@ func TestRectangle_Render(t *testing.T) {
 		r := appui.NewRectangle(i, 50, 50)
 		btn := layout.NewButton(r)
 		s := layout.NewHStack()
-		_ = s.Attach(btn)
+		_, _ = s.Attach(btn)
 		regs := s.Render(0, 0)
 
 		// the button doesn't need to be painted,
