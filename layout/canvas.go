@@ -119,13 +119,16 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 			childRegs, _ := v.layout(stx, v, pos.X, pos.Y)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 		case Widget:
-			childRegs := v.Render(pos.X, pos.Y)
+			if w, ok := v.(button); ok {
+				w.place(pos.X, pos.Y)
+			}
 			typ := reflect.TypeOf(v)
 			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
 				footprint := v.Footprint()
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
 				hasChanged := prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
+					childRegs := v.Render(pos.X, pos.Y)
 					prev.pos = pos
 					prev.typ = typ
 					prev.footprint = footprint
@@ -134,6 +137,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 					prev.regs = childRegs
 				}
 			} else {
+				childRegs := v.Render(pos.X, pos.Y)
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,
 					typ:       typ,
