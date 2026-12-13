@@ -8,7 +8,7 @@ import (
 )
 
 type Canvas struct {
-	children        []entry
+	children        []entryWithPos
 	positions       []image.Point
 	prevChildStates []childState
 	attached        bool
@@ -22,7 +22,7 @@ func NewCanvas() *Canvas {
 func (c *Canvas) Add(w Widget, x, y int) (remove func() error) {
 	widgetId := c.add(w, x, y)
 	return func() error {
-		if i := slices.IndexFunc(c.children, func(x entry) bool {
+		if i := slices.IndexFunc(c.children, func(x entryWithPos) bool {
 			return x.id == widgetId
 		}); i > -1 {
 			c.children = slices.Delete(c.children, i, i+1)
@@ -35,7 +35,7 @@ func (c *Canvas) Add(w Widget, x, y int) (remove func() error) {
 
 func (c *Canvas) add(w Widget, x, y int) (widgetId int) {
 	widgetId = nextId()
-	c.children = append(c.children, entry{sizer: w, id: widgetId})
+	c.children = append(c.children, entryWithPos{sizer: w, id: widgetId})
 	c.positions = append(c.positions, image.Pt(x, y))
 	return widgetId
 }
@@ -68,7 +68,7 @@ func (c *Canvas) detach(d attacher) error {
 }
 
 func (c *Canvas) detachFromCanvas(parent *Canvas) error {
-	if i := slices.IndexFunc(parent.children, func(x entry) bool {
+	if i := slices.IndexFunc(parent.children, func(x entryWithPos) bool {
 		return x.sizer == c
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
@@ -169,7 +169,7 @@ func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	c.reset()
-	parent.children = append(parent.children, entry{sizer: c, id: -1})
+	parent.children = append(parent.children, entryWithPos{sizer: c, id: -1})
 	parent.positions = append(parent.positions, image.Pt(x, y))
 	c.attached = true
 	return nil

@@ -45,6 +45,12 @@ type entry struct {
 	id int
 }
 
+type entryWithPos struct {
+	sizer
+	id  int
+	pos image.Point
+}
+
 type childState struct {
 	pos       image.Point
 	regs      []image.Rectangle
