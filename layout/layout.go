@@ -3,6 +3,7 @@ package layout
 import (
 	"errors"
 	"image"
+	"reflect"
 	"sync/atomic"
 )
 
@@ -35,9 +36,25 @@ type button interface {
 	place(x, y int)
 }
 
+type sizer interface {
+	Size() image.Point
+}
+
 type entry struct {
-	sized
+	sizer
 	id int
+}
+
+type childState struct {
+	pos       image.Point
+	regs      []image.Rectangle
+	typ       reflect.Type
+	footprint []uint64
+}
+
+type stackContext struct {
+	prevChildStatesIdx int
+	prevChildStates    []childState
 }
 
 var curId atomic.Uint64
