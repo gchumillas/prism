@@ -255,24 +255,46 @@ func TestVStack_Render(t *testing.T) {
 	})
 
 	t.Run("hit area follows widget after sibling removal", func(t *testing.T) {
-		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		vs := layout.NewVStack()
-		btn1 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-		btn2 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-		btn1Detach, _ := vs.Attach(btn1)
-		_, _ = vs.Attach(btn2)
-		vs.Render(0, 0)
+		t.Run("vertical", func(t *testing.T) {
+			i := image.NewRGBA(image.Rect(0, 0, 640, 480))
+			vs := layout.NewVStack()
+			btn1 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
+			btn2 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
+			btn1Detach, _ := vs.Attach(btn1)
+			_, _ = vs.Attach(btn2)
+			vs.Render(0, 0)
 
-		// btn2 is clickable at position p
-		p := image.Pt(45, 65)
-		vs.Render(0, 0)
-		require.True(t, btn2.Contains(p.X, p.Y))
+			// btn2 is clickable at position p
+			p := image.Pt(45, 65)
+			vs.Render(0, 0)
+			require.True(t, btn2.Contains(p.X, p.Y))
 
-		// btn2 is no longer clickable at position p
-		// because removing btn1 shifts btn2 upward
-		_ = btn1Detach()
-		vs.Render(0, 0)
-		require.False(t, btn2.Contains(p.X, p.Y))
+			// btn2 is no longer clickable at position p
+			// because removing btn1 shifts btn2 upward
+			_ = btn1Detach()
+			vs.Render(0, 0)
+			require.False(t, btn2.Contains(p.X, p.Y))
+		})
+		t.Run("horizontal", func(t *testing.T) {
+			i := image.NewRGBA(image.Rect(0, 0, 640, 480))
+			hs := layout.NewHStack()
+			btn1 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
+			btn2 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
+			btn1Detach, _ := hs.Attach(btn1)
+			_, _ = hs.Attach(btn2)
+			hs.Render(0, 0)
+
+			// btn2 is clickable at position p
+			p := image.Pt(105, 5)
+			hs.Render(0, 0)
+			require.True(t, btn2.Contains(p.X, p.Y))
+
+			// btn2 is no longer clickable at position p
+			// because removing btn1 shifts btn2 upward
+			_ = btn1Detach()
+			hs.Render(0, 0)
+			require.False(t, btn2.Contains(p.X, p.Y))
+		})
 	})
 
 	t.Run("remove from list of different widgets", func(t *testing.T) {
