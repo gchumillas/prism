@@ -38,7 +38,9 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 			dirtyRegs = append(dirtyRegs, childRegs...)
 			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 		case Widget:
-			childRegs := v.Render(pos.X, pos.Y)
+			if w, ok := v.(button); ok {
+				w.place(pos.X, pos.Y)
+			}
 			childSize := v.Size()
 			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 			typ := reflect.TypeOf(v)
@@ -47,6 +49,7 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
 				hasChanged := prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
+					childRegs := v.Render(pos.X, pos.Y)
 					prev.pos = pos
 					prev.typ = typ
 					prev.footprint = footprint
@@ -55,6 +58,7 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 					prev.regs = childRegs
 				}
 			} else {
+				childRegs := v.Render(pos.X, pos.Y)
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,
 					typ:       typ,

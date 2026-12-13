@@ -31,6 +31,10 @@ type attacher interface {
 	detachFromStack(parent *Stack) error
 }
 
+type button interface {
+	place(x, y int)
+}
+
 type entry struct {
 	sized
 	id int
