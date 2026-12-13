@@ -49,7 +49,7 @@ func (c *Canvas) Remove(widgetId int) (n int) {
 	return oldLen - len(c.children)
 }
 
-func (c *Canvas) Attach(a Attachable, x, y int) error {
+func (c *Canvas) Attach(a attacher, x, y int) error {
 	return a.attachToCanvas(c, x, y)
 }
 

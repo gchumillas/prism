@@ -52,7 +52,7 @@ func (s *Stack) Remove(widgetId int) (n int) {
 	return oldLen - len(s.children)
 }
 
-func (s *Stack) Attach(a Attachable) error {
+func (s *Stack) Attach(a attacher) error {
 	return a.attachToStack(s)
 }
 

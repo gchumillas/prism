@@ -24,7 +24,7 @@ type layout interface {
 	hasDescendant(layout) bool
 }
 
-type Attachable interface {
+type attacher interface {
 	attachToCanvas(parent *Canvas, x, y int) error
 	attachToStack(parent *Stack) error
 }
