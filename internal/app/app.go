@@ -19,10 +19,12 @@ type App struct {
 	canvas   *layout.Canvas
 
 	// modal
-	backdropBtn   *layout.Button[*ui.Rectangle]
-	panelBg       *ui.Rectangle
-	panelBgRemove func() error
-	content       *appui.ToolSelectorDialog
+	backdropBtn       *layout.Button[*ui.Rectangle]
+	backdropBtnDetach func() error
+	panelBg           *ui.Rectangle
+	panelBgRemove     func() error
+	content           *appui.ToolSelectorDialog
+	contentDetach     func() error
 }
 
 func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) *App {
@@ -32,16 +34,16 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	a.toolbar = layout.NewVStack()
 	a.curPen = appui.NewToolButton(a, "icons/pencil.png")
 	_ = a.curPen.AttachToStack(a.toolbar)
-	_ = a.canvas.Attach(a.toolbar, 50, 100)
+	_, _ = a.canvas.Attach(a.toolbar, 50, 100)
 	th.AddHandler(a.curPen, func() {
-		_ = a.canvas.Attach(a.backdropBtn, 0, 0)
+		a.backdropBtnDetach, _ = a.canvas.Attach(a.backdropBtn, 0, 0)
 
 		cs := a.content.Size()
 		i := a.Image()
 		is := i.Bounds().Size()
 		cp := is.Sub(cs).Div(2)
 		a.panelBgRemove = a.canvas.Add(a.panelBg, cp.X, cp.Y)
-		_ = a.content.AttachToCanvas(a.canvas, cp.X, cp.Y)
+		a.contentDetach, _ = a.content.AttachToCanvas(a.canvas, cp.X, cp.Y)
 
 		_ = a.Refresh()
 	})
@@ -51,9 +53,9 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	a.backdropBtn = layout.NewButton(ui.NewRectangle(i, is.X, is.Y))
 	backdropId := th.AddHandler(a.backdropBtn, func() {})
 	a.content = appui.NewToolSelectorDialog(a, func() {
-		_ = a.canvas.Detach(a.content)
+		_ = a.contentDetach()
 		_ = a.panelBgRemove()
-		_ = a.canvas.Detach(a.backdropBtn)
+		_ = a.backdropBtnDetach()
 		_ = th.RemoveHandler(backdropId)
 		_ = a.Refresh()
 	})

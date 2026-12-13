@@ -65,11 +65,11 @@ func (s *Stack) remove(widgetId int) (n int) {
 	return oldLen - len(s.children)
 }
 
-func (s *Stack) Attach(a attacher) error {
-	return a.attachToStack(s)
+func (s *Stack) Attach(a attacher) (detach func() error, err error) {
+	return func() error { return s.detach(a) }, a.attachToStack(s)
 }
 
-func (s *Stack) Detach(d Detachable) error {
+func (s *Stack) detach(d attacher) error {
 	return d.detachFromStack(s)
 }
 

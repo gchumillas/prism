@@ -54,9 +54,9 @@ func NewSuperBox(canvas draw.Image, x0, y0, x1, y1 int, c color.Color) *SuperBox
 func TestVStack_DetachFromStack(t *testing.T) {
 	hs := layout.NewHStack()
 	vs := layout.NewVStack()
-	_ = hs.Attach(vs)
-	require.NoError(t, hs.Detach(vs))
-	require.ErrorIs(t, hs.Detach(vs), layout.ErrNotAttached)
+	vsDetach, _ := hs.Attach(vs)
+	require.NoError(t, vsDetach())
+	require.ErrorIs(t, vsDetach(), layout.ErrNotAttached)
 }
 
 func TestVStack_AddButton(t *testing.T) {
@@ -64,7 +64,7 @@ func TestVStack_AddButton(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
-		_ = vs.Attach(btn)
+		_, _ = vs.Attach(btn)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 25))
 	})
@@ -73,7 +73,7 @@ func TestVStack_AddButton(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
-		_ = vs.Attach(btn)
+		_, _ = vs.Attach(btn)
 		vs.Render(0, 0)
 		vs.Render(100, 50)
 		require.True(t, btn.Contains(150, 75))
@@ -85,7 +85,7 @@ func TestVStack_AddButton(t *testing.T) {
 		r := NewBox(i, 0, 0, 100, 50, color.Black)
 		rRemove := vs.Add(r)
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
-		_ = vs.Attach(btn)
+		_, _ = vs.Attach(btn)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 75))
 
@@ -103,7 +103,7 @@ func TestVStack_AddButton(t *testing.T) {
 		r := NewBox(i, 0, 0, 100, 50, color.Black)
 		vs.Add(r)
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
-		_ = vs.Attach(btn)
+		_, _ = vs.Attach(btn)
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 75))
 
@@ -218,7 +218,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
-		_ = vs1.Attach(vs2)
+		_, _ = vs1.Attach(vs2)
 
 		sh := NewBox(i, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
@@ -236,7 +236,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
-		_ = vs1.Attach(vs2)
+		_, _ = vs1.Attach(vs2)
 
 		sh := NewBox(i, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
@@ -259,8 +259,8 @@ func TestVStack_Render(t *testing.T) {
 		vs := layout.NewVStack()
 		btn1 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
 		btn2 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-		_ = vs.Attach(btn1)
-		_ = vs.Attach(btn2)
+		btn1Detach, _ := vs.Attach(btn1)
+		_, _ = vs.Attach(btn2)
 		vs.Render(0, 0)
 
 		// btn2 is clickable at position p
@@ -270,7 +270,7 @@ func TestVStack_Render(t *testing.T) {
 
 		// btn2 is no longer clickable at position p
 		// because removing btn1 shifts btn2 upward
-		_ = vs.Detach(btn1)
+		_ = btn1Detach()
 		vs.Render(0, 0)
 		require.False(t, btn2.Contains(p.X, p.Y))
 	})
@@ -375,7 +375,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
-		_ = vs1.Attach(vs2)
+		_, _ = vs1.Attach(vs2)
 
 		sh := NewBox(i, 0, 0, 100, 50, color.Black)
 		shRemove := vs2.Add(sh)
