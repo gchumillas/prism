@@ -24,6 +24,11 @@ func (bw *buttonWrapper[T]) Footprint() []uint64 {
 	return bw.content.Footprint()
 }
 
+func (bw *buttonWrapper[T]) place(x, y int) {
+	pos := image.Pt(x, y)
+	bw.bounds = image.Rectangle{Min: pos, Max: pos.Add(bw.Size())}
+}
+
 type Button[T Widget] struct {
 	wrapper   Widget
 	wrapperId int
