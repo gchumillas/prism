@@ -73,11 +73,10 @@ func (s *Stack) detachFromStack(parent *Stack) error {
 }
 
 func (s *Stack) detachFromCanvas(parent *Canvas) error {
-	if i := slices.IndexFunc(parent.children, func(x entry) bool {
+	if i := slices.IndexFunc(parent.children, func(x entryWithPos) bool {
 		return x.sizer == s
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
-		parent.positions = slices.Delete(parent.positions, i, i+1)
 		s.attached = false
 		parent.outdated = true
 		return nil
@@ -118,8 +117,7 @@ func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	s.reset()
-	parent.children = append(parent.children, entry{sizer: s, id: -1})
-	parent.positions = append(parent.positions, image.Pt(x, y))
+	parent.children = append(parent.children, entryWithPos{sizer: s, id: -1, pos: image.Pt(x, y)})
 	s.attached = true
 	return nil
 }
