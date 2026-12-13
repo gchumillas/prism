@@ -35,8 +35,12 @@ type button interface {
 	place(x, y int)
 }
 
+type sizer interface {
+	Size() image.Point
+}
+
 type entry struct {
-	sized
+	sizer
 	id int
 }
 

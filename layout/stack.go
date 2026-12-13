@@ -50,7 +50,7 @@ func (s *Stack) Add(w Widget) (remove func() error) {
 
 func (s *Stack) add(w Widget) (widgetId int) {
 	widgetId = nextId()
-	s.children = append(s.children, entry{sized: w, id: widgetId})
+	s.children = append(s.children, entry{sizer: w, id: widgetId})
 	return widgetId
 }
 
@@ -75,7 +75,7 @@ func (s *Stack) detach(d attacher) error {
 
 func (s *Stack) detachFromStack(parent *Stack) error {
 	if i := slices.IndexFunc(parent.children, func(x entry) bool {
-		return x.sized == s
+		return x.sizer == s
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
 		s.attached = false
@@ -87,7 +87,7 @@ func (s *Stack) detachFromStack(parent *Stack) error {
 
 func (s *Stack) detachFromCanvas(parent *Canvas) error {
 	if i := slices.IndexFunc(parent.children, func(x entry) bool {
-		return x.sized == s
+		return x.sizer == s
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
 		parent.positions = slices.Delete(parent.positions, i, i+1)
@@ -131,7 +131,7 @@ func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	s.reset()
-	parent.children = append(parent.children, entry{sized: s, id: -1})
+	parent.children = append(parent.children, entry{sizer: s, id: -1})
 	parent.positions = append(parent.positions, image.Pt(x, y))
 	s.attached = true
 	return nil
@@ -148,14 +148,14 @@ func (s *Stack) attachToStack(parent *Stack) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	s.reset()
-	parent.children = append(parent.children, entry{sized: s, id: -1})
+	parent.children = append(parent.children, entry{sizer: s, id: -1})
 	s.attached = true
 	return nil
 }
 
 func (s *Stack) hasDescendant(p layout) bool {
 	for _, child := range s.children {
-		if v, ok := child.sized.(layout); ok {
+		if v, ok := child.sizer.(layout); ok {
 			if v == p || v.hasDescendant(p) {
 				return true
 			}
@@ -167,7 +167,7 @@ func (s *Stack) hasDescendant(p layout) bool {
 func (s *Stack) reset() {
 	s.prevChildStates = nil
 	for _, child := range s.children {
-		if v, ok := child.sized.(*Stack); ok {
+		if v, ok := child.sizer.(*Stack); ok {
 			v.reset()
 		}
 	}

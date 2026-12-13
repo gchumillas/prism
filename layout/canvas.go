@@ -7,10 +7,6 @@ import (
 	"slices"
 )
 
-type sized interface {
-	Size() image.Point
-}
-
 type Canvas struct {
 	children        []entry
 	positions       []image.Point
@@ -39,7 +35,7 @@ func (c *Canvas) Add(w Widget, x, y int) (remove func() error) {
 
 func (c *Canvas) add(w Widget, x, y int) (widgetId int) {
 	widgetId = nextId()
-	c.children = append(c.children, entry{sized: w, id: widgetId})
+	c.children = append(c.children, entry{sizer: w, id: widgetId})
 	c.positions = append(c.positions, image.Pt(x, y))
 	return widgetId
 }
@@ -73,7 +69,7 @@ func (c *Canvas) detach(d attacher) error {
 
 func (c *Canvas) detachFromCanvas(parent *Canvas) error {
 	if i := slices.IndexFunc(parent.children, func(x entry) bool {
-		return x.sized == c
+		return x.sizer == c
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
 		parent.positions = slices.Delete(parent.positions, i, i+1)
@@ -121,7 +117,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	childStatesStartIdx := stx.prevChildStatesIdx
 	for i, child := range c.children {
 		pos := c.positions[i]
-		switch v := child.sized.(type) {
+		switch v := child.sizer.(type) {
 		case *Canvas:
 			childRegs := v.layout(stx)
 			dirtyRegs = append(dirtyRegs, childRegs...)
@@ -173,7 +169,7 @@ func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	c.reset()
-	parent.children = append(parent.children, entry{sized: c, id: -1})
+	parent.children = append(parent.children, entry{sizer: c, id: -1})
 	parent.positions = append(parent.positions, image.Pt(x, y))
 	c.attached = true
 	return nil
@@ -185,7 +181,7 @@ func (c *Canvas) attachToStack(parent *Stack) error {
 
 func (c *Canvas) hasDescendant(p layout) bool {
 	for _, child := range c.children {
-		if v, ok := child.sized.(layout); ok {
+		if v, ok := child.sizer.(layout); ok {
 			if v == p || v.hasDescendant(p) {
 				return true
 			}
@@ -197,7 +193,7 @@ func (c *Canvas) hasDescendant(p layout) bool {
 func (c *Canvas) reset() {
 	c.prevChildStates = nil
 	for _, child := range c.children {
-		switch v := child.sized.(type) {
+		switch v := child.sizer.(type) {
 		case *Stack:
 			v.reset()
 		case *Canvas:
