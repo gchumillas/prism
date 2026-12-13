@@ -306,7 +306,7 @@ func TestIssue124(t *testing.T) {
 		err := hs.Attach(hs2)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
-	t.Run("detached button", func(t *testing.T) {
+	t.Run("detached button from stack", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		vs := layout.NewVStack()
 
@@ -322,6 +322,25 @@ func TestIssue124(t *testing.T) {
 
 		vs.Detach(btn)
 		err := vs.Attach(vs2)
+		require.ErrorIs(t, err, layout.ErrNeedsRender)
+	})
+
+	t.Run("detached button from canvas", func(t *testing.T) {
+		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		vs := layout.NewCanvas()
+
+		btn := layout.NewButton(NewRectangle(c, 100, 100, color.White))
+		vs2 := layout.NewVStack()
+		vs2.Add(NewRectangle(c, 20, 20, color.White))
+
+		vs.Attach(btn, 0, 0)
+		regs := vs.Render()
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 100, 100),
+		}, regs)
+
+		vs.Detach(btn)
+		err := vs.Attach(vs2, 0, 0)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
 }

@@ -72,7 +72,7 @@ func (b *Button[T]) attachToCanvas(parent *Canvas, x, y int) error {
 
 func (b *Button[T]) detachFromCanvas(parent *Canvas) error {
 	if parent.Remove(b.wrapperId) > 0 {
-		// parent.outdated = true
+		parent.outdated = true
 		b.wrapper = nil
 		return nil
 	}
