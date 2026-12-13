@@ -13,3 +13,5 @@ are expected and acceptable at this stage.
   does not guarantee API stability during alpha).
 - Only raise concerns about breaking changes if they appear unintentional,
   unrelated to the PR's stated purpose, or undocumented.
+- Ignore the `internal/app` folder for now. It is an aside-project that will
+  be addressed later.
