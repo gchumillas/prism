@@ -164,7 +164,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 
 func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
 	if c.attached {
-		return fmt.Errorf("stack: %w", ErrAttached)
+		return fmt.Errorf("stack: %w", ErrAlreadyAttached)
 	}
 	if parent == c || c.hasDescendant(parent) {
 		return fmt.Errorf("stack: %w", ErrCircularRef)

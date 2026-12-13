@@ -44,7 +44,7 @@ func TestStack_AttachToCanvas(t *testing.T) {
 	_, err := c1.Attach(s2, 0, 0)
 	require.NoError(t, err)
 	_, err = c1.Attach(s2, 0, 0)
-	require.ErrorIs(t, err, layout.ErrAttached)
+	require.ErrorIs(t, err, layout.ErrAlreadyAttached)
 }
 
 func TestStack_DetachFromCanvas(t *testing.T) {

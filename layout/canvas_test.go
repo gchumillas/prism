@@ -74,7 +74,7 @@ func TestCanvas_AttachToCanvas(t *testing.T) {
 		_, err := c1.Attach(c2, 0, 0)
 		require.NoError(t, err)
 		_, err = c1.Attach(c2, 0, 0)
-		require.ErrorIs(t, err, layout.ErrAttached)
+		require.ErrorIs(t, err, layout.ErrAlreadyAttached)
 	})
 	t.Run("self reference", func(t *testing.T) {
 		c := layout.NewCanvas()

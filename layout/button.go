@@ -9,19 +9,19 @@ type buttonWrapper[T Widget] struct {
 	*Button[T]
 }
 
-func (cb *buttonWrapper[T]) Render(x, y int) []image.Rectangle {
-	dirtyRegs := cb.content.Render(x, y)
+func (bw *buttonWrapper[T]) Render(x, y int) []image.Rectangle {
+	dirtyRegs := bw.content.Render(x, y)
 	pos := image.Pt(x, y)
-	cb.bounds = image.Rectangle{Min: pos, Max: pos.Add(cb.Size())}
+	bw.bounds = image.Rectangle{Min: pos, Max: pos.Add(bw.Size())}
 	return dirtyRegs
 }
 
-func (cb *buttonWrapper[T]) Size() image.Point {
-	return cb.content.Size()
+func (bw *buttonWrapper[T]) Size() image.Point {
+	return bw.content.Size()
 }
 
-func (cb *buttonWrapper[T]) Footprint() []uint64 {
-	return cb.content.Footprint()
+func (bw *buttonWrapper[T]) Footprint() []uint64 {
+	return bw.content.Footprint()
 }
 
 type Button[T Widget] struct {
@@ -45,7 +45,7 @@ func (b *Button[T]) Content() T {
 
 func (b *Button[T]) attachToStack(parent *Stack) error {
 	if b.wrapper != nil {
-		return fmt.Errorf("button: %w", ErrAttached)
+		return fmt.Errorf("button: %w", ErrAlreadyAttached)
 	}
 	b.wrapper = &buttonWrapper[T]{Button: b}
 	b.wrapperId = parent.add(b.wrapper)
@@ -63,7 +63,7 @@ func (b *Button[T]) detachFromStack(parent *Stack) error {
 
 func (b *Button[T]) attachToCanvas(parent *Canvas, x, y int) error {
 	if b.wrapper != nil {
-		return fmt.Errorf("button: %w", ErrAttached)
+		return fmt.Errorf("button: %w", ErrAlreadyAttached)
 	}
 	b.wrapper = &buttonWrapper[T]{Button: b}
 	b.wrapperId = parent.add(b.wrapper, x, y)

@@ -7,11 +7,11 @@ import (
 )
 
 var (
-	ErrAttached     = errors.New("already attached")
-	ErrNotAttached  = errors.New("not attached")
-	ErrCircularRef  = errors.New("circular reference")
-	ErrNeedsRender  = errors.New("call Render() first")
-	ErrNotStackable = errors.New("cannot be stacked")
+	ErrAlreadyAttached = errors.New("already attached")
+	ErrNotAttached     = errors.New("not attached")
+	ErrCircularRef     = errors.New("circular reference")
+	ErrNeedsRender     = errors.New("call Render() first")
+	ErrNotStackable    = errors.New("cannot be stacked")
 )
 
 type Widget interface {

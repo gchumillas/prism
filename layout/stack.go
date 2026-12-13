@@ -122,7 +122,7 @@ func (s *Stack) Size() image.Point {
 
 func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
 	if s.attached {
-		return fmt.Errorf("stack: %w", ErrAttached)
+		return fmt.Errorf("stack: %w", ErrAlreadyAttached)
 	}
 	if s.hasDescendant(parent) {
 		return fmt.Errorf("stack: %w", ErrCircularRef)
@@ -139,7 +139,7 @@ func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
 
 func (s *Stack) attachToStack(parent *Stack) error {
 	if s.attached {
-		return fmt.Errorf("stack: %w", ErrAttached)
+		return fmt.Errorf("stack: %w", ErrAlreadyAttached)
 	}
 	if parent == s || s.hasDescendant(parent) {
 		return fmt.Errorf("stack: %w", ErrCircularRef)

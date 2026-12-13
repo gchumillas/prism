@@ -16,7 +16,7 @@ func TestButton_AttachToStack(t *testing.T) {
 	_, err := hs.Attach(btn)
 	require.NoError(t, err)
 	_, err = hs.Attach(btn)
-	require.ErrorIs(t, err, layout.ErrAttached)
+	require.ErrorIs(t, err, layout.ErrAlreadyAttached)
 }
 
 func TestButton_AttachToCanvas(t *testing.T) {
@@ -26,7 +26,7 @@ func TestButton_AttachToCanvas(t *testing.T) {
 	_, err := c.Attach(btn, 0, 0)
 	require.NoError(t, err)
 	_, err = c.Attach(btn, 0, 0)
-	require.ErrorIs(t, err, layout.ErrAttached)
+	require.ErrorIs(t, err, layout.ErrAlreadyAttached)
 }
 
 func TestButton_DetachFromStack(t *testing.T) {
