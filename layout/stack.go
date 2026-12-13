@@ -35,13 +35,26 @@ func newStack(layout func(*stackContext, *Stack, int, int) ([]image.Rectangle, i
 	return &Stack{layout: layout, layoutSize: layoutSize}
 }
 
-func (s *Stack) Add(w Widget) (widgetId int) {
+func (s *Stack) Add(w Widget) (remove func() error) {
+	widgetId := s.add(w)
+	return func() error {
+		if i := slices.IndexFunc(s.children, func(x entry) bool {
+			return x.id == widgetId
+		}); i > -1 {
+			s.children = slices.Delete(s.children, i, i+1)
+			return nil
+		}
+		return fmt.Errorf("remove: %w", ErrNotAttached)
+	}
+}
+
+func (s *Stack) add(w Widget) (widgetId int) {
 	widgetId = nextId()
 	s.children = append(s.children, entry{sized: w, id: widgetId})
 	return widgetId
 }
 
-func (s *Stack) Remove(widgetId int) (n int) {
+func (s *Stack) remove(widgetId int) (n int) {
 	if widgetId < 0 {
 		return 0
 	}

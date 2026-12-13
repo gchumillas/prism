@@ -19,10 +19,10 @@ type App struct {
 	canvas   *layout.Canvas
 
 	// modal
-	backdropBtn *layout.Button[*ui.Rectangle]
-	panelBg     *ui.Rectangle
-	panelBgId   int
-	content     *appui.ToolSelectorDialog
+	backdropBtn   *layout.Button[*ui.Rectangle]
+	panelBg       *ui.Rectangle
+	panelBgRemove func() error
+	content       *appui.ToolSelectorDialog
 }
 
 func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) *App {
@@ -40,7 +40,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 		i := a.Image()
 		is := i.Bounds().Size()
 		cp := is.Sub(cs).Div(2)
-		a.panelBgId = a.canvas.Add(a.panelBg, cp.X, cp.Y)
+		a.panelBgRemove = a.canvas.Add(a.panelBg, cp.X, cp.Y)
 		_ = a.content.AttachToCanvas(a.canvas, cp.X, cp.Y)
 
 		_ = a.Refresh()
@@ -52,7 +52,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	backdropId := th.AddHandler(a.backdropBtn, func() {})
 	a.content = appui.NewToolSelectorDialog(a, func() {
 		_ = a.canvas.Detach(a.content)
-		a.canvas.Remove(a.panelBgId)
+		_ = a.panelBgRemove()
 		_ = a.canvas.Detach(a.backdropBtn)
 		_ = th.RemoveHandler(backdropId)
 		_ = a.Refresh()
