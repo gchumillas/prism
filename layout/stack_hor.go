@@ -47,9 +47,14 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
 				footprint := v.Footprint()
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
-				hasChanged := prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
+				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
 					childRegs := v.Render(pos.X, pos.Y)
+					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
+						x := &stx.prevChildStates[i]
+						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
+					}
+					prev.needsRepaint = false
 					prev.pos = pos
 					prev.typ = typ
 					prev.footprint = footprint

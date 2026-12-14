@@ -62,6 +62,5 @@ func (l *Label) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	pos := image.Pt(x, y)
 	d := &font.Drawer{Dst: l.canvas, Src: image.NewUniform(l.Color), Face: l.face, Dot: fixed.P(pos.X, pos.Y+l.ascent)}
 	d.DrawString(l.text)
-
 	return []image.Rectangle{{Min: pos, Max: pos.Add(l.Size())}}
 }

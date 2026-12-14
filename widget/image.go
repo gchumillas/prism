@@ -48,6 +48,5 @@ func (i *Image) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	pos := image.Pt(x, y)
 	size := i.Size()
 	draw.Draw(i.canvas, image.Rectangle{Min: pos, Max: pos.Add(size)}, i.img, i.img.Bounds().Min, draw.Over)
-	// TODO: add safe margin (affect others)
 	return []image.Rectangle{{Min: pos, Max: pos.Add(size)}}
 }

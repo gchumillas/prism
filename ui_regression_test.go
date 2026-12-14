@@ -58,6 +58,31 @@ func (sq *Square) Size() image.Point {
 	return image.Pt(sq.width, sq.width)
 }
 
+type BleedRect struct {
+	Rectangle
+	width, height, bleed int
+}
+
+func NewBleedRect(i *image.RGBA, width, height, bleed int, c color.Color) *BleedRect {
+	r := &BleedRect{width: width, height: height, bleed: bleed}
+	// internally it contains a rectangle larger than the widget's dimensions
+	// that is, the widget's content "overflows" on the sides
+	r.Rectangle = *NewRectangle(i, width+2*bleed, height+2*bleed, c)
+	return r
+}
+
+func (r *BleedRect) Render(x, y int) []image.Rectangle {
+	return r.Rectangle.Render(x-r.bleed, y-r.bleed)
+}
+
+func (r *BleedRect) Size() image.Point {
+	return image.Pt(r.width, r.height)
+}
+
+func (r *BleedRect) Footprint() []uint64 {
+	return r.Rectangle.Footprint()
+}
+
 // https://github.com/gchumillas/prism/issues/110
 func TestIssue110(t *testing.T) {
 	width := 50
@@ -601,5 +626,126 @@ func Test146(t *testing.T) {
 		cswRemove := c.Add(csw, 0, 0)
 		require.NoError(t, cswRemove())
 		require.ErrorIs(t, cswRemove(), layout.ErrNotAttached) // the widget was successfully removed
+	})
+}
+
+// https://github.com/gchumillas/prism/issues/238
+func TestIssue238(t *testing.T) {
+	t.Run("case 1", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+
+		// background and foreground rectangles
+		bgRec := NewRectangle(i, 100, 100, color.Black)
+		fgRec := NewRectangle(i, 100, 100, color.Black)
+
+		// both rectangles overlaps at (50, 50)-(100, 100)
+		c.Add(bgRec, 0, 0)
+		c.Add(fgRec, 50, 50)
+		c.Render()
+
+		// changes the background rectangle color
+		bgRec.fillColor = color.White
+		c.Render()
+
+		// the rectangle (55, 55) - (90, 90) is inside the foreground rectangle
+		// therefore it should be black
+		test.RectIsColor(t, i, 55, 55, 90, 90, color.Black)
+	})
+	t.Run("case 2", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+
+		// background and foreground rectangles
+		bgRec := NewRectangle(i, 100, 100, color.Black)
+		fgRec := NewRectangle(i, 100, 100, color.Black)
+
+		// both rectangles overlaps at (50, 50)-(100, 100)
+		c.Add(bgRec, 0, 0)
+		hs := layout.NewHStack()
+		hs.Add(fgRec)
+		c.Attach(hs, 50, 50)
+		c.Render()
+
+		// changes the background rectangle color
+		bgRec.fillColor = color.White
+		c.Render()
+
+		// the rectangle (55, 55) - (90, 90) is inside the foreground rectangle
+		// therefore it should be black
+		test.RectIsColor(t, i, 55, 55, 90, 90, color.Black)
+	})
+	t.Run("case 3", func(t *testing.T) {
+		img := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+
+		var cls []color.Color
+		var recs []*Rectangle
+		for i := range 3 {
+			cl := color.Gray{85 * uint8(i)}
+			rec := NewRectangle(img, 100, 100, cl)
+			c.Add(rec, 50*i, 50*i)
+			cls = append(cls, cl)
+			recs = append(recs, rec)
+		}
+		c.Render()
+
+		recs[0].fillColor = color.RGBA{R: 255, A: 255}
+		c.Render()
+
+		test.RectIsColor(t, img, 55, 55, 95, 95, cls[1])
+		test.RectIsColor(t, img, 105, 105, 145, 145, cls[2])
+	})
+	t.Run("case 4", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+
+		bigRec := NewRectangle(i, 150, 150, color.Gray{85})
+		rec1 := NewRectangle(i, 50, 50, color.Gray{170})
+		rec2 := NewRectangle(i, 50, 50, color.Gray{255})
+
+		c.Add(bigRec, 0, 0)
+		c.Add(rec1, 50, 50)
+		c.Add(rec2, 100, 100)
+		c.Render()
+
+		bigRec.fillColor = color.RGBA{255, 0, 0, 255}
+		rec1.fillColor = color.RGBA{0, 255, 0, 255}
+		c.Render()
+
+		// (105, 105) - (145, 145) is inside rec2
+		test.RectIsColor(t, i, 105, 105, 145, 145, color.Gray{255})
+	})
+	t.Run("case 5", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		hs := layout.NewVStack()
+
+		r0 := NewBleedRect(i, 100, 100, 50, color.Gray{85})
+		r1 := NewRectangle(i, 100, 100, color.Gray{170})
+		hs.Add(r0)
+		hs.Add(r1)
+		hs.Render(50, 50)
+
+		r0.fillColor = color.RGBA{R: 255, A: 255}
+		hs.Render(50, 50)
+
+		// (55, 155) - (95, 195) is inside r1
+		test.RectIsColor(t, i, 55, 155, 95, 195, color.Gray{170})
+	})
+	t.Run("case 6", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		hs := layout.NewHStack()
+
+		r0 := NewBleedRect(i, 100, 100, 50, color.Gray{85})
+		r1 := NewRectangle(i, 100, 100, color.Gray{170})
+		hs.Add(r0)
+		hs.Add(r1)
+		hs.Render(50, 50)
+
+		r0.fillColor = color.RGBA{R: 255, A: 255}
+		hs.Render(50, 50)
+
+		// (155, 55) - (195, 95) is inside r1
+		test.RectIsColor(t, i, 155, 55, 195, 95, color.Gray{170})
 	})
 }
