@@ -52,10 +52,11 @@ type entryWithPos struct {
 }
 
 type childState struct {
-	pos       image.Point
-	regs      []image.Rectangle
-	typ       reflect.Type
-	footprint []uint64
+	pos          image.Point
+	regs         []image.Rectangle
+	typ          reflect.Type
+	footprint    []uint64
+	needsRepaint bool
 }
 
 type stackContext struct {

@@ -81,3 +81,14 @@ func CombineRegions(regs []image.Rectangle) []image.Rectangle {
 	}
 	return result
 }
+
+func overlap(regs1, regs2 []image.Rectangle) bool {
+	for _, r1 := range regs1 {
+		for _, r2 := range regs2 {
+			if !r1.Intersect(r2).Empty() {
+				return true
+			}
+		}
+	}
+	return false
+}
