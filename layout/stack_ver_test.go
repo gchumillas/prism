@@ -39,6 +39,12 @@ func (r *Box) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	return []image.Rectangle{r.Rectangle}
 }
 
+func (r *Box) DirtyRegions(x, y int) (dirtyRegs []image.Rectangle) {
+	pos := image.Pt(x, y)
+	r.Rectangle = image.Rectangle{Min: pos, Max: pos.Add(r.Size())}
+	return []image.Rectangle{r.Rectangle}
+}
+
 func (r *Box) Size() image.Point {
 	return r.Rectangle.Size()
 }

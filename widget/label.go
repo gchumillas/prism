@@ -64,3 +64,8 @@ func (l *Label) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	d.DrawString(l.text)
 	return []image.Rectangle{{Min: pos, Max: pos.Add(l.Size())}}
 }
+
+func (l *Label) DirtyRegions(x, y int) []image.Rectangle {
+	pos := image.Pt(x, y)
+	return []image.Rectangle{{Min: pos, Max: pos.Add(l.Size())}}
+}

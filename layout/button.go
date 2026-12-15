@@ -16,6 +16,13 @@ func (bw *buttonWrapper[T]) Render(x, y int) []image.Rectangle {
 	return dirtyRegs
 }
 
+func (bw *buttonWrapper[T]) DirtyRegions(x, y int) []image.Rectangle {
+	dirtyRegs := bw.content.DirtyRegions(x, y)
+	pos := image.Pt(x, y)
+	bw.bounds = image.Rectangle{Min: pos, Max: pos.Add(bw.Size())}
+	return dirtyRegs
+}
+
 func (bw *buttonWrapper[T]) Size() image.Point {
 	return bw.content.Size()
 }

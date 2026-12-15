@@ -70,6 +70,27 @@ func (t *Text) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	}}
 }
 
+func (t *Text) DirtyRegions(x, y int) []image.Rectangle {
+	pos := image.Pt(x, y)
+	face, err := opentype.NewFace(uiFont, &opentype.FaceOptions{
+		Size:    t.fontSize,
+		DPI:     defaultDPI,
+		Hinting: font.HintingFull,
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	m := face.Metrics()
+	lineh := m.Height.Ceil()
+	lines := splitIntoLines(face, t.text, t.width)
+
+	return []image.Rectangle{{
+		Min: pos,
+		Max: pos.Add(image.Pt(t.width, lineh*len(lines))),
+	}}
+}
+
 func (t *Text) Size() image.Point {
 	face, err := opentype.NewFace(uiFont, &opentype.FaceOptions{
 		Size:    t.fontSize,
