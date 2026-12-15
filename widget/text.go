@@ -40,7 +40,7 @@ func (t *Text) Footprint() []uint64 {
 	return []uint64{math.Float64bits(t.fontSize), uint64(c), uint64(t.width), maphash.String(seed, t.text)}
 }
 
-func (t *Text) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (t *Text) Render(x, y int) {
 	pos := image.Pt(x, y)
 	face, err := opentype.NewFace(uiFont, &opentype.FaceOptions{
 		Size:    t.fontSize,
@@ -63,11 +63,6 @@ func (t *Text) Render(x, y int) (dirtyRegs []image.Rectangle) {
 		d.DrawString(line)
 		h += lineh
 	}
-
-	return []image.Rectangle{{
-		Min: pos,
-		Max: pos.Add(image.Pt(t.width, lineh*len(lines))),
-	}}
 }
 
 func (t *Text) DirtyRegions(x, y int) []image.Rectangle {
