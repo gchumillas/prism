@@ -9,6 +9,7 @@ import (
 	"image/draw"
 	"testing"
 
+	// TODO: remove this library
 	"github.com/fogleman/gg"
 	"github.com/gchumillas/prism/internal/test"
 	"github.com/gchumillas/prism/layout"
@@ -36,7 +37,7 @@ func (sq *Square) Footprint() []uint64 {
 	return []uint64{h.Sum64()}
 }
 
-func (sq *Square) Render(x, y int) []image.Rectangle {
+func (sq *Square) Render(x, y int) {
 	sq.ctx.SetColor(color.White)
 	sq.ctx.SetLineWidth(float64(sq.bSize))
 	sq.ctx.DrawLine(float64(x), float64(y), float64(x+sq.width), float64(y))
@@ -44,14 +45,6 @@ func (sq *Square) Render(x, y int) []image.Rectangle {
 	sq.ctx.DrawLine(float64(x), float64(y), float64(x), float64(y+sq.width))
 	sq.ctx.DrawLine(float64(x+sq.width), float64(y), float64(x+sq.width), float64(y+sq.width))
 	sq.ctx.Stroke()
-
-	safeMargin := sq.bSize/2 + 1
-	dirtyReg := image.Rectangle{
-		Min: image.Pt(x-safeMargin, y-safeMargin),
-		Max: image.Pt(x+sq.width+safeMargin, y+sq.width+safeMargin),
-	}
-
-	return []image.Rectangle{dirtyReg}
 }
 
 func (sq *Square) DirtyRegions(x, y int) []image.Rectangle {
@@ -80,8 +73,12 @@ func NewBleedRect(i *image.RGBA, width, height, bleed int, c color.Color) *Bleed
 	return r
 }
 
-func (r *BleedRect) Render(x, y int) []image.Rectangle {
-	return r.Rectangle.Render(x-r.bleed, y-r.bleed)
+func (r *BleedRect) Render(x, y int) {
+	r.Rectangle.Render(x-r.bleed, y-r.bleed)
+}
+
+func (r *BleedRect) DirtyRegions(x, y int) []image.Rectangle {
+	return r.Rectangle.DirtyRegions(x-r.bleed, y-r.bleed)
 }
 
 func (r *BleedRect) Size() image.Point {
@@ -616,7 +613,7 @@ func TestPull220(t *testing.T) {
 
 type UncomparableWidget []int // slices are not comparable
 
-func (csw UncomparableWidget) Render(x, y int) []image.Rectangle       { return nil }
+func (csw UncomparableWidget) Render(x, y int)                         {}
 func (csw UncomparableWidget) DirtyRegions(x, y int) []image.Rectangle { return nil }
 func (csw UncomparableWidget) Size() image.Point                       { return image.Point{} }
 func (csw UncomparableWidget) Footprint() []uint64                     { return nil }

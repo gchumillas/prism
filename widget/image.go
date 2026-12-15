@@ -44,11 +44,10 @@ func (i *Image) Footprint() []uint64 {
 	return []uint64{i.id}
 }
 
-func (i *Image) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (i *Image) Render(x, y int) {
 	pos := image.Pt(x, y)
 	size := i.Size()
 	draw.Draw(i.canvas, image.Rectangle{Min: pos, Max: pos.Add(size)}, i.img, i.img.Bounds().Min, draw.Over)
-	return []image.Rectangle{{Min: pos, Max: pos.Add(size)}}
 }
 
 func (i *Image) DirtyRegions(x, y int) []image.Rectangle {

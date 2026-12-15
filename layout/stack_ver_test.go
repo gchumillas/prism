@@ -32,11 +32,10 @@ func (r *Box) Footprint() []uint64 {
 	return []uint64{uint64(r.Dx()), uint64(r.Dy()), maphash.Comparable(seed, r.color)}
 }
 
-func (r *Box) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (r *Box) Render(x, y int) {
 	pos := image.Pt(x, y)
 	r.Rectangle = image.Rectangle{Min: pos, Max: pos.Add(r.Size())}
 	draw.Draw(r.canvas, r.Rectangle, image.NewUniform(r.color), image.Pt(0, 0), draw.Src)
-	return []image.Rectangle{r.Rectangle}
 }
 
 func (r *Box) DirtyRegions(x, y int) (dirtyRegs []image.Rectangle) {

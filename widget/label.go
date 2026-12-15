@@ -58,11 +58,10 @@ func (l *Label) Footprint() []uint64 {
 	return []uint64{math.Float64bits(l.fontSize), uint64(c), maphash.String(seed, l.text)}
 }
 
-func (l *Label) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (l *Label) Render(x, y int) {
 	pos := image.Pt(x, y)
 	d := &font.Drawer{Dst: l.canvas, Src: image.NewUniform(l.Color), Face: l.face, Dot: fixed.P(pos.X, pos.Y+l.ascent)}
 	d.DrawString(l.text)
-	return []image.Rectangle{{Min: pos, Max: pos.Add(l.Size())}}
 }
 
 func (l *Label) DirtyRegions(x, y int) []image.Rectangle {

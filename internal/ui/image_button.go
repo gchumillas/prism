@@ -38,8 +38,8 @@ func (ib *ImageButtonContent) Footprint() []uint64 {
 	return ib.img.Footprint()
 }
 
-func (ib *ImageButtonContent) Render(x, y int) (dirtyRegs []image.Rectangle) {
-	return ib.img.Render(x+imgBtnPad.X, y+imgBtnPad.Y)
+func (ib *ImageButtonContent) Render(x, y int) {
+	ib.img.Render(x+imgBtnPad.X, y+imgBtnPad.Y)
 }
 
 func (ib *ImageButtonContent) DirtyRegions(x, y int) (dirtyRegs []image.Rectangle) {
