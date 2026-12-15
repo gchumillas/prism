@@ -47,6 +47,6 @@ func (i *Image) Footprint() []uint64 {
 func (i *Image) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	pos := image.Pt(x, y)
 	size := i.Size()
-	draw.Draw(i.canvas, image.Rectangle{Min: pos, Max: pos.Add(size)}, i.img, i.img.Bounds().Min, draw.Over)
+	draw.Draw(i.canvas, image.Rectangle{Min: pos, Max: pos.Add(size)}, i.img, i.img.Bounds().Min, draw.Src)
 	return []image.Rectangle{{Min: pos, Max: pos.Add(size)}}
 }

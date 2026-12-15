@@ -48,12 +48,12 @@ func (r *Rectangle) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	rec := image.Rectangle{Min: pos, Max: pos.Add(r.Size())}
 	x0, y0, x1, y1 := rec.Min.X, rec.Min.Y, rec.Max.X, rec.Max.Y
 	src := image.NewUniform(r.StrokeColor)
-	draw.Draw(r.canvas, image.Rect(x0, y0, x1, y1), image.NewUniform(r.FillColor), image.Point{}, draw.Over)
-	draw.Draw(r.canvas, image.Rect(x0+lw, y0, x1, y0+lw), src, image.Point{}, draw.Over)
-	draw.Draw(r.canvas, image.Rect(x1, y0+lw, x1-lw, y1), src, image.Point{}, draw.Over)
-	draw.Draw(r.canvas, image.Rect(x1-lw, y1, x0, y1-lw), src, image.Point{}, draw.Over)
-	draw.Draw(r.canvas, image.Rect(x1-lw, y1, x0, y1-lw), src, image.Point{}, draw.Over)
-	draw.Draw(r.canvas, image.Rect(x0, y1-lw, x0+lw, y0), src, image.Point{}, draw.Over)
+	draw.Draw(r.canvas, image.Rect(x0, y0, x1, y1), image.NewUniform(r.FillColor), image.Point{}, draw.Src)
+	draw.Draw(r.canvas, image.Rect(x0+lw, y0, x1, y0+lw), src, image.Point{}, draw.Src)
+	draw.Draw(r.canvas, image.Rect(x1, y0+lw, x1-lw, y1), src, image.Point{}, draw.Src)
+	draw.Draw(r.canvas, image.Rect(x1-lw, y1, x0, y1-lw), src, image.Point{}, draw.Src)
+	draw.Draw(r.canvas, image.Rect(x1-lw, y1, x0, y1-lw), src, image.Point{}, draw.Src)
+	draw.Draw(r.canvas, image.Rect(x0, y1-lw, x0+lw, y0), src, image.Point{}, draw.Src)
 	return []image.Rectangle{rec}
 }
 
