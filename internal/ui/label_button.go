@@ -39,6 +39,12 @@ func (lbw *LabelButtonContent) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	return append(dirtyRegs, lbw.label.Render(x+labelBtnPad.X, y+labelBtnPad.Y)...)
 }
 
+func (lbw *LabelButtonContent) DirtyRegions(x, y int) (dirtyRegs []image.Rectangle) {
+	lbw.bg.width = lbw.Size().X
+	dirtyRegs = lbw.bg.DirtyRegions(x, y)
+	return append(dirtyRegs, lbw.label.DirtyRegions(x+labelBtnPad.X, y+labelBtnPad.Y)...)
+}
+
 func (lbw *LabelButtonContent) Size() image.Point {
 	size := lbw.size
 	size.X = max(lbw.Width, lbw.size.X)

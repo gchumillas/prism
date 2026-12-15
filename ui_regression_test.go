@@ -54,6 +54,15 @@ func (sq *Square) Render(x, y int) []image.Rectangle {
 	return []image.Rectangle{dirtyReg}
 }
 
+func (sq *Square) DirtyRegions(x, y int) []image.Rectangle {
+	safeMargin := sq.bSize/2 + 1
+	dirtyReg := image.Rectangle{
+		Min: image.Pt(x-safeMargin, y-safeMargin),
+		Max: image.Pt(x+sq.width+safeMargin, y+sq.width+safeMargin),
+	}
+	return []image.Rectangle{dirtyReg}
+}
+
 func (sq *Square) Size() image.Point {
 	return image.Pt(sq.width, sq.width)
 }
@@ -607,9 +616,10 @@ func TestPull220(t *testing.T) {
 
 type UncomparableWidget []int // slices are not comparable
 
-func (csw UncomparableWidget) Render(x, y int) []image.Rectangle { return nil }
-func (csw UncomparableWidget) Size() image.Point                 { return image.Point{} }
-func (csw UncomparableWidget) Footprint() []uint64               { return nil }
+func (csw UncomparableWidget) Render(x, y int) []image.Rectangle       { return nil }
+func (csw UncomparableWidget) DirtyRegions(x, y int) []image.Rectangle { return nil }
+func (csw UncomparableWidget) Size() image.Point                       { return image.Point{} }
+func (csw UncomparableWidget) Footprint() []uint64                     { return nil }
 
 // https://github.com/gchumillas/prism/issues/146
 func Test146(t *testing.T) {

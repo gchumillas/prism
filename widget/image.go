@@ -50,3 +50,9 @@ func (i *Image) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	draw.Draw(i.canvas, image.Rectangle{Min: pos, Max: pos.Add(size)}, i.img, i.img.Bounds().Min, draw.Over)
 	return []image.Rectangle{{Min: pos, Max: pos.Add(size)}}
 }
+
+func (i *Image) DirtyRegions(x, y int) []image.Rectangle {
+	pos := image.Pt(x, y)
+	size := i.Size()
+	return []image.Rectangle{{Min: pos, Max: pos.Add(size)}}
+}

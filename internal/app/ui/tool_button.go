@@ -90,6 +90,16 @@ func (tbc *toolButtonContent) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	return layout.CombineRegions(dirtyRegs)
 }
 
+func (tbc *toolButtonContent) DirtyRegions(x, y int) (dirtyRegs []image.Rectangle) {
+	tbc.border.StrokeColor = color.Transparent
+	if tbc.Outlined {
+		tbc.border.StrokeColor = color.Black
+	}
+	dirtyRegs = tbc.border.DirtyRegions(x, y)
+	dirtyRegs = append(dirtyRegs, tbc.img.Render(x+pad.X, y+pad.Y)...)
+	return layout.CombineRegions(dirtyRegs)
+}
+
 func (tbc *toolButtonContent) Size() image.Point {
 	return tbc.size
 }

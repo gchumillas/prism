@@ -16,6 +16,7 @@ var (
 )
 
 type Widget interface {
+	DirtyRegions(x, y int) []image.Rectangle
 	Render(x, y int) (dirtyRegs []image.Rectangle)
 	Size() image.Point
 	Footprint() []uint64
