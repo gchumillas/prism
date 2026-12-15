@@ -128,7 +128,8 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
 				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
-					childRegs := v.Render(pos.X, pos.Y)
+					childRegs := v.DirtyRegions(pos.X, pos.Y)
+					v.Render(pos.X, pos.Y)
 					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
 						x := &stx.prevChildStates[i]
 						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
@@ -142,7 +143,8 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 					prev.regs = childRegs
 				}
 			} else {
-				childRegs := v.Render(pos.X, pos.Y)
+				childRegs := v.DirtyRegions(pos.X, pos.Y)
+				v.Render(pos.X, pos.Y)
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,
 					typ:       typ,

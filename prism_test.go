@@ -33,7 +33,7 @@ func (r *Rectangle) Footprint() []uint64 {
 	return []uint64{uint64(r.width), uint64(r.height), uint64(red), uint64(green), uint64(blue), uint64(alpha)}
 }
 
-func (r *Rectangle) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (r *Rectangle) Render(x, y int) {
 	pos := image.Pt(x, y)
 	rec := image.Rectangle{Min: pos, Max: pos.Add(r.Size())}
 	r.canvas.DrawRectangle(
@@ -42,7 +42,6 @@ func (r *Rectangle) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	)
 	r.canvas.SetColor(r.fillColor)
 	r.canvas.Fill()
-	return []image.Rectangle{rec}
 }
 
 func (r *Rectangle) DirtyRegions(x, y int) (dirtyRegs []image.Rectangle) {

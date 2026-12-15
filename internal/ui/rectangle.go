@@ -38,9 +38,9 @@ func (r *Rectangle) Footprint() []uint64 {
 	}
 }
 
-func (r *Rectangle) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (r *Rectangle) Render(x, y int) {
 	if isTransparent(r.FillColor) && isTransparent(r.StrokeColor) {
-		return nil
+		return
 	}
 
 	pos := image.Pt(x, y)
@@ -54,7 +54,6 @@ func (r *Rectangle) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	draw.Draw(r.canvas, image.Rect(x1-lw, y1, x0, y1-lw), src, image.Point{}, draw.Over)
 	draw.Draw(r.canvas, image.Rect(x1-lw, y1, x0, y1-lw), src, image.Point{}, draw.Over)
 	draw.Draw(r.canvas, image.Rect(x0, y1-lw, x0+lw, y0), src, image.Point{}, draw.Over)
-	return []image.Rectangle{rec}
 }
 
 func (r *Rectangle) DirtyRegions(x, y int) []image.Rectangle {

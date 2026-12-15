@@ -33,10 +33,10 @@ func (lbw *LabelButtonContent) Footprint() []uint64 {
 	return append([]uint64{uint64(lbw.Width)}, lbw.label.Footprint()...)
 }
 
-func (lbw *LabelButtonContent) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (lbw *LabelButtonContent) Render(x, y int) {
 	lbw.bg.width = lbw.Size().X
-	dirtyRegs = lbw.bg.Render(x, y)
-	return append(dirtyRegs, lbw.label.Render(x+labelBtnPad.X, y+labelBtnPad.Y)...)
+	lbw.bg.Render(x, y)
+	lbw.label.Render(x+labelBtnPad.X, y+labelBtnPad.Y)
 }
 
 func (lbw *LabelButtonContent) DirtyRegions(x, y int) (dirtyRegs []image.Rectangle) {
