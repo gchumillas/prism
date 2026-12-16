@@ -18,16 +18,16 @@ func NewCanvas() *Canvas {
 	return &Canvas{}
 }
 
-func (c *Canvas) Add(w Widget, x, y int) (remove func() error) {
+func (c *Canvas) Add(w Widget, x, y int) (remove func() bool) {
 	widgetId := c.add(w, x, y)
-	return func() error {
+	return func() bool {
 		if i := slices.IndexFunc(c.children, func(x entryWithPos) bool {
 			return x.id == widgetId
 		}); i > -1 {
 			c.children = slices.Delete(c.children, i, i+1)
-			return nil
+			return true
 		}
-		return fmt.Errorf("remove: %w", ErrNotAttached)
+		return false
 	}
 }
 
