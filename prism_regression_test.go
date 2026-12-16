@@ -602,14 +602,12 @@ func TestPull220(t *testing.T) {
 		t.Run("HStack panics when attaching a Canvas", func(t *testing.T) {
 			hs := layout.NewHStack()
 			c := layout.NewCanvas()
-			_, err := hs.Attach(c)
-			require.Error(t, err)
+			require.Panics(t, func() { _, _ = hs.Attach(c) })
 		})
 		t.Run("VStack panics when attaching a Canvas", func(t *testing.T) {
 			hs := layout.NewVStack()
 			c := layout.NewCanvas()
-			_, err := hs.Attach(c)
-			require.Error(t, err)
+			require.Panics(t, func() { _, _ = hs.Attach(c) })
 		})
 		t.Run("Canvas can attach both HStack and VStack", func(t *testing.T) {
 			c := layout.NewCanvas()
