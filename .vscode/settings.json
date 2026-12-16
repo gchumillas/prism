@@ -1,5 +1,7 @@
 {
   "go.testTimeout": "5s",
   "go.buildTags": "mage,regression,issues,eink",
-  "go.testFlags": ["-benchtime=1s", "-v"]
+  "go.testFlags": ["-benchtime=1s", "-v"],
+  "go.lintTool": "golangci-lint",
+  "go.lintOnSave": "workspace"
 }
