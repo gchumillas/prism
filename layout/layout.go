@@ -29,8 +29,8 @@ type layout interface {
 type attacher interface {
 	attachToCanvas(parent *Canvas, x, y int) error
 	attachToStack(parent *Stack) error
-	detachFromCanvas(parent *Canvas) error
-	detachFromStack(parent *Stack) error
+	detachFromCanvas(parent *Canvas) bool
+	detachFromStack(parent *Stack) bool
 }
 
 type button interface {

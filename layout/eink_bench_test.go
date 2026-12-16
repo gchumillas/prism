@@ -21,7 +21,7 @@ func BenchmarkStack_Render(b *testing.B) {
 
 	// re-attach the button and verify that the area occupied by it does not need to be refreshed,
 	// since it is the same button in the same position
-	_ = btnDetach()
+	btnDetach()
 	btnDetach, _ = hs.Attach(btn)
 	regs = hs.Render(0, 0)
 	require.Empty(b, regs)
@@ -29,7 +29,7 @@ func BenchmarkStack_Render(b *testing.B) {
 	// even if the area occupied by the button does not need to be refreshed,
 	// the `Render()` method might still repaint it, which is unnecessary
 	for b.Loop() {
-		_ = btnDetach()
+		btnDetach()
 		btnDetach, _ = hs.Attach(btn)
 		hs.Render(0, 0)
 	}

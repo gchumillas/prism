@@ -107,7 +107,7 @@ func TestIssue110(t *testing.T) {
 	hs.Render(x0, y0)
 
 	// remove the internal stack, render and clear "dirty regions"
-	_ = hs1Detach()
+	hs1Detach()
 	dirtyRegs := hs.Render(x0, y0)
 	for _, reg := range dirtyRegs {
 		draw.Draw(c, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
@@ -120,7 +120,7 @@ func TestIssue110(t *testing.T) {
 	test.RectIsColor(t, c, x0+10, y0+10, x1-10, y1-10, color.White) // has been rendered correctly
 
 	// remove the internal stack again, repaint and clear "dirty regions"
-	_ = hs1Detach()
+	hs1Detach()
 	dirtyRegs = hs.Render(x0, y0)
 	for _, reg := range dirtyRegs {
 		draw.Draw(c, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
@@ -217,7 +217,7 @@ func TestIssue113(t *testing.T) {
 	}, regs)
 
 	// The inner HStack is detached. prev.regs is cleared, and contains only B.
-	_ = hs2Detach()
+	hs2Detach()
 	regs = hs1.Render(0, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(0, 0, 50, 50),
@@ -288,7 +288,7 @@ func TestPull120(t *testing.T) {
 		image.Rect(0, 0, 50, 50),
 	}, regs)
 
-	_ = hs1Detach()
+	hs1Detach()
 	regs = hs.Render(0, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(0, 0, 50, 50),
@@ -313,7 +313,7 @@ func TestIssue124(t *testing.T) {
 			image.Rect(0, 0, 100, 100),
 		}, regs)
 
-		_ = vs1Detach()
+		vs1Detach()
 		_, err := vs.Attach(vs2)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
@@ -333,7 +333,7 @@ func TestIssue124(t *testing.T) {
 			image.Rect(0, 0, 100, 100),
 		}, regs)
 
-		_ = hs1Detach()
+		hs1Detach()
 		_, err := hs.Attach(hs2)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
@@ -351,7 +351,7 @@ func TestIssue124(t *testing.T) {
 			image.Rect(0, 0, 100, 100),
 		}, regs)
 
-		_ = btnDetach()
+		btnDetach()
 		_, err := vs.Attach(vs2)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
@@ -370,7 +370,7 @@ func TestIssue124(t *testing.T) {
 			image.Rect(0, 0, 100, 100),
 		}, regs)
 
-		_ = btnDetach()
+		btnDetach()
 		_, err := vs.Attach(vs2, 0, 0)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
@@ -393,7 +393,7 @@ func TestIssue126(t *testing.T) {
 		_, _ = hs.Attach(hs2)
 
 		hs.Render(0, 0)
-		_ = hs1Detach()
+		hs1Detach()
 		regs := hs.Render(0, 0)
 		// only the missing square needs to be refreshed
 		require.Equal(t, []image.Rectangle{
@@ -442,7 +442,7 @@ func TestIssue126(t *testing.T) {
 			image.Rect(0, 0, 100, 50),
 		}, regs)
 
-		_ = st1Detach()
+		st1Detach()
 		regs = st.Render(0, 0)
 		// should return the joint shadow of st1 and st2,
 		// since they contain squares of different colors
@@ -782,7 +782,7 @@ func TestPull245(t *testing.T) {
 		require.NoError(t, err)
 		hs.Render(0, 0)
 
-		require.NoError(t, detach())
+		detach()
 		hs1.Render(50, 0) // necessary to save a modification history
 		require.NoError(t, remove())
 		require.Equal(t, []image.Rectangle{
@@ -799,7 +799,7 @@ func TestPull245(t *testing.T) {
 		require.NoError(t, err)
 		vs.Render(0, 0)
 
-		require.NoError(t, detach())
+		detach()
 		vs1.Render(0, 50) // necessary to save a modification history
 		require.NoError(t, remove())
 		require.Equal(t, []image.Rectangle{
