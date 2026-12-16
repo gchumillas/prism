@@ -79,6 +79,9 @@ func (c *Canvas) detachFromStack(parent *Stack) error {
 }
 
 func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
+	if c.attached {
+		panic("layout: attached; render root parent instead")
+	}
 	stx := &stackContext{prevChildStates: c.prevChildStates}
 	dirtyRegs = c.layout(stx)
 
@@ -108,7 +111,6 @@ func (c *Canvas) Size() image.Point {
 }
 
 func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
-	childStatesStartIdx := stx.prevChildStatesIdx
 	for _, child := range c.children {
 		pos := child.pos
 		switch v := child.sizer.(type) {
@@ -158,8 +160,6 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 			panic("unsupported type")
 		}
 	}
-	c.prevChildStates = slices.Clone(stx.prevChildStates[childStatesStartIdx:stx.prevChildStatesIdx])
-	c.outdated = false
 	return
 }
 

@@ -25,7 +25,6 @@ func horizontalLayoutSize(st *Stack) (size image.Point) {
 }
 
 func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.Rectangle, size image.Point) {
-	childStatesStartIdx := stx.prevChildStatesIdx
 	size.X = st.PaddingX
 	for i, child := range st.children {
 		if i > 0 {
@@ -81,7 +80,6 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 	}
 	size.X += st.PaddingX
 	size.Y += 2 * st.PaddingY
-	st.prevChildStates = slices.Clone(stx.prevChildStates[childStatesStartIdx:stx.prevChildStatesIdx])
 	st.outdated = false
 	return
 }
