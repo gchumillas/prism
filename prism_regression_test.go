@@ -560,26 +560,39 @@ func TestPull132(t *testing.T) {
 
 // https://github.com/gchumillas/prism/issues/130
 func TestIssue130(t *testing.T) {
-	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	hs := layout.NewHStack()
-	hs1 := layout.NewHStack()
-	previous := NewRectangle(c, 50, 50, color.Gray{Y: 100})
-	removed := NewRectangle(c, 50, 50, color.Black)
-	hs.Add(previous)
-	removedRemove := hs1.Add(removed)
-	hs.Attach(hs1)
-	hs.Render(0, 0)
+	t.Run("case 1", func(t *testing.T) {
+		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		hs := layout.NewHStack()
+		hs1 := layout.NewHStack()
+		previous := NewRectangle(c, 50, 50, color.Gray{Y: 100})
+		removed := NewRectangle(c, 50, 50, color.Black)
+		hs.Add(previous)
+		removedRemove := hs1.Add(removed)
+		hs.Attach(hs1)
+		hs.Render(0, 0)
 
-	removedRemove()
-	regs := hs1.Render(50, 0)
-	require.Equal(t, []image.Rectangle{
-		image.Rect(50, 0, 100, 50),
-	}, regs)
+		removedRemove()
+		require.Panics(t, func() { hs1.Render(50, 0) })
 
-	regs = hs.Render(0, 0)
-	require.Equal(t, []image.Rectangle{
-		image.Rect(50, 0, 100, 50),
-	}, regs)
+		regs := hs.Render(0, 0)
+		require.Equal(t, []image.Rectangle{
+			image.Rect(50, 0, 100, 50),
+		}, regs)
+	})
+	t.Run("case 2", func(t *testing.T) {
+		c := layout.NewCanvas()
+		c1 := layout.NewCanvas()
+		_, err := c.Attach(c1, 0, 0)
+		require.NoError(t, err)
+		require.Panics(t, func() { c1.Render() })
+	})
+	t.Run("case 3", func(t *testing.T) {
+		vs := layout.NewVStack()
+		vs1 := layout.NewVStack()
+		_, err := vs.Attach(vs1)
+		require.NoError(t, err)
+		require.Panics(t, func() { vs1.Render(0, 0) })
+	})
 }
 
 // https://github.com/gchumillas/prism/pull/220
@@ -754,5 +767,43 @@ func TestIssue238(t *testing.T) {
 
 		// (155, 55) - (195, 95) is inside r1
 		test.RectIsColor(t, i, 155, 55, 195, 95, color.Gray{170})
+	})
+}
+
+// https://github.com/gchumillas/prism/pull/245#pullrequestreview-6368033502
+func TestPull245(t *testing.T) {
+	t.Run("horizontal", func(t *testing.T) {
+		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		hs := layout.NewHStack()
+		hs1 := layout.NewHStack()
+		hs.Add(NewRectangle(c, 50, 50, color.Gray{Y: 100}))
+		remove := hs1.Add(NewRectangle(c, 50, 50, color.Black))
+		detach, err := hs.Attach(hs1)
+		require.NoError(t, err)
+		hs.Render(0, 0)
+
+		require.NoError(t, detach())
+		hs1.Render(50, 0) // necessary to save a modification history
+		require.NoError(t, remove())
+		require.Equal(t, []image.Rectangle{
+			image.Rect(50, 0, 100, 50),
+		}, hs1.Render(50, 0))
+	})
+	t.Run("vertical", func(t *testing.T) {
+		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		vs := layout.NewVStack()
+		vs1 := layout.NewVStack()
+		vs.Add(NewRectangle(c, 50, 50, color.Gray{Y: 100}))
+		remove := vs1.Add(NewRectangle(c, 50, 50, color.Black))
+		detach, err := vs.Attach(vs1)
+		require.NoError(t, err)
+		vs.Render(0, 0)
+
+		require.NoError(t, detach())
+		vs1.Render(0, 50) // necessary to save a modification history
+		require.NoError(t, remove())
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 50, 50, 100),
+		}, vs1.Render(0, 50))
 	})
 }
