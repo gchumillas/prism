@@ -61,13 +61,13 @@ func (b *Button[T]) attachToStack(parent *Stack) error {
 	return nil
 }
 
-func (b *Button[T]) detachFromStack(parent *Stack) error {
+func (b *Button[T]) detachFromStack(parent *Stack) bool {
 	if parent.remove(b.wrapperId) > 0 {
 		parent.outdated = true
 		b.wrapper = nil
-		return nil
+		return true
 	}
-	return ErrNotAttached
+	return false
 }
 
 func (b *Button[T]) attachToCanvas(parent *Canvas, x, y int) error {
@@ -79,11 +79,11 @@ func (b *Button[T]) attachToCanvas(parent *Canvas, x, y int) error {
 	return nil
 }
 
-func (b *Button[T]) detachFromCanvas(parent *Canvas) error {
+func (b *Button[T]) detachFromCanvas(parent *Canvas) bool {
 	if parent.remove(b.wrapperId) > 0 {
 		parent.outdated = true
 		b.wrapper = nil
-		return nil
+		return true
 	}
-	return ErrNotAttached
+	return false
 }

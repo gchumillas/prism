@@ -13,8 +13,8 @@ func TestHStack_DetachFromStack(t *testing.T) {
 	vs := layout.NewVStack()
 	hs := layout.NewHStack()
 	hsDetach, _ := vs.Attach(hs)
-	require.NoError(t, hsDetach())
-	require.ErrorIs(t, hsDetach(), layout.ErrNotAttached)
+	require.True(t, hsDetach())
+	require.False(t, hsDetach())
 }
 
 func TestHStack_Render(t *testing.T) {
@@ -243,7 +243,7 @@ func TestHStack_Render(t *testing.T) {
 
 		// btn2 is no longer clickable at position p
 		// because removing btn1 shifts btn2 upward
-		_ = btn1Detach()
+		btn1Detach()
 		hs.Render(0, 0)
 		require.False(t, btn2.Contains(p.X, p.Y))
 	})

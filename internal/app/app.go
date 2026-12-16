@@ -20,11 +20,11 @@ type App struct {
 
 	// modal
 	backdropBtn       *layout.Button[*ui.Rectangle]
-	backdropBtnDetach func() error
+	backdropBtnDetach func() bool
 	panelBg           *ui.Rectangle
 	panelBgRemove     func() error
 	content           *appui.ToolSelectorDialog
-	contentDetach     func() error
+	contentDetach     func() bool
 }
 
 func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) *App {
@@ -53,9 +53,9 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	a.backdropBtn = layout.NewButton(ui.NewRectangle(i, is.X, is.Y))
 	backdropId := th.AddHandler(a.backdropBtn, func() {})
 	a.content = appui.NewToolSelectorDialog(a, func() {
-		_ = a.contentDetach()
+		a.contentDetach()
 		_ = a.panelBgRemove()
-		_ = a.backdropBtnDetach()
+		a.backdropBtnDetach()
 		_ = th.RemoveHandler(backdropId)
 		_ = a.Refresh()
 	})

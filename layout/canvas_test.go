@@ -109,8 +109,8 @@ func TestCanvas_DetachFromCanvas(t *testing.T) {
 
 	c2Detach, err := c1.Attach(c2, 0, 0)
 	require.NoError(t, err)
-	require.NoError(t, c2Detach())
-	require.ErrorIs(t, c2Detach(), layout.ErrNotAttached)
+	require.True(t, c2Detach())
+	require.False(t, c2Detach())
 }
 
 func TestCanvas_Add(t *testing.T) {
