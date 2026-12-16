@@ -75,7 +75,7 @@ func (c *Canvas) detachFromCanvas(parent *Canvas) bool {
 }
 
 func (c *Canvas) detachFromStack(parent *Stack) bool {
-	panic(fmt.Errorf("canvas: %w", ErrNotStackable))
+	return false
 }
 
 func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
@@ -183,7 +183,7 @@ func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
 }
 
 func (c *Canvas) attachToStack(parent *Stack) error {
-	return fmt.Errorf("canvas: %w", ErrNotStackable)
+	panic("layout: canvas cannot be stacked")
 }
 
 func (c *Canvas) hasDescendant(p layout) bool {
