@@ -44,7 +44,7 @@ func TestLoadImageButton(t *testing.T) {
 		btn, err := appui.LoadImageButtonFromPNG(c, bytes.NewReader(dat))
 		require.NoError(t, err)
 		_, _ = vs.Attach(btn)
-		vs.Render(100, 50)
+		_, _ = vs.Render(100, 50)
 
 		require.False(t, btn.Contains(0, 0))   // outside
 		require.True(t, btn.Contains(100, 50)) // inside (left-top corner)

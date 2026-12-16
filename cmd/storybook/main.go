@@ -34,7 +34,7 @@ func (sb *Storybook) Run() error {
 }
 
 func (sb *Storybook) Render() {
-	sb.vs.Render(100, 200)
+	_, _ = sb.vs.Render(100, 200)
 }
 
 func (sb *Storybook) refresh() error {

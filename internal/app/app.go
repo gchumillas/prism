@@ -80,6 +80,7 @@ func (a *App) clearPage() {
 
 func (a *App) Refresh() error {
 	a.clearPage()
-	dirtyRegs := layout.CombineRegions(a.canvas.Render())
+	regs, _ := a.canvas.Render()
+	dirtyRegs := layout.CombineRegions(regs)
 	return a.display.Refresh(dirtyRegs)
 }

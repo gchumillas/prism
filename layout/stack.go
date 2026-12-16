@@ -84,9 +84,10 @@ func (s *Stack) detachFromCanvas(parent *Canvas) error {
 	return ErrNotAttached
 }
 
-func (s *Stack) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (s *Stack) Render(x, y int) (dirtyRegs []image.Rectangle, err error) {
 	if s.attached {
-		panic("layout: attached; render root parent instead")
+		err = fmt.Errorf("layout: %w; render parent instead", ErrAlreadyAttached)
+		return
 	}
 	stx := &stackContext{prevChildStates: s.prevChildStates}
 	dirtyRegs, _ = s.layout(stx, s, x, y)

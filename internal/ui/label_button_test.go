@@ -24,7 +24,7 @@ func TestLabelButton(t *testing.T) {
 		vs := layout.NewVStack()
 		btn := appui.NewLabelButton(c, "Click me!", 10)
 		_, _ = vs.Attach(btn)
-		vs.Render(100, 50)
+		_, _ = vs.Render(100, 50)
 
 		require.False(t, btn.Contains(0, 0))   // outside
 		require.True(t, btn.Contains(100, 50)) // inside (left-top corner)

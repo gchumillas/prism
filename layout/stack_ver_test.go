@@ -70,7 +70,7 @@ func TestVStack_AddButton(t *testing.T) {
 		vs := layout.NewVStack()
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_, _ = vs.Attach(btn)
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 25))
 	})
 
@@ -79,8 +79,8 @@ func TestVStack_AddButton(t *testing.T) {
 		vs := layout.NewVStack()
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_, _ = vs.Attach(btn)
-		vs.Render(0, 0)
-		vs.Render(100, 50)
+		_, _ = vs.Render(0, 0)
+		_, _ = vs.Render(100, 50)
 		require.True(t, btn.Contains(150, 75))
 	})
 
@@ -91,13 +91,13 @@ func TestVStack_AddButton(t *testing.T) {
 		rRemove := vs.Add(r)
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_, _ = vs.Attach(btn)
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 75))
 
 		// When an item is removed, the button moves up.
 		// Verify that it is clickable in its new position and not in its old position.
 		_ = rRemove()
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 25))
 		require.False(t, btn.Contains(50, 75))
 	})
@@ -109,13 +109,13 @@ func TestVStack_AddButton(t *testing.T) {
 		vs.Add(r)
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_, _ = vs.Attach(btn)
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 75))
 
 		// When an item's height changes, the button moves vertically.
 		// Verify that it is clickable in its new position and not in its old position.
 		r.Max.Y += 50
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 125))
 		require.False(t, btn.Contains(50, 75))
 	})
@@ -142,11 +142,11 @@ func TestVStack_Render(t *testing.T) {
 		}
 
 		// all shapes are rendered
-		regs := vs.Render(0, 0)
+		regs, _ := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 150)}, regs)
 
 		// no shape is rendered
-		regs = vs.Render(0, 0)
+		regs, _ = vs.Render(0, 0)
 		require.Empty(t, regs)
 	})
 
@@ -161,9 +161,9 @@ func TestVStack_Render(t *testing.T) {
 			vs.Add(shape)
 		}
 
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 		shapes[1].Max.X += 50
-		regs := vs.Render(0, 0)
+		regs, _ := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 50, 150, 100)}, regs)
 	})
 
@@ -178,9 +178,9 @@ func TestVStack_Render(t *testing.T) {
 			vs.Add(shape)
 		}
 
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 		shapes[1].Max.Y += 50
-		regs := vs.Render(0, 0)
+		regs, _ := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 50, 100, 200)}, regs)
 	})
 
@@ -198,9 +198,9 @@ func TestVStack_Render(t *testing.T) {
 			}
 		}
 
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 		_ = shapes0Remove()
-		regs := vs.Render(0, 0)
+		regs, _ := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 150)}, regs)
 	})
 
@@ -213,8 +213,8 @@ func TestVStack_Render(t *testing.T) {
 			vs.Add(shape)
 		}
 
-		vs.Render(0, 0)
-		regs := vs.Render(100, 0)
+		_, _ = vs.Render(0, 0)
+		regs, _ := vs.Render(100, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 200, 150)}, regs)
 	})
 
@@ -228,11 +228,11 @@ func TestVStack_Render(t *testing.T) {
 		sh := NewBox(i, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
 
-		regs := vs1.Render(0, 0)
+		regs, _ := vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 
 		sh.Max.X += 50
-		regs = vs1.Render(0, 0)
+		regs, _ = vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 150, 50)}, regs)
 	})
 
@@ -246,16 +246,16 @@ func TestVStack_Render(t *testing.T) {
 		sh := NewBox(i, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
 
-		regs := vs1.Render(0, 0)
+		regs, _ := vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 
 		// render until no widget changes (steady state)
-		vs1.Render(0, 0)
-		vs1.Render(0, 0)
+		_, _ = vs1.Render(0, 0)
+		_, _ = vs1.Render(0, 0)
 
 		// a nested change must still be detected by the outer stack
 		sh.Max.X += 50
-		regs = vs1.Render(0, 0)
+		regs, _ = vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 150, 50)}, regs)
 	})
 
@@ -267,17 +267,17 @@ func TestVStack_Render(t *testing.T) {
 			btn2 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
 			btn1Detach, _ := vs.Attach(btn1)
 			_, _ = vs.Attach(btn2)
-			vs.Render(0, 0)
+			_, _ = vs.Render(0, 0)
 
 			// btn2 is clickable at position p
 			p := image.Pt(45, 65)
-			vs.Render(0, 0)
+			_, _ = vs.Render(0, 0)
 			require.True(t, btn2.Contains(p.X, p.Y))
 
 			// btn2 is no longer clickable at position p
 			// because removing btn1 shifts btn2 upward
 			_ = btn1Detach()
-			vs.Render(0, 0)
+			_, _ = vs.Render(0, 0)
 			require.False(t, btn2.Contains(p.X, p.Y))
 		})
 		t.Run("horizontal", func(t *testing.T) {
@@ -287,17 +287,17 @@ func TestVStack_Render(t *testing.T) {
 			btn2 := layout.NewButton(NewRectangle(i, 100, 50, color.White))
 			btn1Detach, _ := hs.Attach(btn1)
 			_, _ = hs.Attach(btn2)
-			hs.Render(0, 0)
+			_, _ = hs.Render(0, 0)
 
 			// btn2 is clickable at position p
 			p := image.Pt(105, 5)
-			hs.Render(0, 0)
+			_, _ = hs.Render(0, 0)
 			require.True(t, btn2.Contains(p.X, p.Y))
 
 			// btn2 is no longer clickable at position p
 			// because removing btn1 shifts btn2 upward
 			_ = btn1Detach()
-			hs.Render(0, 0)
+			_, _ = hs.Render(0, 0)
 			require.False(t, btn2.Contains(p.X, p.Y))
 		})
 	})
@@ -314,10 +314,10 @@ func TestVStack_Render(t *testing.T) {
 				shapes0Remove = vs.Add(r)
 			}
 		}
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 
 		_ = shapes0Remove()
-		regs := vs.Render(0, 0)
+		regs, _ := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 100)}, regs)
 	})
 
@@ -333,10 +333,10 @@ func TestVStack_Render(t *testing.T) {
 				shapes0Remove = vs.Add(r)
 			}
 		}
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 
 		_ = shapes0Remove()
-		regs := vs.Render(0, 0)
+		regs, _ := vs.Render(0, 0)
 		// only returns the region of the last rectangle
 		// since the first rectangle is identical to the second and the third,
 		// there is no need to repaint those regions
@@ -358,9 +358,9 @@ func TestVStack_Render(t *testing.T) {
 				recs0Remove = vs.Add(rec)
 			}
 		}
-		vs.Render(0, 0)
+		_, _ = vs.Render(0, 0)
 		_ = recs0Remove()
-		regs := vs.Render(0, 0)
+		regs, _ := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 50),
 			image.Rect(0, 50, 50, 100),
@@ -383,14 +383,14 @@ func TestVStack_Render(t *testing.T) {
 				recs0Remove = vs.Add(rec)
 			}
 		}
-		regs := vs.Render(0, 0)
+		regs, _ := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 50),
 			image.Rect(0, 60, 100, 110),
 		}, regs)
 
 		_ = recs0Remove()
-		regs = vs.Render(0, 0)
+		regs, _ = vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 50),   // must be repainted, since Rect1 and Rect are of different types
 			image.Rect(0, 60, 100, 110), // and the abandoned region must also be repainted
@@ -406,13 +406,13 @@ func TestVStack_Render(t *testing.T) {
 
 		sh := NewBox(i, 0, 0, 100, 50, color.Black)
 		shRemove := vs2.Add(sh)
-		regs := vs1.Render(0, 0)
+		regs, _ := vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 
 		// replace child with another one with identical footprint and different type
 		_ = shRemove()
 		vs2.Add(NewSuperBox(i, 0, 0, 100, 50, color.Black))
-		regs = vs1.Render(0, 0)
+		regs, _ = vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 	})
 }

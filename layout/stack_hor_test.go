@@ -32,7 +32,7 @@ func TestHStack_Render(t *testing.T) {
 			hs.Add(r)
 		}
 
-		regs := hs.Render(0, 0)
+		regs, _ := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 150),
 			image.Rect(60, 0, 210, 50),
@@ -51,7 +51,7 @@ func TestHStack_Render(t *testing.T) {
 		_, _ = hs1.Attach(hs2)
 		hs2.Add(r)
 
-		regs := hs1.Render(0, 0)
+		regs, _ := hs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),
 		}, regs)
@@ -75,9 +75,9 @@ func TestHStack_Render(t *testing.T) {
 			}
 		}
 
-		hs.Render(0, 0)
+		_, _ = hs.Render(0, 0)
 		_ = recs0Remove()
-		regs := hs.Render(0, 0)
+		regs, _ := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),
 		}, regs)
@@ -98,8 +98,8 @@ func TestHStack_Render(t *testing.T) {
 			hs.Add(r)
 		}
 
-		hs.Render(0, 0)
-		regs := hs.Render(0, 0) // call Render() without changes
+		_, _ = hs.Render(0, 0)
+		regs, _ := hs.Render(0, 0) // call Render() without changes
 		require.Empty(t, regs)
 	})
 
@@ -117,9 +117,9 @@ func TestHStack_Render(t *testing.T) {
 			hs.Add(r)
 		}
 
-		hs.Render(0, 0)
+		_, _ = hs.Render(0, 0)
 		recs[1].height += 50 // changing the height does'n affect others
-		regs := hs.Render(0, 0)
+		regs, _ := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(50, 0, 200, 100)}, regs)
 	})
 
@@ -137,9 +137,9 @@ func TestHStack_Render(t *testing.T) {
 			hs.Add(r)
 		}
 
-		hs.Render(0, 0)
+		_, _ = hs.Render(0, 0)
 		recs[1].width -= 50 // changing the width shift the rest of the items
-		regs := hs.Render(0, 0)
+		regs, _ := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(50, 0, 300, 50),
 			image.Rect(150, 50, 300, 100),
@@ -165,9 +165,9 @@ func TestHStack_Render(t *testing.T) {
 			}
 		}
 
-		hs.Render(0, 0)
+		_, _ = hs.Render(0, 0)
 		_ = recs0Remove()
-		regs := hs.Render(0, 0)
+		regs, _ := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 300, 50),
 			image.Rect(0, 50, 50, 150),
@@ -193,9 +193,9 @@ func TestHStack_Render(t *testing.T) {
 			}
 		}
 
-		hs.Render(0, 0)
+		_, _ = hs.Render(0, 0)
 		_ = recs0Remove()
-		regs := hs.Render(0, 0)
+		regs, _ := hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(50, 0, 100, 100), // only the ghost region is repainted
 		}, regs)
@@ -215,8 +215,8 @@ func TestHStack_Render(t *testing.T) {
 			hs.Add(r)
 		}
 
-		hs.Render(0, 0)
-		regs := hs.Render(100, 50)
+		_, _ = hs.Render(0, 0)
+		regs, _ := hs.Render(100, 50)
 		// covers the ghost regions and the new ones
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 300, 50),
@@ -238,13 +238,13 @@ func TestHStack_Render(t *testing.T) {
 
 		// btn2 is clickable at position p
 		p := image.Pt(300, 50)
-		hs.Render(0, 0)
+		_, _ = hs.Render(0, 0)
 		require.True(t, btn2.Contains(p.X, p.Y))
 
 		// btn2 is no longer clickable at position p
 		// because removing btn1 shifts btn2 upward
 		_ = btn1Detach()
-		hs.Render(0, 0)
+		_, _ = hs.Render(0, 0)
 		require.False(t, btn2.Contains(p.X, p.Y))
 	})
 }
