@@ -28,6 +28,7 @@ run:
   timeout: 5m
   tests: true
   relative-path-mode: gomod
+  build-tags: [regression,issues]
 
 issues:
   max-issues-per-linter: 0

@@ -141,8 +141,8 @@ func TestIssue73(t *testing.T) {
 		hs.Render(10, 10)
 
 		// clear the squares and repaint
-		sq1Remove()
-		sq2Remove()
+		_ = sq1Remove()
+		_ = sq2Remove()
 		dirtyRegs := hs.Render(10, 10)
 
 		// clear "dirty regions"
@@ -167,7 +167,7 @@ func TestIssue73(t *testing.T) {
 			image.Rect(0, 0, 20, 20),
 		}, dirtyRegs)
 
-		squareRemove()
+		_ = squareRemove()
 		landscape := NewRectangle(c, 30, 10, color.White)
 		landscapeRemove := hs.Add(landscape)
 		dirtyRegs = hs.Render(0, 0)
@@ -177,7 +177,7 @@ func TestIssue73(t *testing.T) {
 			image.Rect(0, 10, 20, 20),
 		}, dirtyRegs)
 
-		landscapeRemove()
+		_ = landscapeRemove()
 		portrait := NewRectangle(c, 10, 30, color.Black)
 		hs.Add(portrait)
 		// "dirtyRegs" contains the landscape and the portrait and only them
@@ -210,7 +210,7 @@ func TestIssue113(t *testing.T) {
 
 	// B is removed and rendered again. The inner HStack returns only B's old
 	// region, because that's the only thing that changed. Only that is cached.
-	bRemove()
+	_ = bRemove()
 	regs = hs1.Render(0, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(50, 0, 100, 50),
@@ -236,7 +236,7 @@ func TestIssue114(t *testing.T) {
 			recs = append(recs, r)
 			hs2.Add(r)
 		}
-		hs1.Attach(hs2)
+		_, _ = hs1.Attach(hs2)
 		hs1.Render(0, 0)
 
 		recs[1].height = 100
@@ -257,10 +257,10 @@ func TestIssue114(t *testing.T) {
 		hs1.Render(0, 0)
 
 		// replace the rectangle with a nested stack that has a smaller content
-		bigRemove()
+		_ = bigRemove()
 		hs2 := layout.NewHStack()
 		hs2.Add(NewRectangle(c, 20, 20, color.White))
-		hs1.Attach(hs2)
+		_, _ = hs1.Attach(hs2)
 		regs := hs1.Render(0, 0)
 
 		// the old 50x50 region must be refreshed, otherwise stale pixels remain
@@ -390,10 +390,10 @@ func TestIssue126(t *testing.T) {
 
 		hs2 := layout.NewHStack()
 		hs2.Add(r)
-		hs.Attach(hs2)
+		_, _ = hs.Attach(hs2)
 
 		hs.Render(0, 0)
-		hs1Detach()
+		_ = hs1Detach()
 		regs := hs.Render(0, 0)
 		// only the missing square needs to be refreshed
 		require.Equal(t, []image.Rectangle{
@@ -414,7 +414,7 @@ func TestIssue126(t *testing.T) {
 				image.Rect(0, 0, 50, 50),
 			}, regs)
 
-			rRemove()
+			_ = rRemove()
 			regs = st.Render(100, 100)
 			require.Equal(t, []image.Rectangle{
 				image.Rect(0, 0, 50, 50),
@@ -435,7 +435,7 @@ func TestIssue126(t *testing.T) {
 		st2 := layout.NewHStack()
 		blue := NewRectangle(c, 50, 50, color.RGBA{B: 255})
 		st2.Add(blue)
-		st.Attach(st2)
+		_, _ = st.Attach(st2)
 
 		regs := st.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
@@ -459,7 +459,7 @@ func TestIssue126(t *testing.T) {
 		st.Add(r)
 		st1 := layout.NewHStack()
 		st1.Add(NewRectangle(c, 50, 50, color.White))
-		st.Attach(st1)
+		_, _ = st.Attach(st1)
 		st.Render(0, 0)
 		r.width = 100
 		regs := st.Render(0, 0)
@@ -516,20 +516,20 @@ func TestIssue126(t *testing.T) {
 		hs := layout.NewHStack()
 		hs1 := layout.NewHStack()
 		hs1.Add(NewRectangle(c, 50, 50, color.White))
-		hs.Attach(hs1)
+		_, _ = hs.Attach(hs1)
 		vs1 := layout.NewVStack()
 		vs1.Add(NewRectangle(c, 50, 50, color.White))
-		hs.Attach(vs1)
+		_, _ = hs.Attach(vs1)
 		size := hs.Size()
 		require.Equal(t, image.Pt(100, 50), size)
 
 		vs := layout.NewVStack()
 		vs2 := layout.NewVStack()
 		vs2.Add(NewRectangle(c, 50, 50, color.White))
-		vs.Attach(vs2)
+		_, _ = vs.Attach(vs2)
 		hs2 := layout.NewHStack()
 		hs2.Add(NewRectangle(c, 50, 50, color.White))
-		vs.Attach(hs2)
+		_, _ = vs.Attach(hs2)
 		size1 := vs.Size()
 		require.Equal(t, image.Pt(50, 100), size1)
 	})
@@ -568,10 +568,10 @@ func TestIssue130(t *testing.T) {
 		removed := NewRectangle(c, 50, 50, color.Black)
 		hs.Add(previous)
 		removedRemove := hs1.Add(removed)
-		hs.Attach(hs1)
+		_, _ = hs.Attach(hs1)
 		hs.Render(0, 0)
 
-		removedRemove()
+		_ = removedRemove()
 		require.Panics(t, func() { hs1.Render(50, 0) })
 
 		regs := hs.Render(0, 0)
@@ -684,7 +684,7 @@ func TestIssue238(t *testing.T) {
 		c.Add(bgRec, 0, 0)
 		hs := layout.NewHStack()
 		hs.Add(fgRec)
-		c.Attach(hs, 50, 50)
+		_, _ = c.Attach(hs, 50, 50)
 		c.Render()
 
 		// changes the background rectangle color
