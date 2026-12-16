@@ -54,28 +54,28 @@ func (c *Canvas) remove(widgetId int) (n int) {
 	return oldLen - len(c.children)
 }
 
-func (c *Canvas) Attach(a attacher, x, y int) (detach func() error, err error) {
-	return func() error { return c.detach(a) }, a.attachToCanvas(c, x, y)
+func (c *Canvas) Attach(a attacher, x, y int) (detach func() bool, err error) {
+	return func() bool { return c.detach(a) }, a.attachToCanvas(c, x, y)
 }
 
-func (c *Canvas) detach(d attacher) error {
+func (c *Canvas) detach(d attacher) bool {
 	return d.detachFromCanvas(c)
 }
 
-func (c *Canvas) detachFromCanvas(parent *Canvas) error {
+func (c *Canvas) detachFromCanvas(parent *Canvas) bool {
 	if i := slices.IndexFunc(parent.children, func(x entryWithPos) bool {
 		return x.sizer == c
 	}); i > -1 {
 		parent.children = slices.Delete(parent.children, i, i+1)
 		c.attached = false
 		parent.outdated = true
-		return nil
+		return true
 	}
-	return ErrNotAttached
+	return false
 }
 
-func (c *Canvas) detachFromStack(parent *Stack) error {
-	return fmt.Errorf("canvas: %w", ErrNotStackable)
+func (c *Canvas) detachFromStack(parent *Stack) bool {
+	panic(fmt.Errorf("canvas: %w", ErrNotStackable))
 }
 
 func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {

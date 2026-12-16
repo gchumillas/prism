@@ -60,7 +60,7 @@ func (tsd *ToolSelectorDialog) mount() {
 	_, _ = tsd.Attach(closeBtn)
 }
 
-func (tsd *ToolSelectorDialog) AttachToCanvas(parent *layout.Canvas, x, y int) (func() error, error) {
+func (tsd *ToolSelectorDialog) AttachToCanvas(parent *layout.Canvas, x, y int) (func() bool, error) {
 	for _, b := range tsd.styleBtns {
 		c := b.Content()
 		c.Outlined = c.style == tsd.env.PenStyle()

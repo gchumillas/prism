@@ -14,7 +14,7 @@ type ToolButton struct {
 	env       Env
 	wrapper   *layout.Stack
 	btn       *layout.Button[*toolButtonContent]
-	btnDetach func() error
+	btnDetach func() bool
 }
 
 func NewToolButton(e Env, style string) *ToolButton {
@@ -31,7 +31,7 @@ func (tb *ToolButton) Style() string {
 }
 
 func (tb *ToolButton) LoadStyle(style string) (err error) {
-	_ = tb.btnDetach()
+	tb.btnDetach()
 	var tbc *toolButtonContent
 	if tbc, err = loadToolButtonContentFromPNG(tb.env, style); err != nil {
 		return
