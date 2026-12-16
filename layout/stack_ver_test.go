@@ -96,7 +96,7 @@ func TestVStack_AddButton(t *testing.T) {
 
 		// When an item is removed, the button moves up.
 		// Verify that it is clickable in its new position and not in its old position.
-		_ = rRemove()
+		rRemove()
 		vs.Render(0, 0)
 		require.True(t, btn.Contains(50, 25))
 		require.False(t, btn.Contains(50, 75))
@@ -188,7 +188,7 @@ func TestVStack_Render(t *testing.T) {
 		img := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
 		vs := layout.NewVStack()
-		var shapes0Remove func() error
+		var shapes0Remove func() bool
 		for i := range 3 {
 			shape := NewBox(img, 0, 0, 100, 50, color.Gray{Y: uint8(i)})
 			if i > 0 {
@@ -199,7 +199,7 @@ func TestVStack_Render(t *testing.T) {
 		}
 
 		vs.Render(0, 0)
-		_ = shapes0Remove()
+		shapes0Remove()
 		regs := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 150)}, regs)
 	})
@@ -305,7 +305,7 @@ func TestVStack_Render(t *testing.T) {
 	t.Run("remove from list of different widgets", func(t *testing.T) {
 		img := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
-		var shapes0Remove func() error
+		var shapes0Remove func() bool
 		for i := range uint8(2) {
 			r := NewBox(img, 0, 0, 100, 50, color.Gray{Y: i})
 			if i > 0 {
@@ -316,7 +316,7 @@ func TestVStack_Render(t *testing.T) {
 		}
 		vs.Render(0, 0)
 
-		_ = shapes0Remove()
+		shapes0Remove()
 		regs := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 100)}, regs)
 	})
@@ -324,7 +324,7 @@ func TestVStack_Render(t *testing.T) {
 	t.Run("remove from list of identical widgets", func(t *testing.T) {
 		img := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		vs := layout.NewVStack()
-		var shapes0Remove func() error
+		var shapes0Remove func() bool
 		for i := range uint8(3) {
 			r := NewBox(img, 0, 0, 100, 50, color.White)
 			if i > 0 {
@@ -335,7 +335,7 @@ func TestVStack_Render(t *testing.T) {
 		}
 		vs.Render(0, 0)
 
-		_ = shapes0Remove()
+		shapes0Remove()
 		regs := vs.Render(0, 0)
 		// only returns the region of the last rectangle
 		// since the first rectangle is identical to the second and the third,
@@ -350,7 +350,7 @@ func TestVStack_Render(t *testing.T) {
 			NewBox(i, 0, 50, 50, 100, color.Gray{Y: 50}), // square
 		}
 		vs := layout.NewVStack()
-		var recs0Remove func() error
+		var recs0Remove func() bool
 		for i, rec := range recs {
 			if i > 0 {
 				vs.Add(rec)
@@ -359,7 +359,7 @@ func TestVStack_Render(t *testing.T) {
 			}
 		}
 		vs.Render(0, 0)
-		_ = recs0Remove()
+		recs0Remove()
 		regs := vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 50),
@@ -375,7 +375,7 @@ func TestVStack_Render(t *testing.T) {
 		}
 		vs := layout.NewVStack()
 		vs.Gap = 10
-		var recs0Remove func() error
+		var recs0Remove func() bool
 		for i, rec := range recs {
 			if i > 0 {
 				vs.Add(rec)
@@ -389,7 +389,7 @@ func TestVStack_Render(t *testing.T) {
 			image.Rect(0, 60, 100, 110),
 		}, regs)
 
-		_ = recs0Remove()
+		recs0Remove()
 		regs = vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 50),   // must be repainted, since Rect1 and Rect are of different types
@@ -410,7 +410,7 @@ func TestVStack_Render(t *testing.T) {
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 
 		// replace child with another one with identical footprint and different type
-		_ = shRemove()
+		shRemove()
 		vs2.Add(NewSuperBox(i, 0, 0, 100, 50, color.Black))
 		regs = vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)

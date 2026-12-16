@@ -118,7 +118,7 @@ func TestCanvas_Add(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		c := layout.NewCanvas()
 		remove := c.Add(NewRectangle(i, 50, 50, color.White), 0, 0)
-		require.NoError(t, remove())
-		require.ErrorIs(t, remove(), layout.ErrNotAttached)
+		require.True(t, remove())
+		require.False(t, remove())
 	})
 }
