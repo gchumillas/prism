@@ -113,11 +113,11 @@ func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
 	if s.attached {
 		return fmt.Errorf("stack: %w", ErrAlreadyAttached)
 	}
-	if s.hasDescendant(parent) {
-		return fmt.Errorf("stack: %w", ErrCircularRef)
-	}
 	if parent.outdated {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
+	}
+	if s.hasDescendant(parent) {
+		panic("stack: circular reference")
 	}
 	s.reset()
 	parent.children = append(parent.children, entryWithPos{sizer: s, id: -1, pos: image.Pt(x, y)})
@@ -129,11 +129,11 @@ func (s *Stack) attachToStack(parent *Stack) error {
 	if s.attached {
 		return fmt.Errorf("stack: %w", ErrAlreadyAttached)
 	}
-	if parent == s || s.hasDescendant(parent) {
-		return fmt.Errorf("stack: %w", ErrCircularRef)
-	}
 	if parent.outdated {
 		return fmt.Errorf("stack: %w", ErrNeedsRender)
+	}
+	if parent == s || s.hasDescendant(parent) {
+		panic("stack: circular reference")
 	}
 	s.reset()
 	parent.children = append(parent.children, entry{sizer: s, id: -1})

@@ -12,16 +12,14 @@ import (
 func TestStack_AttachToStack(t *testing.T) {
 	t.Run("self reference", func(t *testing.T) {
 		s := layout.NewHStack()
-		_, err := s.Attach(s)
-		require.ErrorIs(t, err, layout.ErrCircularRef)
+		require.Panics(t, func() { _, _ = s.Attach(s) })
 	})
 	t.Run("circular reference 1", func(t *testing.T) {
 		s1 := layout.NewHStack()
 		s2 := layout.NewVStack()
 		_, err := s1.Attach(s2)
 		require.NoError(t, err)
-		_, err = s2.Attach(s1)
-		require.ErrorIs(t, err, layout.ErrCircularRef)
+		require.Panics(t, func() { _, _ = s2.Attach(s1) })
 	})
 
 	t.Run("circular reference 2", func(t *testing.T) {
@@ -32,8 +30,7 @@ func TestStack_AttachToStack(t *testing.T) {
 		require.NoError(t, err)
 		_, err = s1.Attach(s2)
 		require.NoError(t, err)
-		_, err = s3.Attach(s1)
-		require.ErrorIs(t, err, layout.ErrCircularRef)
+		require.Panics(t, func() { _, _ = s3.Attach(s1) })
 	})
 }
 
