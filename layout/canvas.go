@@ -79,6 +79,9 @@ func (c *Canvas) detachFromStack(parent *Stack) error {
 }
 
 func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
+	if c.attached {
+		panic("layout: attached; render root parent instead")
+	}
 	stx := &stackContext{prevChildStates: c.prevChildStates}
 	dirtyRegs = c.layout(stx)
 

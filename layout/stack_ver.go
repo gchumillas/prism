@@ -25,7 +25,6 @@ func verticalLayoutSize(st *Stack) (size image.Point) {
 }
 
 func verticalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.Rectangle, size image.Point) {
-	childStatesStartIdx := stx.prevChildStatesIdx
 	size.Y += st.PaddingY
 	for i, child := range st.children {
 		if i > 0 {
@@ -81,7 +80,6 @@ func verticalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.R
 	}
 	size.X += 2 * st.PaddingX
 	size.Y += st.PaddingY
-	st.prevChildStates = slices.Clone(stx.prevChildStates[childStatesStartIdx:stx.prevChildStatesIdx])
 	st.outdated = false
 	return
 }
