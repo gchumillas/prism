@@ -82,6 +82,7 @@ func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
 	if c.attached {
 		panic("layout: attached; render root parent instead")
 	}
+
 	stx := &stackContext{prevChildStates: c.prevChildStates}
 	dirtyRegs = c.layout(stx)
 
@@ -99,6 +100,22 @@ func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
 	return
 }
 
+func (c *Canvas) DirtyRegions() []image.Rectangle {
+	if c.attached {
+		panic("layout: attached; render root parent instead")
+	}
+
+	stx := &stackContext{prevChildStates: slices.Clone(c.prevChildStates)}
+	dirtyRegs := c.dirtyRegions(stx)
+
+	// discarded regions must be refreshed
+	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
+		dirtyRegs = append(dirtyRegs, child.regs...)
+	}
+
+	return CombineRegions(dirtyRegs)
+}
+
 func (c *Canvas) Size() image.Point {
 	var bounds image.Rectangle
 	for _, child := range c.children {
@@ -108,6 +125,54 @@ func (c *Canvas) Size() image.Point {
 		bounds = bounds.Union(childBounds)
 	}
 	return bounds.Size()
+}
+
+func (c *Canvas) dirtyRegions(stx *stackContext) (dirtyRegs []image.Rectangle) {
+	for _, child := range c.children {
+		pos := child.pos
+		switch v := child.sizer.(type) {
+		case *Canvas:
+			childRegs := v.dirtyRegions(stx)
+			dirtyRegs = append(dirtyRegs, childRegs...)
+		case *Stack:
+			childRegs, _ := v.dirtyRegions(stx, v, pos.X, pos.Y)
+			dirtyRegs = append(dirtyRegs, childRegs...)
+		case Widget:
+			typ := reflect.TypeOf(v)
+			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
+				footprint := v.Footprint()
+				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
+				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
+				if hasChanged {
+					childRegs := v.DirtyRegions(pos.X, pos.Y)
+					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
+						x := &stx.prevChildStates[i]
+						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
+					}
+					prev.needsRepaint = false
+					prev.pos = pos
+					prev.typ = typ
+					prev.footprint = footprint
+					dirtyRegs = append(dirtyRegs, prev.regs...)
+					dirtyRegs = append(dirtyRegs, childRegs...)
+					prev.regs = childRegs
+				}
+			} else {
+				childRegs := v.DirtyRegions(pos.X, pos.Y)
+				stx.prevChildStates = append(stx.prevChildStates, childState{
+					pos:       pos,
+					typ:       typ,
+					footprint: v.Footprint(),
+					regs:      childRegs,
+				})
+				dirtyRegs = append(dirtyRegs, childRegs...)
+			}
+			stx.prevChildStatesIdx++
+		default:
+			panic("unsupported type")
+		}
+	}
+	return
 }
 
 func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
