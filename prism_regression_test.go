@@ -91,41 +91,98 @@ func (r *BleedRect) Footprint() []uint64 {
 
 // https://github.com/gchumillas/prism/issues/110
 func TestIssue110(t *testing.T) {
-	width := 50
-	x0, y0 := 100, 50
-	x1, y1 := x0+50, y0+50
-	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
+	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 
-	// internal stack
-	hs1 := layout.NewHStack()
-	r := NewRectangle(c, width, width, color.White)
-	hs1.Add(r)
+	t.Run("horizontal", func(t *testing.T) {
+		innerStack := layout.NewHStack()
+		innerStack.Add(NewRectangle(i, 50, 50, color.White))
 
-	// render a external stack that contains a internal stack
-	hs := layout.NewHStack()
-	hs1Detach, _ := hs.Attach(hs1)
-	hs.Render(x0, y0)
+		// render a external stack that contains a inner stack
+		hs := layout.NewHStack()
+		innerStackDetach, _ := hs.Attach(innerStack)
+		hs.Render(100, 50)
 
-	// remove the internal stack, render and clear "dirty regions"
-	hs1Detach()
-	dirtyRegs := hs.Render(x0, y0)
-	for _, reg := range dirtyRegs {
-		draw.Draw(c, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
-	}
-	test.RectIsColor(t, c, x0, y0, x1, y1, color.Transparent) // has been cleared correctly
+		// remove the inner stack, render and clear "dirty regions"
+		innerStackDetach()
+		dirtyRegs := hs.Render(100, 50)
+		for _, reg := range dirtyRegs {
+			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
+		}
+		test.RectIsColor(t, i, 100, 50, 150, 100, color.Transparent) // has been cleared correctly
 
-	// add the internal stack again and render
-	_, _ = hs.Attach(hs1)
-	hs.Render(x0, y0)
-	test.RectIsColor(t, c, x0+10, y0+10, x1-10, y1-10, color.White) // has been rendered correctly
+		// add the inner stack again and render
+		_, _ = hs.Attach(innerStack)
+		hs.Render(100, 50)
+		test.RectIsColor(t, i, 110, 60, 140, 90, color.White) // has been rendered correctly
 
-	// remove the internal stack again, repaint and clear "dirty regions"
-	hs1Detach()
-	dirtyRegs = hs.Render(x0, y0)
-	for _, reg := range dirtyRegs {
-		draw.Draw(c, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
-	}
-	test.RectIsColor(t, c, x0, y0, x1, y1, color.Transparent) // has been cleared correctly
+		// remove the inner stack again, repaint and clear "dirty regions"
+		innerStackDetach()
+		dirtyRegs = hs.Render(100, 50)
+		for _, reg := range dirtyRegs {
+			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
+		}
+		test.RectIsColor(t, i, 100, 50, 150, 100, color.Transparent) // has been cleared correctly
+	})
+	t.Run("vertical", func(t *testing.T) {
+		innerStack := layout.NewHStack()
+		innerStack.Add(NewRectangle(i, 50, 50, color.White))
+
+		// render a external stack that contains a inner stack
+		vs := layout.NewVStack()
+		hs1Detach, _ := vs.Attach(innerStack)
+		vs.Render(100, 50)
+
+		// remove the inner stack, render and clear "dirty regions"
+		hs1Detach()
+		dirtyRegs := vs.Render(100, 50)
+		for _, reg := range dirtyRegs {
+			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
+		}
+		test.RectIsColor(t, i, 100, 50, 150, 100, color.Transparent) // has been cleared correctly
+
+		// add the inner stack again and render
+		_, _ = vs.Attach(innerStack)
+		vs.Render(100, 50)
+		test.RectIsColor(t, i, 110, 60, 140, 90, color.White) // has been rendered correctly
+
+		// remove the inner stack again, repaint and clear "dirty regions"
+		hs1Detach()
+		dirtyRegs = vs.Render(100, 50)
+		for _, reg := range dirtyRegs {
+			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
+		}
+		test.RectIsColor(t, i, 100, 50, 150, 100, color.Transparent) // has been cleared correctly
+	})
+	t.Run("canvas", func(t *testing.T) {
+		innerStack := layout.NewHStack()
+		innerStack.Add(NewRectangle(i, 50, 50, color.White))
+
+		// render a external stack that contains a inner stack
+		c := layout.NewCanvas()
+		hs1Detach, _ := c.Attach(innerStack, 100, 50)
+		c.Render()
+
+		// remove the inner stack, render and clear "dirty regions"
+		hs1Detach()
+		dirtyRegs := c.Render()
+		for _, reg := range dirtyRegs {
+			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
+		}
+		test.RectIsColor(t, i, 100, 50, 150, 100, color.Transparent) // has been cleared correctly
+
+		// add the inner stack again and render
+		_, _ = c.Attach(innerStack, 100, 50)
+		c.Render()
+		test.RectIsColor(t, i, 110, 60, 140, 90, color.White) // has been rendered correctly
+
+		// remove the inner stack again, repaint and clear "dirty regions"
+		hs1Detach()
+		dirtyRegs = c.Render()
+		for _, reg := range dirtyRegs {
+			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
+		}
+		test.RectIsColor(t, i, 100, 50, 150, 100, color.Transparent) // has been cleared correctly
+	})
 }
 
 // https://github.com/gchumillas/prism/issues/73
@@ -803,5 +860,46 @@ func TestPull245(t *testing.T) {
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 50, 50, 100),
 		}, vs1.Render(0, 50))
+	})
+}
+
+// https://github.com/gchumillas/prism/pull/252#discussion_r4965186954
+func Test(t *testing.T) {
+	// rendering the root must also clear the outdated flag of attached descendants
+	t.Run("reattach after rendering root (hstack)", func(t *testing.T) {
+		root, inner, leaf := layout.NewHStack(), layout.NewHStack(), layout.NewHStack()
+		_, err := root.Attach(inner)
+		require.NoError(t, err)
+		leafDetach, err := inner.Attach(leaf)
+		require.NoError(t, err)
+		root.Render(0, 0)
+		leafDetach()
+		root.Render(0, 0)
+		_, err = inner.Attach(leaf)
+		require.NoError(t, err)
+	})
+	t.Run("reattach after rendering root (vstack)", func(t *testing.T) {
+		root, inner, leaf := layout.NewVStack(), layout.NewVStack(), layout.NewVStack()
+		_, err := root.Attach(inner)
+		require.NoError(t, err)
+		leafDetach, err := inner.Attach(leaf)
+		require.NoError(t, err)
+		root.Render(0, 0)
+		leafDetach()
+		root.Render(0, 0)
+		_, err = inner.Attach(leaf)
+		require.NoError(t, err)
+	})
+	t.Run("reattach after rendering root (canvas)", func(t *testing.T) {
+		root, inner, leaf := layout.NewCanvas(), layout.NewHStack(), layout.NewHStack()
+		_, err := root.Attach(inner, 0, 0)
+		require.NoError(t, err)
+		leafDetach, err := inner.Attach(leaf)
+		require.NoError(t, err)
+		root.Render()
+		leafDetach()
+		root.Render()
+		_, err = inner.Attach(leaf)
+		require.NoError(t, err)
 	})
 }

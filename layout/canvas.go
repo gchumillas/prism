@@ -160,6 +160,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 			panic("unsupported type")
 		}
 	}
+	c.outdated = false
 	return
 }
 
