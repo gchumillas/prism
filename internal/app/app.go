@@ -1,6 +1,7 @@
 package app
 
 import (
+	"image"
 	"image/color"
 	"image/draw"
 
@@ -73,14 +74,24 @@ func (a *App) Touch() *platform.Touch { return a.touch }
 func (a *App) PenStyle() string         { return a.curPen.Style() }
 func (a *App) SetPenStyle(style string) { _ = a.curPen.LoadStyle(style) }
 
-func (a *App) clearPage() {
+func (a *App) clearRegs(regs []image.Rectangle) {
 	i := a.display.Image()
-	fillSlice(i.Pix, 0xff)
+	for _, reg := range regs {
+		reg = reg.Intersect(i.Rect)
+		if reg.Empty() {
+			continue
+		}
+		for y := reg.Min.Y; y < reg.Max.Y; y++ {
+			x0 := i.PixOffset(reg.Min.X, y)
+			x1 := i.PixOffset(reg.Max.X, y)
+			fillSlice(i.Pix[x0:x1], 0xff)
+		}
+	}
 }
 
 func (a *App) Refresh() error {
-	a.clearPage()
-	damage := layout.CombineRegions(a.canvas.Damage())
+	regs := layout.CombineRegions(a.canvas.Damage())
+	a.clearRegs(regs)
 	a.canvas.Render()
-	return a.display.Refresh(damage)
+	return a.display.Refresh(regs)
 }
