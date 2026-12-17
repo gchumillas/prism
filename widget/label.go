@@ -64,7 +64,7 @@ func (l *Label) Render(x, y int) {
 	d.DrawString(l.text)
 }
 
-func (l *Label) DirtyRegions(x, y int) []image.Rectangle {
+func (l *Label) Damage(x, y int) []image.Rectangle {
 	pos := image.Pt(x, y)
 	return []image.Rectangle{{Min: pos, Max: pos.Add(l.Size())}}
 }

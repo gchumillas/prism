@@ -56,7 +56,7 @@ func (r *Rectangle) Render(x, y int) {
 	draw.Draw(r.canvas, image.Rect(x0, y1-lw, x0+lw, y0), src, image.Point{}, draw.Over)
 }
 
-func (r *Rectangle) DirtyRegions(x, y int) []image.Rectangle {
+func (r *Rectangle) Damage(x, y int) []image.Rectangle {
 	if isTransparent(r.FillColor) && isTransparent(r.StrokeColor) {
 		return nil
 	}

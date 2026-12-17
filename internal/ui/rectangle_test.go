@@ -61,7 +61,7 @@ func TestRectangle_Render(t *testing.T) {
 		btn := layout.NewButton(r)
 		s := layout.NewHStack()
 		_, _ = s.Attach(btn)
-		regs := s.DirtyRegions(0, 0)
+		regs := s.Damage(0, 0)
 		s.Render(0, 0)
 
 		// the button doesn't need to be painted,

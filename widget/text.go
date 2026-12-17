@@ -65,7 +65,7 @@ func (t *Text) Render(x, y int) {
 	}
 }
 
-func (t *Text) DirtyRegions(x, y int) []image.Rectangle {
+func (t *Text) Damage(x, y int) []image.Rectangle {
 	pos := image.Pt(x, y)
 	face, err := opentype.NewFace(uiFont, &opentype.FaceOptions{
 		Size:    t.fontSize,
