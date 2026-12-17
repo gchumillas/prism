@@ -89,12 +89,12 @@ func (s *Stack) detachFromCanvas(parent *Canvas) bool {
 	return false
 }
 
-func (s *Stack) Render(x, y int) (dirtyRegs []image.Rectangle) {
+func (s *Stack) Render(x, y int) {
 	if s.attached {
 		panic("layout: attached; render root parent instead")
 	}
 	stx := &stackContext{prevChildStates: s.prevChildStates}
-	dirtyRegs, _ = s.layout(stx, s, x, y)
+	dirtyRegs, _ := s.layout(stx, s, x, y)
 
 	// discarded regions must be refreshed
 	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
@@ -104,10 +104,7 @@ func (s *Stack) Render(x, y int) (dirtyRegs []image.Rectangle) {
 	// clear discarded childs
 	clear(stx.prevChildStates[stx.prevChildStatesIdx:])
 	stx.prevChildStates = stx.prevChildStates[:stx.prevChildStatesIdx]
-
-	dirtyRegs = CombineRegions(dirtyRegs)
 	s.prevChildStates = stx.prevChildStates
-	return
 }
 
 func (s *Stack) DirtyRegions(x, y int) []image.Rectangle {
