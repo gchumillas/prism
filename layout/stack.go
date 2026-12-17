@@ -102,6 +102,7 @@ func (s *Stack) Render(x, y int) (dirtyRegs []image.Rectangle) {
 
 	dirtyRegs = CombineRegions(dirtyRegs)
 	s.prevChildStates = stx.prevChildStates
+	s.outdated = false
 	return
 }
 

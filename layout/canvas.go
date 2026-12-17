@@ -96,6 +96,7 @@ func (c *Canvas) Render() (dirtyRegs []image.Rectangle) {
 
 	dirtyRegs = CombineRegions(dirtyRegs)
 	c.prevChildStates = stx.prevChildStates
+	c.outdated = false
 	return
 }
 

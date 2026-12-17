@@ -80,6 +80,5 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 	}
 	size.X += st.PaddingX
 	size.Y += 2 * st.PaddingY
-	st.outdated = false
 	return
 }

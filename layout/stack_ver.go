@@ -80,6 +80,5 @@ func verticalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.R
 	}
 	size.X += 2 * st.PaddingX
 	size.Y += st.PaddingY
-	st.outdated = false
 	return
 }
