@@ -97,13 +97,13 @@ func (c *Canvas) Render() {
 	c.prevChildStates = stx.prevChildStates
 }
 
-func (c *Canvas) DirtyRegions() []image.Rectangle {
+func (c *Canvas) Damage() []image.Rectangle {
 	if c.attached {
 		panic("layout: attached; render root parent instead")
 	}
 
 	stx := &stackContext{prevChildStates: slices.Clone(c.prevChildStates)}
-	dirtyRegs := c.dirtyRegions(stx)
+	dirtyRegs := c.damage(stx)
 
 	// discarded regions must be refreshed
 	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
@@ -124,15 +124,15 @@ func (c *Canvas) Size() image.Point {
 	return bounds.Size()
 }
 
-func (c *Canvas) dirtyRegions(stx *stackContext) (dirtyRegs []image.Rectangle) {
+func (c *Canvas) damage(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	for _, child := range c.children {
 		pos := child.pos
 		switch v := child.sizer.(type) {
 		case *Canvas:
-			childRegs := v.dirtyRegions(stx)
+			childRegs := v.damage(stx)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 		case *Stack:
-			childRegs, _ := v.dirtyRegions(stx, v, pos.X, pos.Y)
+			childRegs, _ := v.damage(stx, v, pos.X, pos.Y)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 		case Widget:
 			typ := reflect.TypeOf(v)
@@ -141,7 +141,7 @@ func (c *Canvas) dirtyRegions(stx *stackContext) (dirtyRegs []image.Rectangle) {
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
 				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
-					childRegs := v.DirtyRegions(pos.X, pos.Y)
+					childRegs := v.Damage(pos.X, pos.Y)
 					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
 						x := &stx.prevChildStates[i]
 						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
@@ -155,7 +155,7 @@ func (c *Canvas) dirtyRegions(stx *stackContext) (dirtyRegs []image.Rectangle) {
 					prev.regs = childRegs
 				}
 			} else {
-				childRegs := v.DirtyRegions(pos.X, pos.Y)
+				childRegs := v.Damage(pos.X, pos.Y)
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,
 					typ:       typ,
@@ -192,7 +192,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
 				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
-					childRegs := v.DirtyRegions(pos.X, pos.Y)
+					childRegs := v.Damage(pos.X, pos.Y)
 					v.Render(pos.X, pos.Y)
 					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
 						x := &stx.prevChildStates[i]
@@ -207,7 +207,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 					prev.regs = childRegs
 				}
 			} else {
-				childRegs := v.DirtyRegions(pos.X, pos.Y)
+				childRegs := v.Damage(pos.X, pos.Y)
 				v.Render(pos.X, pos.Y)
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,

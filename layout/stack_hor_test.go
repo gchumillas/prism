@@ -32,7 +32,7 @@ func TestHStack_Render(t *testing.T) {
 			hs.Add(r)
 		}
 
-		regs := hs.DirtyRegions(0, 0)
+		regs := hs.Damage(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 150),
 			image.Rect(60, 0, 210, 50),
@@ -51,7 +51,7 @@ func TestHStack_Render(t *testing.T) {
 		_, _ = hs1.Attach(hs2)
 		hs2.Add(r)
 
-		regs := hs1.DirtyRegions(0, 0)
+		regs := hs1.Damage(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),
 		}, regs)
@@ -77,7 +77,7 @@ func TestHStack_Render(t *testing.T) {
 
 		hs.Render(0, 0)
 		recs0Remove()
-		regs := hs.DirtyRegions(0, 0)
+		regs := hs.Damage(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),
 		}, regs)
@@ -99,7 +99,7 @@ func TestHStack_Render(t *testing.T) {
 		}
 
 		hs.Render(0, 0)
-		regs := hs.DirtyRegions(0, 0) // call Render() without changes
+		regs := hs.Damage(0, 0) // call Render() without changes
 		require.Empty(t, regs)
 	})
 
@@ -119,7 +119,7 @@ func TestHStack_Render(t *testing.T) {
 
 		hs.Render(0, 0)
 		recs[1].height += 50 // changing the height does'n affect others
-		regs := hs.DirtyRegions(0, 0)
+		regs := hs.Damage(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(50, 0, 200, 100)}, regs)
 	})
 
@@ -139,7 +139,7 @@ func TestHStack_Render(t *testing.T) {
 
 		hs.Render(0, 0)
 		recs[1].width -= 50 // changing the width shift the rest of the items
-		regs := hs.DirtyRegions(0, 0)
+		regs := hs.Damage(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(50, 0, 300, 50),
 			image.Rect(150, 50, 300, 100),
@@ -167,7 +167,7 @@ func TestHStack_Render(t *testing.T) {
 
 		hs.Render(0, 0)
 		recs0Remove()
-		regs := hs.DirtyRegions(0, 0)
+		regs := hs.Damage(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 300, 50),
 			image.Rect(0, 50, 50, 150),
@@ -195,7 +195,7 @@ func TestHStack_Render(t *testing.T) {
 
 		hs.Render(0, 0)
 		recs0Remove()
-		regs := hs.DirtyRegions(0, 0)
+		regs := hs.Damage(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(50, 0, 100, 100), // only the ghost region is repainted
 		}, regs)
@@ -216,7 +216,7 @@ func TestHStack_Render(t *testing.T) {
 		}
 
 		hs.Render(0, 0)
-		regs := hs.DirtyRegions(100, 50)
+		regs := hs.Damage(100, 50)
 		// covers the ghost regions and the new ones
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 300, 50),

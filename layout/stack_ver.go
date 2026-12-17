@@ -33,7 +33,7 @@ func verticalDirtyRegs(stx *stackContext, st *Stack, x, y int) (dirtyRegs []imag
 		pos := image.Pt(x+st.PaddingX, y+size.Y)
 		switch v := child.sizer.(type) {
 		case *Stack:
-			childRegs, childSize := v.dirtyRegions(stx, v, pos.X, pos.Y)
+			childRegs, childSize := v.damage(stx, v, pos.X, pos.Y)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 			size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
 		case Widget:
@@ -45,7 +45,7 @@ func verticalDirtyRegs(stx *stackContext, st *Stack, x, y int) (dirtyRegs []imag
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
 				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
-					childRegs := v.DirtyRegions(pos.X, pos.Y)
+					childRegs := v.Damage(pos.X, pos.Y)
 					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
 						x := &stx.prevChildStates[i]
 						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
@@ -59,7 +59,7 @@ func verticalDirtyRegs(stx *stackContext, st *Stack, x, y int) (dirtyRegs []imag
 					prev.regs = childRegs
 				}
 			} else {
-				childRegs := v.DirtyRegions(pos.X, pos.Y)
+				childRegs := v.Damage(pos.X, pos.Y)
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,
 					typ:       typ,
@@ -102,7 +102,7 @@ func verticalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.R
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
 				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
-					childRegs := v.DirtyRegions(pos.X, pos.Y)
+					childRegs := v.Damage(pos.X, pos.Y)
 					v.Render(pos.X, pos.Y)
 					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
 						x := &stx.prevChildStates[i]
@@ -117,7 +117,7 @@ func verticalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.R
 					prev.regs = childRegs
 				}
 			} else {
-				childRegs := v.DirtyRegions(pos.X, pos.Y)
+				childRegs := v.Damage(pos.X, pos.Y)
 				v.Render(pos.X, pos.Y)
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,

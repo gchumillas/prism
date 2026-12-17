@@ -42,8 +42,8 @@ func (ib *ImageButtonContent) Render(x, y int) {
 	ib.img.Render(x+imgBtnPad.X, y+imgBtnPad.Y)
 }
 
-func (ib *ImageButtonContent) DirtyRegions(x, y int) (dirtyRegs []image.Rectangle) {
-	return ib.img.DirtyRegions(x+imgBtnPad.X, y+imgBtnPad.Y)
+func (ib *ImageButtonContent) Damage(x, y int) (dirtyRegs []image.Rectangle) {
+	return ib.img.Damage(x+imgBtnPad.X, y+imgBtnPad.Y)
 }
 
 func (ib *ImageButtonContent) Size() image.Point {

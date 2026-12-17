@@ -16,7 +16,7 @@ func BenchmarkStack_Render(b *testing.B) {
 
 	// attach the button and verify that the area occupied by it needs to be refreshed
 	btnDetach, _ := hs.Attach(btn)
-	regs := hs.DirtyRegions(0, 0)
+	regs := hs.Damage(0, 0)
 	hs.Render(0, 0)
 	require.Equal(b, []image.Rectangle{image.Rect(0, 0, 200, 100)}, regs)
 
@@ -24,7 +24,7 @@ func BenchmarkStack_Render(b *testing.B) {
 	// since it is the same button in the same position
 	btnDetach()
 	btnDetach, _ = hs.Attach(btn)
-	regs = hs.DirtyRegions(0, 0)
+	regs = hs.Damage(0, 0)
 	hs.Render(0, 0)
 	require.Empty(b, regs)
 
@@ -43,13 +43,13 @@ func BenchmarkCanvas_Render(b *testing.B) {
 	c.Add(NewRectangle(i, 200, 100, color.Black), 0, 0)
 
 	// render and verify that the area occupied by the rectangle needs to be refreshed
-	regs := c.DirtyRegions()
+	regs := c.Damage()
 	c.Render()
 	require.Equal(b, []image.Rectangle{image.Rect(0, 0, 200, 100)}, regs)
 
 	// re-render and verify that the area occupied by the rectangle does not need to be refreshed,
 	// since it is the same rectangle in the same position
-	regs = c.DirtyRegions()
+	regs = c.Damage()
 	c.Render()
 	require.Empty(b, regs)
 

@@ -50,7 +50,7 @@ func (i *Image) Render(x, y int) {
 	draw.Draw(i.canvas, image.Rectangle{Min: pos, Max: pos.Add(size)}, i.img, i.img.Bounds().Min, draw.Over)
 }
 
-func (i *Image) DirtyRegions(x, y int) []image.Rectangle {
+func (i *Image) Damage(x, y int) []image.Rectangle {
 	pos := image.Pt(x, y)
 	size := i.Size()
 	return []image.Rectangle{{Min: pos, Max: pos.Add(size)}}
