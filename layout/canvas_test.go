@@ -119,3 +119,35 @@ func TestCanvas_Add(t *testing.T) {
 		require.False(t, remove())
 	})
 }
+
+func TestCanvas_DirtyRegions(t *testing.T) {
+	t.Run("do not change the button position", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
+		c := layout.NewCanvas()
+		btn := layout.NewButton(NewBox(i, 0, 0, 50, 50, color.White))
+		_, _ = c.Attach(btn, 200, 200)
+		c.DirtyRegions() // does not change the button position
+		require.False(t, btn.Contains(250, 225))
+	})
+	t.Run("is idempotent", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
+		root := layout.NewCanvas()
+		root.Add(NewRectangle(i, 50, 50, color.Black), 0, 0)
+		inner := layout.NewVStack()
+		inner.Add(NewRectangle(i, 50, 50, color.Black))
+		_, _ = root.Attach(inner, 50, 0)
+
+		// produces the same result after calling multiple times
+		for range 2 {
+			regs := root.DirtyRegions()
+			require.Equal(t, []image.Rectangle{
+				image.Rect(0, 0, 100, 50),
+			}, regs)
+		}
+
+		// Render is not a pure function
+		root.Render()
+		regs := root.DirtyRegions()
+		require.Empty(t, regs)
+	})
+}

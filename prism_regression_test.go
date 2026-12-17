@@ -903,3 +903,30 @@ func Test(t *testing.T) {
 		require.NoError(t, err)
 	})
 }
+
+// https://github.com/gchumillas/prism/pull/254
+func TestPull254(t *testing.T) {
+	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+	// https://github.com/gchumillas/prism/pull/254#discussion_r4969265725
+	t.Run("case1 ", func(t *testing.T) {
+		c := layout.NewCanvas()
+		r := NewRectangle(i, 50, 50, color.White)
+		c.Add(r, 0, 0)
+		c.Render()
+		r.width = 100
+		c.DirtyRegions()
+		c.Render()
+		test.RectIsColor(t, i, 5, 5, 95, 45, color.White)
+	})
+	// https://github.com/gchumillas/prism/pull/254#discussion_r4969265788
+	t.Run("case2 ", func(t *testing.T) {
+		c := layout.NewHStack()
+		r := NewRectangle(i, 50, 50, color.White)
+		c.Add(r)
+		c.Render(0, 0)
+		r.width = 100
+		c.DirtyRegions(0, 0)
+		c.Render(0, 0)
+		test.RectIsColor(t, i, 5, 5, 95, 45, color.White)
+	})
+}

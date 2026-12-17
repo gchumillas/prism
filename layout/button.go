@@ -10,13 +10,13 @@ type buttonWrapper[T Widget] struct {
 }
 
 func (bw *buttonWrapper[T]) Render(x, y int) {
+	pos := image.Pt(x, y)
+	bw.bounds = image.Rectangle{Min: pos, Max: pos.Add(bw.Size())}
 	bw.content.Render(x, y)
 }
 
 func (bw *buttonWrapper[T]) DirtyRegions(x, y int) []image.Rectangle {
 	dirtyRegs := bw.content.DirtyRegions(x, y)
-	pos := image.Pt(x, y)
-	bw.bounds = image.Rectangle{Min: pos, Max: pos.Add(bw.Size())}
 	return dirtyRegs
 }
 
