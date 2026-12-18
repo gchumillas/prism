@@ -52,38 +52,35 @@ func (b *Button[T]) Content() T {
 	return b.content
 }
 
-func (b *Button[T]) attachToStack(parent *Stack) error {
+func (b *Button[T]) AttachToStack(parent *Stack) (detach func() bool, _ error) {
 	if b.wrapper != nil {
-		return fmt.Errorf("button: %w", ErrAlreadyAttached)
+		return nil, fmt.Errorf("button: %w", ErrAlreadyAttached)
 	}
 	b.wrapper = &buttonWrapper[T]{Button: b}
 	b.wrapperId = parent.add(b.wrapper)
-	return nil
+	return func() bool {
+		if parent.remove(b.wrapperId) > 0 {
+			parent.outdated = true
+			b.wrapper = nil
+			return true
+		}
+		return false
+	}, nil
 }
 
-func (b *Button[T]) detachFromStack(parent *Stack) bool {
-	if parent.remove(b.wrapperId) > 0 {
-		parent.outdated = true
-		b.wrapper = nil
-		return true
-	}
-	return false
-}
-
-func (b *Button[T]) attachToCanvas(parent *Canvas, x, y int) error {
+func (b *Button[T]) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
 	if b.wrapper != nil {
-		return fmt.Errorf("button: %w", ErrAlreadyAttached)
+		return nil, fmt.Errorf("button: %w", ErrAlreadyAttached)
 	}
 	b.wrapper = &buttonWrapper[T]{Button: b}
 	b.wrapperId = parent.add(b.wrapper, x, y)
-	return nil
-}
 
-func (b *Button[T]) detachFromCanvas(parent *Canvas) bool {
-	if parent.remove(b.wrapperId) > 0 {
-		parent.outdated = true
-		b.wrapper = nil
-		return true
-	}
-	return false
+	return func() bool {
+		if parent.remove(b.wrapperId) > 0 {
+			parent.outdated = true
+			b.wrapper = nil
+			return true
+		}
+		return false
+	}, nil
 }

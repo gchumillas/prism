@@ -54,28 +54,8 @@ func (c *Canvas) remove(widgetId int) (n int) {
 	return oldLen - len(c.children)
 }
 
-func (c *Canvas) Attach(a attacher, x, y int) (detach func() bool, err error) {
-	return func() bool { return c.detach(a) }, a.attachToCanvas(c, x, y)
-}
-
-func (c *Canvas) detach(d attacher) bool {
-	return d.detachFromCanvas(c)
-}
-
-func (c *Canvas) detachFromCanvas(parent *Canvas) bool {
-	if i := slices.IndexFunc(parent.children, func(x entryWithPos) bool {
-		return x.sizer == c
-	}); i > -1 {
-		parent.children = slices.Delete(parent.children, i, i+1)
-		c.attached = false
-		parent.outdated = true
-		return true
-	}
-	return false
-}
-
-func (c *Canvas) detachFromStack(parent *Stack) bool {
-	return false
+func (c *Canvas) Attach(a CanvasAttacher, x, y int) (detach func() bool, _ error) {
+	return a.AttachToCanvas(c, x, y)
 }
 
 func (c *Canvas) Render() {
@@ -226,12 +206,12 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	return
 }
 
-func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
+func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
 	if c.attached {
-		return fmt.Errorf("stack: %w", ErrAlreadyAttached)
+		return nil, fmt.Errorf("stack: %w", ErrAlreadyAttached)
 	}
 	if parent.outdated {
-		return fmt.Errorf("stack: %w", ErrNeedsRender)
+		return nil, fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	if parent == c || c.hasDescendant(parent) {
 		panic("stack: circular reference")
@@ -239,11 +219,17 @@ func (c *Canvas) attachToCanvas(parent *Canvas, x, y int) error {
 	c.reset()
 	parent.children = append(parent.children, entryWithPos{sizer: c, id: -1, pos: image.Pt(x, y)})
 	c.attached = true
-	return nil
-}
-
-func (c *Canvas) attachToStack(parent *Stack) error {
-	panic("layout: canvas cannot be stacked")
+	return func() bool {
+		if i := slices.IndexFunc(parent.children, func(x entryWithPos) bool {
+			return x.sizer == c
+		}); i > -1 {
+			parent.children = slices.Delete(parent.children, i, i+1)
+			c.attached = false
+			parent.outdated = true
+			return true
+		}
+		return false
+	}, nil
 }
 
 func (c *Canvas) hasDescendant(p layout) bool {
