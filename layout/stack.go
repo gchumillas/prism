@@ -57,36 +57,8 @@ func (s *Stack) remove(widgetId int) (n int) {
 	return oldLen - len(s.children)
 }
 
-func (s *Stack) Attach(a attacher) (detach func() bool, err error) {
-	return func() bool { return s.detach(a) }, a.attachToStack(s)
-}
-
-func (s *Stack) detach(d attacher) bool {
-	return d.detachFromStack(s)
-}
-
-func (s *Stack) detachFromStack(parent *Stack) bool {
-	if i := slices.IndexFunc(parent.children, func(x entry) bool {
-		return x.sizer == s
-	}); i > -1 {
-		parent.children = slices.Delete(parent.children, i, i+1)
-		s.attached = false
-		parent.outdated = true
-		return true
-	}
-	return false
-}
-
-func (s *Stack) detachFromCanvas(parent *Canvas) bool {
-	if i := slices.IndexFunc(parent.children, func(x entryWithPos) bool {
-		return x.sizer == s
-	}); i > -1 {
-		parent.children = slices.Delete(parent.children, i, i+1)
-		s.attached = false
-		parent.outdated = true
-		return true
-	}
-	return false
+func (s *Stack) Attach(a StackAttacher) (detach func() bool, _ error) {
+	return a.AttachToStack(s)
 }
 
 func (s *Stack) Render(x, y int) {
@@ -126,12 +98,12 @@ func (s *Stack) Size() image.Point {
 	return s.layoutSize(s)
 }
 
-func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
+func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
 	if s.attached {
-		return fmt.Errorf("stack: %w", ErrAlreadyAttached)
+		return nil, fmt.Errorf("stack: %w", ErrAlreadyAttached)
 	}
 	if parent.outdated {
-		return fmt.Errorf("stack: %w", ErrNeedsRender)
+		return nil, fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	if s.hasDescendant(parent) {
 		panic("stack: circular reference")
@@ -139,15 +111,26 @@ func (s *Stack) attachToCanvas(parent *Canvas, x, y int) error {
 	s.reset()
 	parent.children = append(parent.children, entryWithPos{sizer: s, id: -1, pos: image.Pt(x, y)})
 	s.attached = true
-	return nil
+
+	return func() bool {
+		if i := slices.IndexFunc(parent.children, func(x entryWithPos) bool {
+			return x.sizer == s
+		}); i > -1 {
+			parent.children = slices.Delete(parent.children, i, i+1)
+			s.attached = false
+			parent.outdated = true
+			return true
+		}
+		return false
+	}, nil
 }
 
-func (s *Stack) attachToStack(parent *Stack) error {
+func (s *Stack) AttachToStack(parent *Stack) (detach func() bool, _ error) {
 	if s.attached {
-		return fmt.Errorf("stack: %w", ErrAlreadyAttached)
+		return nil, fmt.Errorf("stack: %w", ErrAlreadyAttached)
 	}
 	if parent.outdated {
-		return fmt.Errorf("stack: %w", ErrNeedsRender)
+		return nil, fmt.Errorf("stack: %w", ErrNeedsRender)
 	}
 	if parent == s || s.hasDescendant(parent) {
 		panic("stack: circular reference")
@@ -155,7 +138,17 @@ func (s *Stack) attachToStack(parent *Stack) error {
 	s.reset()
 	parent.children = append(parent.children, entry{sizer: s, id: -1})
 	s.attached = true
-	return nil
+	return func() bool {
+		if i := slices.IndexFunc(parent.children, func(x entry) bool {
+			return x.sizer == s
+		}); i > -1 {
+			parent.children = slices.Delete(parent.children, i, i+1)
+			s.attached = false
+			parent.outdated = true
+			return true
+		}
+		return false
+	}, nil
 }
 
 func (s *Stack) hasDescendant(p layout) bool {

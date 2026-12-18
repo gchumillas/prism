@@ -23,11 +23,12 @@ type layout interface {
 	hasDescendant(layout) bool
 }
 
-type attacher interface {
-	attachToCanvas(parent *Canvas, x, y int) error
-	attachToStack(parent *Stack) error
-	detachFromCanvas(parent *Canvas) bool
-	detachFromStack(parent *Stack) bool
+type CanvasAttacher interface {
+	AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error)
+}
+
+type StackAttacher interface {
+	AttachToStack(parent *Stack) (detach func() bool, _ error)
 }
 
 type button interface {
