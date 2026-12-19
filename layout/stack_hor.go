@@ -92,7 +92,7 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 		case Widget:
 			if w, ok := v.(button); ok {
-				w.place(pos.X, pos.Y)
+				w.place(pos.X, pos.Y, stx.prevChildStatesIdx)
 			}
 			childSize := v.Size()
 			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)

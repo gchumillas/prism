@@ -26,8 +26,11 @@ func TestLabelButton(t *testing.T) {
 		_, _ = vs.Attach(btn)
 		vs.Render(100, 50)
 
-		require.False(t, btn.Contains(0, 0))   // outside
-		require.True(t, btn.Contains(100, 50)) // inside (left-top corner)
-		require.True(t, btn.Contains(110, 60)) // inside
+		_, ok := btn.Contains(0, 0)
+		require.False(t, ok) // outside
+		_, ok = btn.Contains(100, 50)
+		require.True(t, ok) // inside (left-top corner)
+		_, ok = btn.Contains(110, 60)
+		require.True(t, ok) // inside
 	})
 }

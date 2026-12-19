@@ -130,12 +130,23 @@ func (th *TapHandlers) Clear() {
 }
 
 func (t *Touch) Tap(x, y int) {
-	for i := len(t.handlers) - 1; i >= 0; i-- {
-		h := &t.handlers[i]
-		if h.btn.Contains(x, y) {
-			h.action()
-			break
+	order := -1
+	var actions []func()
+	for _, h := range t.handlers {
+		ord, ok := h.btn.Contains(x, y)
+		if !ok {
+			continue
 		}
+		switch {
+		case ord > order:
+			order = ord
+			actions = []func(){h.action}
+		case ord == order:
+			actions = append(actions, h.action)
+		}
+	}
+	for _, action := range actions {
+		action()
 	}
 }
 

@@ -943,3 +943,23 @@ func TestPull254(t *testing.T) {
 		test.RectIsColor(t, i, 5, 5, 95, 45, color.White)
 	})
 }
+
+// https://github.com/gchumillas/prism/issues/259
+func TestIssue259(t *testing.T) {
+	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+	c := layout.NewCanvas()
+	btn1 := layout.NewButton(NewRectangle(i, 100, 100, color.Black))
+	btn2 := layout.NewButton(NewRectangle(i, 100, 100, color.White))
+	// btn2 overlaps btn1
+	_, _ = c.Attach(btn1, 0, 0)
+	_, _ = c.Attach(btn2, 0, 0)
+	c.Render()
+
+	ord1, ok1 := btn1.Contains(50, 50)
+	ord2, ok2 := btn2.Contains(50, 50)
+	// both buttons are clickable
+	require.True(t, ok1)
+	require.True(t, ok2)
+	// but btn2 "wins" over btn1
+	require.Greater(t, ord2, ord1)
+}
