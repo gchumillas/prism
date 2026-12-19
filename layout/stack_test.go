@@ -77,7 +77,8 @@ func TestStack_Damage(t *testing.T) {
 			btn := layout.NewButton(NewBox(i, 0, 0, 50, 50, color.White))
 			_, _ = test.stack.Attach(btn)
 			test.stack.Damage(200, 200) // does not change the button position
-			require.False(t, btn.Contains(250, 225))
+			_, ok := btn.Contains(250, 225)
+			require.False(t, ok)
 		}
 	})
 	t.Run("is idempotent", func(t *testing.T) {
