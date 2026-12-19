@@ -164,7 +164,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 			dirtyRegs = append(dirtyRegs, childRegs...)
 		case Widget:
 			if w, ok := v.(button); ok {
-				w.place(pos.X, pos.Y)
+				w.place(pos.X, pos.Y, stx.prevChildStatesIdx)
 			}
 			typ := reflect.TypeOf(v)
 			if stx.prevChildStatesIdx < len(stx.prevChildStates) {

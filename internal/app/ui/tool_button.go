@@ -50,7 +50,7 @@ func (tb *ToolButton) Content() *toolButtonContent {
 	return tb.btn.Content()
 }
 
-func (tb *ToolButton) Contains(x, y int) bool {
+func (tb *ToolButton) Contains(x, y int) (ord int, ok bool) {
 	return tb.btn.Contains(x, y)
 }
 

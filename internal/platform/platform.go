@@ -1,5 +1,5 @@
 package platform
 
 type Button interface {
-	Contains(x, y int) bool
+	Contains(x, y int) (order int, ok bool)
 }

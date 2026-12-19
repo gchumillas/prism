@@ -67,6 +67,7 @@ func TestRectangle_Render(t *testing.T) {
 		// the button doesn't need to be painted,
 		// but the region it bounds is still clickable
 		require.Empty(t, regs)
-		require.True(t, btn.Contains(25, 25))
+		_, ok := btn.Contains(25, 25)
+		require.True(t, ok)
 	})
 }
