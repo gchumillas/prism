@@ -32,7 +32,7 @@ type StackAttacher interface {
 }
 
 type button interface {
-	place(x, y int)
+	place(x, y, order int)
 }
 
 type sizer interface {

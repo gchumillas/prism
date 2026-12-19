@@ -145,12 +145,16 @@ func (t *Touch) Listen() {
 		curPoint = ts.Points[0]
 		if curPoint.ID < 0 && prevPoint.ID > 0 {
 			handlers := slices.Clone(t.handlers)
-			for i := len(handlers) - 1; i >= 0; i-- {
-				h := &handlers[i]
-				if h.btn.Contains(int(prevPoint.X), int(display.Height-prevPoint.Y)) {
-					h.action()
-					break
+			order := -1
+			var action func()
+			for _, h := range handlers {
+				if ord, ok := h.btn.Contains(int(prevPoint.X), int(display.Height-prevPoint.Y)); ok && ord > order {
+					order = ord
+					action = h.action
 				}
+			}
+			if action != nil {
+				action()
 			}
 		}
 

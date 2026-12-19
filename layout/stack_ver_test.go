@@ -71,7 +71,8 @@ func TestVStack_AddButton(t *testing.T) {
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_, _ = vs.Attach(btn)
 		vs.Render(200, 200)
-		require.True(t, btn.Contains(250, 225))
+		_, ok := btn.Contains(250, 225)
+		require.True(t, ok)
 	})
 
 	t.Run("repaint stacker in a different position", func(t *testing.T) {
@@ -81,7 +82,8 @@ func TestVStack_AddButton(t *testing.T) {
 		_, _ = vs.Attach(btn)
 		vs.Render(0, 0)
 		vs.Render(100, 50)
-		require.True(t, btn.Contains(150, 75))
+		_, ok := btn.Contains(150, 75)
+		require.True(t, ok)
 	})
 
 	t.Run("remove item", func(t *testing.T) {
@@ -92,14 +94,17 @@ func TestVStack_AddButton(t *testing.T) {
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_, _ = vs.Attach(btn)
 		vs.Render(0, 0)
-		require.True(t, btn.Contains(50, 75))
+		_, ok := btn.Contains(50, 75)
+		require.True(t, ok)
 
 		// When an item is removed, the button moves up.
 		// Verify that it is clickable in its new position and not in its old position.
 		rRemove()
 		vs.Render(0, 0)
-		require.True(t, btn.Contains(50, 25))
-		require.False(t, btn.Contains(50, 75))
+		_, ok = btn.Contains(50, 25)
+		require.True(t, ok)
+		_, ok = btn.Contains(50, 75)
+		require.False(t, ok)
 	})
 
 	t.Run("change item height", func(t *testing.T) {
@@ -110,14 +115,17 @@ func TestVStack_AddButton(t *testing.T) {
 		btn := layout.NewButton(NewBox(i, 0, 0, 100, 50, color.White))
 		_, _ = vs.Attach(btn)
 		vs.Render(0, 0)
-		require.True(t, btn.Contains(50, 75))
+		_, ok := btn.Contains(50, 75)
+		require.True(t, ok)
 
 		// When an item's height changes, the button moves vertically.
 		// Verify that it is clickable in its new position and not in its old position.
 		r.Max.Y += 50
 		vs.Render(0, 0)
-		require.True(t, btn.Contains(50, 125))
-		require.False(t, btn.Contains(50, 75))
+		_, ok = btn.Contains(50, 125)
+		require.True(t, ok)
+		_, ok = btn.Contains(50, 75)
+		require.False(t, ok)
 	})
 }
 
@@ -275,13 +283,15 @@ func TestVStack_Render(t *testing.T) {
 			// btn2 is clickable at position p
 			p := image.Pt(45, 65)
 			vs.Render(0, 0)
-			require.True(t, btn2.Contains(p.X, p.Y))
+			_, ok := btn2.Contains(p.X, p.Y)
+			require.True(t, ok)
 
 			// btn2 is no longer clickable at position p
 			// because removing btn1 shifts btn2 upward
 			btn1Detach()
 			vs.Render(0, 0)
-			require.False(t, btn2.Contains(p.X, p.Y))
+			_, ok = btn2.Contains(p.X, p.Y)
+			require.False(t, ok)
 		})
 		t.Run("horizontal", func(t *testing.T) {
 			i := image.NewRGBA(image.Rect(0, 0, 640, 480))
@@ -295,13 +305,15 @@ func TestVStack_Render(t *testing.T) {
 			// btn2 is clickable at position p
 			p := image.Pt(105, 5)
 			hs.Render(0, 0)
-			require.True(t, btn2.Contains(p.X, p.Y))
+			_, ok := btn2.Contains(p.X, p.Y)
+			require.True(t, ok)
 
 			// btn2 is no longer clickable at position p
 			// because removing btn1 shifts btn2 upward
 			btn1Detach()
 			hs.Render(0, 0)
-			require.False(t, btn2.Contains(p.X, p.Y))
+			_, ok = btn2.Contains(p.X, p.Y)
+			require.False(t, ok)
 		})
 	})
 

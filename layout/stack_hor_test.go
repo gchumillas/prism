@@ -239,12 +239,14 @@ func TestHStack_Render(t *testing.T) {
 		// btn2 is clickable at position p
 		p := image.Pt(300, 50)
 		hs.Render(0, 0)
-		require.True(t, btn2.Contains(p.X, p.Y))
+		_, ok := btn2.Contains(p.X, p.Y)
+		require.True(t, ok)
 
 		// btn2 is no longer clickable at position p
 		// because removing btn1 shifts btn2 upward
 		btn1Detach()
 		hs.Render(0, 0)
-		require.False(t, btn2.Contains(p.X, p.Y))
+		_, ok = btn2.Contains(p.X, p.Y)
+		require.False(t, ok)
 	})
 }
