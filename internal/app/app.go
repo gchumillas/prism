@@ -25,7 +25,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 
 	a.toolbar = layout.NewVStack()
 	a.curPen = appui.NewToolButton(a, "icons/pencil.png")
-	_, _ = a.curPen.AttachToStack(a.toolbar)
+	a.curPen.AttachToStack(a.toolbar)
 	a.toolbar.AttachToCanvas(a.canvas, 50, 100)
 
 	a.toolDialog = appui.NewToolDialog(a)
