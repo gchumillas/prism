@@ -10,7 +10,7 @@ import (
 )
 
 type ModalContent interface {
-	AttachToCanvas(parent *layout.Canvas, x, y int) (detach func() bool, _ error)
+	AttachToCanvas(parent *layout.Canvas, x, y int) (detach func() bool)
 	Size() image.Point
 }
 
@@ -52,7 +52,7 @@ func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool, _ error
 	panelBg.StrokeColor = color.Black
 	removePanel := m.window.Add(panelBg, pos.X, pos.Y)
 
-	removeContent, _ := m.content.AttachToCanvas(m.window, pos.X, pos.Y)
+	removeContent := m.content.AttachToCanvas(m.window, pos.X, pos.Y)
 
 	return func() bool {
 		m.th.Clear()

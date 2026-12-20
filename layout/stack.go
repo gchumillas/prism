@@ -93,7 +93,7 @@ func (s *Stack) Size() image.Point {
 	return s.layoutSize(s)
 }
 
-func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
+func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 	switch {
 	case s.attached:
 		panic(ErrAlreadyAttached)
@@ -117,7 +117,7 @@ func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ 
 			return true
 		}
 		return false
-	}, nil
+	}
 }
 
 func (s *Stack) AttachToStack(parent *Stack) (detach func() bool, _ error) {
