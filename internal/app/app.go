@@ -2,30 +2,21 @@ package app
 
 import (
 	"image"
-	"image/color"
 	"image/draw"
 
 	appui "github.com/gchumillas/prism/internal/app/ui"
 	"github.com/gchumillas/prism/internal/platform"
-	"github.com/gchumillas/prism/internal/ui"
 	"github.com/gchumillas/prism/layout"
 )
 
 type App struct {
-	display  *platform.Display
-	touch    *platform.Touch
-	fontSize float64
-	toolbar  *layout.Stack
-	curPen   *appui.ToolButton
-	canvas   *layout.Canvas
-
-	// modal
-	backdropBtn       *layout.Button[*ui.Rectangle]
-	backdropBtnDetach func() bool
-	panelBg           *ui.Rectangle
-	panelBgRemove     func() bool
-	content           *appui.ToolSelectorDialog
-	contentDetach     func() bool
+	display    *platform.Display
+	touch      *platform.Touch
+	fontSize   float64
+	toolbar    *layout.Stack
+	curPen     *appui.ToolButton
+	canvas     *layout.Canvas
+	toolDialog *appui.Modal[*appui.ToolDialog]
 }
 
 func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) *App {
@@ -34,36 +25,22 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 
 	a.toolbar = layout.NewVStack()
 	a.curPen = appui.NewToolButton(a, "icons/pencil.png")
-	_ = a.curPen.AttachToStack(a.toolbar)
+	_, _ = a.curPen.AttachToStack(a.toolbar)
 	_, _ = a.canvas.Attach(a.toolbar, 50, 100)
+
+	a.toolDialog = appui.NewToolDialog(a)
 	th.AddHandler(a.curPen, func() {
-		a.backdropBtnDetach, _ = a.canvas.Attach(a.backdropBtn, 0, 0)
-
-		cs := a.content.Size()
-		i := a.Image()
-		is := i.Bounds().Size()
-		cp := is.Sub(cs).Div(2)
-		a.panelBgRemove = a.canvas.Add(a.panelBg, cp.X, cp.Y)
-		a.contentDetach, _ = a.content.AttachToCanvas(a.canvas, cp.X, cp.Y)
-
+		detach, _ := a.toolDialog.AttachToCanvas(a.canvas)
+		td := a.toolDialog.Content()
+		var handleId int
+		handleId = th.AddHandler(td.CloseBtn, func() {
+			_ = th.RemoveHandler(handleId)
+			a.SetPenStyle(td.Style)
+			detach()
+			_ = a.Refresh()
+		})
 		_ = a.Refresh()
 	})
-
-	i := a.Image()
-	is := i.Bounds().Size()
-	a.backdropBtn = layout.NewButton(ui.NewRectangle(i, is.X, is.Y))
-	backdropId := th.AddHandler(a.backdropBtn, func() {})
-	a.content = appui.NewToolSelectorDialog(a, func() {
-		a.contentDetach()
-		a.panelBgRemove()
-		a.backdropBtnDetach()
-		_ = th.RemoveHandler(backdropId)
-		_ = a.Refresh()
-	})
-	cs := a.content.Size()
-	a.panelBg = ui.NewRectangle(a.Image(), cs.X, cs.Y)
-	a.panelBg.FillColor = color.White
-	a.panelBg.StrokeColor = color.Black
 
 	return a
 }
