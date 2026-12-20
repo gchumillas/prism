@@ -23,8 +23,7 @@ func TestButton_AttachToCanvas(t *testing.T) {
 	btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
 	_, err := btn.AttachToCanvas(c, 0, 0)
 	require.NoError(t, err)
-	_, err = btn.AttachToCanvas(c, 0, 0)
-	require.ErrorIs(t, err, layout.ErrAlreadyAttached)
+	require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { _, _ = btn.AttachToCanvas(c, 0, 0) })
 }
 
 func TestButton_DetachFromStack(t *testing.T) {

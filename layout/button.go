@@ -1,7 +1,6 @@
 package layout
 
 import (
-	"fmt"
 	"image"
 )
 
@@ -75,7 +74,7 @@ func (b *Button[T]) AttachToStack(parent *Stack) (detach func() bool) {
 
 func (b *Button[T]) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
 	if b.wrapper != nil {
-		return nil, fmt.Errorf("button: %w", ErrAlreadyAttached)
+		panic(ErrAlreadyAttached)
 	}
 	b.wrapper = &buttonWrapper[T]{Button: b}
 	b.wrapperId = parent.add(b.wrapper, x, y)
