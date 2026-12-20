@@ -163,7 +163,7 @@ func TestIssue110(t *testing.T) {
 
 		// render a external stack that contains a inner stack
 		c := layout.NewCanvas()
-		hs1Detach, _ := c.Attach(innerStack, 100, 50)
+		hs1Detach, _ := innerStack.AttachToCanvas(c, 100, 50)
 		c.Render()
 
 		// remove the inner stack, render and clear "dirty regions"
@@ -176,7 +176,7 @@ func TestIssue110(t *testing.T) {
 		test.RectIsColor(t, i, 100, 50, 150, 100, color.Transparent) // has been cleared correctly
 
 		// add the inner stack again and render
-		_, _ = c.Attach(innerStack, 100, 50)
+		_, _ = innerStack.AttachToCanvas(c, 100, 50)
 		c.Render()
 		test.RectIsColor(t, i, 110, 60, 140, 90, color.White) // has been rendered correctly
 
@@ -439,7 +439,7 @@ func TestIssue124(t *testing.T) {
 		vs2 := layout.NewVStack()
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
-		btnDetach, _ := vs.Attach(btn, 0, 0)
+		btnDetach, _ := btn.AttachToCanvas(vs, 0, 0)
 		regs := vs.Damage()
 		vs.Render()
 		require.Equal(t, []image.Rectangle{
@@ -447,7 +447,7 @@ func TestIssue124(t *testing.T) {
 		}, regs)
 
 		btnDetach()
-		_, err := vs.Attach(vs2, 0, 0)
+		_, err := vs2.AttachToCanvas(vs, 0, 0)
 		require.ErrorIs(t, err, layout.ErrNeedsRender)
 	})
 }
@@ -662,7 +662,7 @@ func TestIssue130(t *testing.T) {
 	t.Run("case 2", func(t *testing.T) {
 		c := layout.NewCanvas()
 		c1 := layout.NewCanvas()
-		_, err := c.Attach(c1, 0, 0)
+		_, err := c1.AttachToCanvas(c, 0, 0)
 		require.NoError(t, err)
 		require.Panics(t, func() { c1.Render() })
 	})
@@ -683,9 +683,9 @@ func TestPull220(t *testing.T) {
 			c := layout.NewCanvas()
 			hs := layout.NewHStack()
 			vs := layout.NewVStack()
-			_, err := c.Attach(hs, 0, 0)
+			_, err := hs.AttachToCanvas(c, 0, 0)
 			require.NoError(t, err)
-			_, err = c.Attach(vs, 0, 0)
+			_, err = vs.AttachToCanvas(c, 0, 0)
 			require.NoError(t, err)
 			require.NotPanics(t, func() { c.Render() })
 		})
@@ -752,7 +752,7 @@ func TestIssue238(t *testing.T) {
 		c.Add(bgRec, 0, 0)
 		hs := layout.NewHStack()
 		hs.Add(fgRec)
-		_, _ = c.Attach(hs, 50, 50)
+		_, _ = hs.AttachToCanvas(c, 50, 50)
 		c.Render()
 
 		// changes the background rectangle color
@@ -905,7 +905,7 @@ func Test(t *testing.T) {
 	})
 	t.Run("reattach after rendering root (canvas)", func(t *testing.T) {
 		root, inner, leaf := layout.NewCanvas(), layout.NewHStack(), layout.NewHStack()
-		_, err := root.Attach(inner, 0, 0)
+		_, err := inner.AttachToCanvas(root, 0, 0)
 		require.NoError(t, err)
 		leafDetach, err := inner.Attach(leaf)
 		require.NoError(t, err)
@@ -951,8 +951,8 @@ func TestIssue259(t *testing.T) {
 	btn1 := layout.NewButton(NewRectangle(i, 100, 100, color.Black))
 	btn2 := layout.NewButton(NewRectangle(i, 100, 100, color.White))
 	// btn2 overlaps btn1
-	_, _ = c.Attach(btn1, 0, 0)
-	_, _ = c.Attach(btn2, 0, 0)
+	_, _ = btn1.AttachToCanvas(c, 0, 0)
+	_, _ = btn2.AttachToCanvas(c, 0, 0)
 	c.Render()
 
 	ord1, ok1 := btn1.Contains(50, 50)
@@ -969,12 +969,12 @@ func TestIssue262(t *testing.T) {
 	t.Run("case 1", func(t *testing.T) {
 		root, inner, leaf := layout.NewCanvas(), layout.NewCanvas(), layout.NewCanvas()
 
-		detachLeaf, err := inner.Attach(leaf, 0, 0)
+		detachLeaf, err := leaf.AttachToCanvas(inner, 0, 0)
 		require.NoError(t, err)
 		detachLeaf() // inner is now outdated
 
-		_, _ = root.Attach(inner, 0, 0)
-		_, err = inner.Attach(leaf, 0, 0)
+		_, _ = inner.AttachToCanvas(root, 0, 0)
+		_, err = leaf.AttachToCanvas(inner, 0, 0)
 		require.NoError(t, err)
 	})
 	t.Run("case 2", func(t *testing.T) {
@@ -984,7 +984,7 @@ func TestIssue262(t *testing.T) {
 		require.NoError(t, err)
 		detachLeaf() // inner is now outdated
 
-		_, _ = root.Attach(inner, 0, 0)
+		_, _ = inner.AttachToCanvas(root, 0, 0)
 		_, err = inner.Attach(leaf)
 		require.NoError(t, err)
 	})

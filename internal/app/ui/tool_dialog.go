@@ -64,7 +64,7 @@ func (td *ToolDialog) AttachToCanvas(c *layout.Canvas, x, y int) (detach func() 
 		c.Outlined = c.style == td.env.PenStyle()
 	}
 
-	return c.Attach(td.st, x, y)
+	return td.st.AttachToCanvas(c, x, y)
 }
 
 func (td *ToolDialog) Size() image.Point {

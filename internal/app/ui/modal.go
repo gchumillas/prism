@@ -10,7 +10,7 @@ import (
 )
 
 type ModalContent interface {
-	layout.CanvasAttacher
+	AttachToCanvas(parent *layout.Canvas, x, y int) (detach func() bool, _ error)
 	Size() image.Point
 }
 
@@ -47,7 +47,7 @@ func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool, _ error
 	}
 
 	backgropBtn := newTransparentBtn(ib.Dx(), ib.Dy())
-	removeBackdrop, _ := m.window.Attach(backgropBtn, 0, 0)
+	detachBackdrop, _ := backgropBtn.AttachToCanvas(m.window, 0, 0)
 	m.th.AddHandler(backgropBtn, func() {})
 
 	panelBg := ui.NewRectangle(i, cs.X, cs.Y)
@@ -61,7 +61,7 @@ func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool, _ error
 		m.th.Clear()
 		removeContent()
 		removePanel()
-		removeBackdrop()
+		detachBackdrop()
 		return detachWindow()
 	}, nil
 }
