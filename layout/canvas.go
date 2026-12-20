@@ -210,7 +210,7 @@ func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _
 		panic(ErrNeedsRender)
 	}
 	if parent == c || c.hasDescendant(parent) {
-		panic("layout: circular reference; the stack contains parent as descendant")
+		panic(ErrCircularRef)
 	}
 	c.reset()
 	parent.children = append(parent.children, entryWithPos{sizer: c, id: -1, pos: image.Pt(x, y)})

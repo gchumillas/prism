@@ -9,6 +9,7 @@ import (
 
 var (
 	ErrAlreadyAttached = errors.New("already attached")
+	ErrCircularRef     = errors.New("circular reference")
 	ErrNeedsRender     = errors.New("call Render() first")
 )
 
