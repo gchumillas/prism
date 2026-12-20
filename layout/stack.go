@@ -162,7 +162,9 @@ func (s *Stack) hasDescendant(p layout) bool {
 	return false
 }
 
+// reset restores the layout to the state before Render() was executed
 func (s *Stack) reset() {
+	s.outdated = false
 	s.prevChildStates = nil
 	for _, child := range s.children {
 		if v, ok := child.sizer.(*Stack); ok {
