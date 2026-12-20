@@ -75,7 +75,7 @@ func TestStack_Damage(t *testing.T) {
 		}
 		for _, test := range tests {
 			btn := layout.NewButton(NewBox(i, 0, 0, 50, 50, color.White))
-			_, _ = btn.AttachToStack(test.stack)
+			btn.AttachToStack(test.stack)
 			test.stack.Damage(200, 200) // does not change the button position
 			_, ok := btn.Contains(250, 225)
 			require.False(t, ok)

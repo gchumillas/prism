@@ -57,9 +57,9 @@ func (b *Button[T]) Content() T {
 	return b.content
 }
 
-func (b *Button[T]) AttachToStack(parent *Stack) (detach func() bool, _ error) {
+func (b *Button[T]) AttachToStack(parent *Stack) (detach func() bool) {
 	if b.wrapper != nil {
-		return nil, fmt.Errorf("button: %w", ErrAlreadyAttached)
+		panic(ErrAlreadyAttached)
 	}
 	b.wrapper = &buttonWrapper[T]{Button: b}
 	b.wrapperId = parent.add(b.wrapper)
@@ -70,7 +70,7 @@ func (b *Button[T]) AttachToStack(parent *Stack) (detach func() bool, _ error) {
 			return true
 		}
 		return false
-	}, nil
+	}
 }
 
 func (b *Button[T]) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {

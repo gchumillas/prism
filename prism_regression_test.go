@@ -417,7 +417,7 @@ func TestIssue124(t *testing.T) {
 		vs2 := layout.NewVStack()
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
-		btnDetach, _ := btn.AttachToStack(vs)
+		btnDetach := btn.AttachToStack(vs)
 		regs := vs.Damage(0, 0)
 		vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{

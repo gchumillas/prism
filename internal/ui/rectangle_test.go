@@ -60,7 +60,7 @@ func TestRectangle_Render(t *testing.T) {
 		r := appui.NewRectangle(i, 50, 50)
 		btn := layout.NewButton(r)
 		s := layout.NewHStack()
-		_, _ = btn.AttachToStack(s)
+		btn.AttachToStack(s)
 		regs := s.Damage(0, 0)
 		s.Render(0, 0)
 
