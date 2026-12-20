@@ -23,10 +23,6 @@ type layout interface {
 	hasDescendant(layout) bool
 }
 
-type StackAttacher interface {
-	AttachToStack(parent *Stack) (detach func() bool, _ error)
-}
-
 type button interface {
 	place(x, y, order int)
 }

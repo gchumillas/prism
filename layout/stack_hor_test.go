@@ -12,7 +12,7 @@ import (
 func TestHStack_DetachFromStack(t *testing.T) {
 	vs := layout.NewVStack()
 	hs := layout.NewHStack()
-	hsDetach, _ := vs.Attach(hs)
+	hsDetach, _ := hs.AttachToStack(vs)
 	require.True(t, hsDetach())
 	require.False(t, hsDetach())
 }
@@ -48,7 +48,7 @@ func TestHStack_Render(t *testing.T) {
 		r := NewRectangle(i, 50, 100, color.Gray{Y: 100})
 		hs1 := layout.NewHStack()
 		hs2 := layout.NewHStack()
-		_, _ = hs1.Attach(hs2)
+		_, _ = hs2.AttachToStack(hs1)
 		hs2.Add(r)
 
 		regs := hs1.Damage(0, 0)
@@ -233,8 +233,8 @@ func TestHStack_Render(t *testing.T) {
 		hs := layout.NewHStack()
 		btn1 := layout.NewButton(NewRectangle(i, 200, 100, color.Gray{Y: 100}))
 		btn2 := layout.NewButton(NewRectangle(i, 200, 100, color.Gray{Y: 200}))
-		btn1Detach, _ := hs.Attach(btn1)
-		_, _ = hs.Attach(btn2)
+		btn1Detach, _ := btn1.AttachToStack(hs)
+		_, _ = btn2.AttachToStack(hs)
 
 		// btn2 is clickable at position p
 		p := image.Pt(300, 50)

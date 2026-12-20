@@ -57,10 +57,6 @@ func (s *Stack) remove(widgetId int) (n int) {
 	return oldLen - len(s.children)
 }
 
-func (s *Stack) Attach(a StackAttacher) (detach func() bool, _ error) {
-	return a.AttachToStack(s)
-}
-
 func (s *Stack) Render(x, y int) {
 	if s.attached {
 		panic("layout: attached; render root parent instead")
