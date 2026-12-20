@@ -204,13 +204,13 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 
 func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
 	if c.attached {
-		return nil, fmt.Errorf("stack: %w", ErrAlreadyAttached)
+		return nil, fmt.Errorf("layout: %w", ErrAlreadyAttached)
 	}
 	if parent.outdated {
-		return nil, fmt.Errorf("stack: %w", ErrNeedsRender)
+		panic(ErrNeedsRender)
 	}
 	if parent == c || c.hasDescendant(parent) {
-		panic("stack: circular reference")
+		panic("layout: circular reference; the stack contains parent as descendant")
 	}
 	c.reset()
 	parent.children = append(parent.children, entryWithPos{sizer: c, id: -1, pos: image.Pt(x, y)})
