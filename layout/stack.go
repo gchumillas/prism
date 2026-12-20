@@ -117,6 +117,7 @@ func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ 
 			return x.sizer == s
 		}); i > -1 {
 			parent.children = slices.Delete(parent.children, i, i+1)
+			s.reset()
 			s.attached = false
 			parent.outdated = true
 			return true
@@ -143,6 +144,7 @@ func (s *Stack) AttachToStack(parent *Stack) (detach func() bool, _ error) {
 			return x.sizer == s
 		}); i > -1 {
 			parent.children = slices.Delete(parent.children, i, i+1)
+			s.reset()
 			s.attached = false
 			parent.outdated = true
 			return true

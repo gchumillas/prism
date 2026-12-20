@@ -224,6 +224,7 @@ func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _
 			return x.sizer == c
 		}); i > -1 {
 			parent.children = slices.Delete(parent.children, i, i+1)
+			c.reset()
 			c.attached = false
 			parent.outdated = true
 			return true
