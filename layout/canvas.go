@@ -243,7 +243,9 @@ func (c *Canvas) hasDescendant(p layout) bool {
 	return false
 }
 
+// reset restores the layout to the state before Render() was executed
 func (c *Canvas) reset() {
+	c.outdated = false
 	c.prevChildStates = nil
 	for _, child := range c.children {
 		switch v := child.sizer.(type) {

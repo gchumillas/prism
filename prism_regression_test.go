@@ -963,3 +963,29 @@ func TestIssue259(t *testing.T) {
 	// but btn2 "wins" over btn1
 	require.Greater(t, ord2, ord1)
 }
+
+// https://github.com/gchumillas/prism/issues/262
+func TestIssue262(t *testing.T) {
+	t.Run("case 1", func(t *testing.T) {
+		root, inner, leaf := layout.NewCanvas(), layout.NewCanvas(), layout.NewCanvas()
+
+		detachLeaf, err := inner.Attach(leaf, 0, 0)
+		require.NoError(t, err)
+		detachLeaf() // inner is now outdated
+
+		_, _ = root.Attach(inner, 0, 0)
+		_, err = inner.Attach(leaf, 0, 0)
+		require.NoError(t, err)
+	})
+	t.Run("case 2", func(t *testing.T) {
+		root, inner, leaf := layout.NewCanvas(), layout.NewHStack(), layout.NewVStack()
+
+		detachLeaf, err := inner.Attach(leaf)
+		require.NoError(t, err)
+		detachLeaf() // inner is now outdated
+
+		_, _ = root.Attach(inner, 0, 0)
+		_, err = inner.Attach(leaf)
+		require.NoError(t, err)
+	})
+}
