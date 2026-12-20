@@ -579,11 +579,11 @@ func TestIssue126(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs := layout.NewHStack()
 		hs1 := layout.NewHStack()
-		hs1.PaddingY = 5
+		hs1.Padding.Y = 5
 		hs1.Add(NewRectangle(c, 50, 50, color.Black))
 		hs1.AttachToStack(hs)
 		hs2 := layout.NewHStack()
-		hs2.PaddingY = 5
+		hs2.Padding.Y = 5
 		hs2.Add(NewRectangle(c, 50, 50, color.Black))
 		hs2.AttachToStack(hs)
 		size := hs.Size()
@@ -591,11 +591,11 @@ func TestIssue126(t *testing.T) {
 
 		vs := layout.NewVStack()
 		vs1 := layout.NewVStack()
-		vs1.PaddingX = 5
+		vs1.Padding.X = 5
 		vs1.Add(NewRectangle(c, 50, 50, color.Black))
 		vs1.AttachToStack(vs)
 		vs2 := layout.NewVStack()
-		vs2.PaddingX = 5
+		vs2.Padding.X = 5
 		vs2.Add(NewRectangle(c, 50, 50, color.Black))
 		vs2.AttachToStack(vs)
 		size1 := vs.Size()
@@ -633,7 +633,7 @@ func TestPull132(t *testing.T) {
 	t.Run("case 1", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs := layout.NewHStack()
-		hs.PaddingX = 5
+		hs.Padding.X = 5
 		hs.Add(NewRectangle(c, 50, 50, color.Black))
 		size := hs.Size()
 		require.Equal(t, image.Pt(60, 50), size)
@@ -643,7 +643,7 @@ func TestPull132(t *testing.T) {
 	t.Run("case 2", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		vs := layout.NewVStack()
-		vs.PaddingY = 5
+		vs.Padding.Y = 5
 		vs.Add(NewRectangle(c, 50, 50, color.Black))
 		size1 := vs.Size()
 		require.Equal(t, image.Pt(50, 60), size1)

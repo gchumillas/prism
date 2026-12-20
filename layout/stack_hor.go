@@ -11,7 +11,7 @@ func NewHStack() *Stack {
 }
 
 func horizontalLayoutSize(st *Stack) (size image.Point) {
-	size.X = st.PaddingX
+	size.X = st.Padding.X
 	for i, child := range st.children {
 		if i > 0 {
 			size.X += st.Gap
@@ -19,18 +19,18 @@ func horizontalLayoutSize(st *Stack) (size image.Point) {
 		childSize := child.Size()
 		size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 	}
-	size.X += st.PaddingX
-	size.Y += 2 * st.PaddingY
+	size.X += st.Padding.X
+	size.Y += 2 * st.Padding.Y
 	return
 }
 
 func horizontalDirtyRegs(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.Rectangle, size image.Point) {
-	size.X = st.PaddingX
+	size.X = st.Padding.X
 	for i, child := range st.children {
 		if i > 0 {
 			size.X += st.Gap
 		}
-		pos := image.Pt(x+size.X, y+st.PaddingY)
+		pos := image.Pt(x+size.X, y+st.Padding.Y)
 		switch v := child.sizer.(type) {
 		case *Stack:
 			childRegs, childSize := v.damage(stx, v, pos.X, pos.Y)
@@ -73,18 +73,18 @@ func horizontalDirtyRegs(stx *stackContext, st *Stack, x, y int) (dirtyRegs []im
 			panic("unsupported type")
 		}
 	}
-	size.X += st.PaddingX
-	size.Y += 2 * st.PaddingY
+	size.X += st.Padding.X
+	size.Y += 2 * st.Padding.Y
 	return
 }
 
 func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.Rectangle, size image.Point) {
-	size.X = st.PaddingX
+	size.X = st.Padding.X
 	for i, child := range st.children {
 		if i > 0 {
 			size.X += st.Gap
 		}
-		pos := image.Pt(x+size.X, y+st.PaddingY)
+		pos := image.Pt(x+size.X, y+st.Padding.Y)
 		switch v := child.sizer.(type) {
 		case *Stack:
 			childRegs, childSize := v.layout(stx, v, pos.X, pos.Y)
@@ -132,8 +132,8 @@ func horizontalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image
 			panic("unsupported type")
 		}
 	}
-	size.X += st.PaddingX
-	size.Y += 2 * st.PaddingY
+	size.X += st.Padding.X
+	size.Y += 2 * st.Padding.Y
 	st.outdated = false
 	return
 }

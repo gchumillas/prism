@@ -11,7 +11,7 @@ func NewVStack() *Stack {
 }
 
 func verticalLayoutSize(st *Stack) (size image.Point) {
-	size.Y += st.PaddingY
+	size.Y += st.Padding.Y
 	for i, child := range st.children {
 		if i > 0 {
 			size.Y += st.Gap
@@ -19,18 +19,18 @@ func verticalLayoutSize(st *Stack) (size image.Point) {
 		childSize := child.Size()
 		size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
 	}
-	size.X += 2 * st.PaddingX
-	size.Y += st.PaddingY
+	size.X += 2 * st.Padding.X
+	size.Y += st.Padding.Y
 	return
 }
 
 func verticalDirtyRegs(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.Rectangle, size image.Point) {
-	size.Y += st.PaddingY
+	size.Y += st.Padding.Y
 	for i, child := range st.children {
 		if i > 0 {
 			size.Y += st.Gap
 		}
-		pos := image.Pt(x+st.PaddingX, y+size.Y)
+		pos := image.Pt(x+st.Padding.X, y+size.Y)
 		switch v := child.sizer.(type) {
 		case *Stack:
 			childRegs, childSize := v.damage(stx, v, pos.X, pos.Y)
@@ -73,18 +73,18 @@ func verticalDirtyRegs(stx *stackContext, st *Stack, x, y int) (dirtyRegs []imag
 			panic("unsupported type")
 		}
 	}
-	size.X += 2 * st.PaddingX
-	size.Y += st.PaddingY
+	size.X += 2 * st.Padding.X
+	size.Y += st.Padding.Y
 	return
 }
 
 func verticalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.Rectangle, size image.Point) {
-	size.Y += st.PaddingY
+	size.Y += st.Padding.Y
 	for i, child := range st.children {
 		if i > 0 {
 			size.Y += st.Gap
 		}
-		pos := image.Pt(x+st.PaddingX, y+size.Y)
+		pos := image.Pt(x+st.Padding.X, y+size.Y)
 		switch v := child.sizer.(type) {
 		case *Stack:
 			childRegs, childSize := v.layout(stx, v, pos.X, pos.Y)
@@ -132,8 +132,8 @@ func verticalLayout(stx *stackContext, st *Stack, x, y int) (dirtyRegs []image.R
 			panic("unsupported type")
 		}
 	}
-	size.X += 2 * st.PaddingX
-	size.Y += st.PaddingY
+	size.X += 2 * st.Padding.X
+	size.Y += st.Padding.Y
 	st.outdated = false
 	return
 }
