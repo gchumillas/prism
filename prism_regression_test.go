@@ -450,19 +450,17 @@ func TestIssue124(t *testing.T) {
 	t.Run("needs render after detaching a canvas", func(t *testing.T) {
 		parent, child, other := layout.NewCanvas(), layout.NewCanvas(), layout.NewCanvas()
 
-		detach, err := child.AttachToCanvas(parent, 0, 0)
-		require.NoError(t, err)
+		detach := child.AttachToCanvas(parent, 0, 0)
 		parent.Damage()
 		parent.Render()
 
 		require.True(t, detach())
-		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { _, _ = other.AttachToCanvas(parent, 0, 0) })
-		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { _, _ = child.AttachToCanvas(parent, 0, 0) })
+		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { other.AttachToCanvas(parent, 0, 0) })
+		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { child.AttachToCanvas(parent, 0, 0) })
 
 		parent.Damage()
 		parent.Render()
-		_, err = child.AttachToCanvas(parent, 0, 0)
-		require.NoError(t, err)
+		require.NotPanics(t, func() { child.AttachToCanvas(parent, 0, 0) })
 	})
 }
 
@@ -676,8 +674,7 @@ func TestIssue130(t *testing.T) {
 	t.Run("case 2", func(t *testing.T) {
 		c := layout.NewCanvas()
 		c1 := layout.NewCanvas()
-		_, err := c1.AttachToCanvas(c, 0, 0)
-		require.NoError(t, err)
+		c1.AttachToCanvas(c, 0, 0)
 		require.Panics(t, func() { c1.Render() })
 	})
 	t.Run("case 3", func(t *testing.T) {
@@ -983,13 +980,11 @@ func TestIssue262(t *testing.T) {
 	t.Run("case 1", func(t *testing.T) {
 		root, inner, leaf := layout.NewCanvas(), layout.NewCanvas(), layout.NewCanvas()
 
-		detachLeaf, err := leaf.AttachToCanvas(inner, 0, 0)
-		require.NoError(t, err)
+		detachLeaf := leaf.AttachToCanvas(inner, 0, 0)
 		detachLeaf() // inner is now outdated
 
-		_, _ = inner.AttachToCanvas(root, 0, 0)
-		_, err = leaf.AttachToCanvas(inner, 0, 0)
-		require.NoError(t, err)
+		inner.AttachToCanvas(root, 0, 0)
+		require.NotPanics(t, func() { leaf.AttachToCanvas(inner, 0, 0) })
 	})
 	t.Run("case 2", func(t *testing.T) {
 		root, inner, leaf := layout.NewCanvas(), layout.NewHStack(), layout.NewVStack()
@@ -1011,8 +1006,7 @@ func Test264(t *testing.T) {
 
 		detachLeaf, err := leaf.AttachToCanvas(inner, 0, 0)
 		require.NoError(t, err)
-		detachInner, err := inner.AttachToCanvas(root, 0, 0)
-		require.NoError(t, err)
+		detachInner := inner.AttachToCanvas(root, 0, 0)
 
 		detachLeaf()  // inner is now outdated
 		detachInner() // detaching inner also restart it, so inner is no longer outdated

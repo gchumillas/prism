@@ -201,7 +201,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	return
 }
 
-func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
+func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 	switch {
 	case c.attached:
 		panic(ErrAlreadyAttached)
@@ -224,7 +224,7 @@ func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _
 			return true
 		}
 		return false
-	}, nil
+	}
 }
 
 func (c *Canvas) hasDescendant(p layout) bool {
