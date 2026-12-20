@@ -22,7 +22,7 @@ func NewToolButton(e Env, style string) *ToolButton {
 	tb.wrapper = layout.NewVStack()
 	tbc, _ := loadToolButtonContentFromPNG(e, style)
 	tb.btn = layout.NewButton(tbc)
-	tb.btnDetach, _ = tb.wrapper.Attach(tb.btn)
+	tb.btnDetach, _ = tb.btn.AttachToStack(tb.wrapper)
 	return tb
 }
 
@@ -37,12 +37,12 @@ func (tb *ToolButton) LoadStyle(style string) (err error) {
 		return
 	}
 	tb.btn = layout.NewButton(tbc)
-	tb.btnDetach, _ = tb.wrapper.Attach(tb.btn)
+	tb.btnDetach, _ = tb.btn.AttachToStack(tb.wrapper)
 	return
 }
 
 func (tb *ToolButton) AttachToStack(parent *layout.Stack) (detach func() bool, _ error) {
-	return parent.Attach(tb.wrapper)
+	return tb.wrapper.AttachToStack(parent)
 }
 
 func (tb *ToolButton) Content() *toolButtonContent {

@@ -46,13 +46,13 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 			}
 			_ = td.env.Refresh()
 		})
-		_, _ = styles.Attach(btn)
+		_, _ = btn.AttachToStack(styles)
 		td.styleBtns = append(td.styleBtns, btn)
 	}
-	_, _ = td.st.Attach(styles)
+	_, _ = styles.AttachToStack(td.st)
 
 	td.CloseBtn = ui.NewLabelButton(td.env.Image(), "Apply", 10)
-	_, _ = td.st.Attach(td.CloseBtn)
+	_, _ = td.CloseBtn.AttachToStack(td.st)
 
 	return NewModal(e, td)
 }
