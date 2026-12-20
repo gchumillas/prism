@@ -387,8 +387,7 @@ func TestIssue124(t *testing.T) {
 		}, regs)
 
 		vs1Detach()
-		_, err := vs2.AttachToStack(vs)
-		require.ErrorIs(t, err, layout.ErrNeedsRender)
+		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { _, _ = vs2.AttachToStack(vs) })
 	})
 	t.Run("horizontal", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
@@ -408,8 +407,7 @@ func TestIssue124(t *testing.T) {
 		}, regs)
 
 		hs1Detach()
-		_, err := hs2.AttachToStack(hs)
-		require.ErrorIs(t, err, layout.ErrNeedsRender)
+		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { _, _ = hs2.AttachToStack(hs) })
 	})
 	t.Run("detached button from stack", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
@@ -427,8 +425,7 @@ func TestIssue124(t *testing.T) {
 		}, regs)
 
 		btnDetach()
-		_, err := vs2.AttachToStack(vs)
-		require.ErrorIs(t, err, layout.ErrNeedsRender)
+		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { _, _ = vs2.AttachToStack(vs) })
 	})
 
 	t.Run("detached button from canvas", func(t *testing.T) {
@@ -447,8 +444,25 @@ func TestIssue124(t *testing.T) {
 		}, regs)
 
 		btnDetach()
-		_, err := vs2.AttachToCanvas(vs, 0, 0)
-		require.ErrorIs(t, err, layout.ErrNeedsRender)
+		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { _, _ = vs2.AttachToCanvas(vs, 0, 0) })
+	})
+
+	t.Run("needs render after detaching a canvas", func(t *testing.T) {
+		parent, child, other := layout.NewCanvas(), layout.NewCanvas(), layout.NewCanvas()
+
+		detach, err := child.AttachToCanvas(parent, 0, 0)
+		require.NoError(t, err)
+		parent.Damage()
+		parent.Render()
+
+		require.True(t, detach())
+		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { _, _ = other.AttachToCanvas(parent, 0, 0) })
+		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { _, _ = child.AttachToCanvas(parent, 0, 0) })
+
+		parent.Damage()
+		parent.Render()
+		_, err = child.AttachToCanvas(parent, 0, 0)
+		require.NoError(t, err)
 	})
 }
 

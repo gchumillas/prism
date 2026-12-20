@@ -96,13 +96,13 @@ func (s *Stack) Size() image.Point {
 
 func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
 	if s.attached {
-		return nil, fmt.Errorf("stack: %w", ErrAlreadyAttached)
+		return nil, fmt.Errorf("layout: %w", ErrAlreadyAttached)
 	}
 	if parent.outdated {
-		return nil, fmt.Errorf("stack: %w", ErrNeedsRender)
+		panic(ErrNeedsRender)
 	}
 	if s.hasDescendant(parent) {
-		panic("stack: circular reference")
+		panic("layout: circular reference")
 	}
 	s.reset()
 	parent.children = append(parent.children, entryWithPos{sizer: s, id: -1, pos: image.Pt(x, y)})
@@ -124,13 +124,13 @@ func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ 
 
 func (s *Stack) AttachToStack(parent *Stack) (detach func() bool, _ error) {
 	if s.attached {
-		return nil, fmt.Errorf("stack: %w", ErrAlreadyAttached)
+		return nil, fmt.Errorf("layout: %w", ErrAlreadyAttached)
 	}
 	if parent.outdated {
-		return nil, fmt.Errorf("stack: %w", ErrNeedsRender)
+		panic(ErrNeedsRender)
 	}
 	if parent == s || s.hasDescendant(parent) {
-		panic("stack: circular reference")
+		panic("layout: circular reference")
 	}
 	s.reset()
 	parent.children = append(parent.children, entry{sizer: s, id: -1})
