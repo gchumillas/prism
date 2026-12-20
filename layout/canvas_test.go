@@ -78,14 +78,14 @@ func TestCanvas_AttachToCanvas(t *testing.T) {
 	})
 	t.Run("self reference", func(t *testing.T) {
 		c := layout.NewCanvas()
-		require.Panics(t, func() { _, _ = c.AttachToCanvas(c, 0, 0) })
+		require.PanicsWithValue(t, layout.ErrCircularRef, func() { _, _ = c.AttachToCanvas(c, 0, 0) })
 	})
 	t.Run("circular reference 1", func(t *testing.T) {
 		c1 := layout.NewCanvas()
 		c2 := layout.NewCanvas()
 		_, err := c2.AttachToCanvas(c1, 0, 0)
 		require.NoError(t, err)
-		require.Panics(t, func() { _, _ = c1.AttachToCanvas(c2, 0, 0) })
+		require.PanicsWithValue(t, layout.ErrCircularRef, func() { _, _ = c1.AttachToCanvas(c2, 0, 0) })
 	})
 
 	t.Run("circular reference 2", func(t *testing.T) {
@@ -96,7 +96,7 @@ func TestCanvas_AttachToCanvas(t *testing.T) {
 		require.NoError(t, err)
 		_, err = c2.AttachToCanvas(c1, 0, 0)
 		require.NoError(t, err)
-		require.Panics(t, func() { _, _ = c1.AttachToCanvas(c3, 0, 0) })
+		require.PanicsWithValue(t, layout.ErrCircularRef, func() { _, _ = c1.AttachToCanvas(c3, 0, 0) })
 	})
 }
 
