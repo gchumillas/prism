@@ -6,8 +6,7 @@ import (
 )
 
 type Stack struct {
-	PaddingX        int
-	PaddingY        int
+	Padding         image.Point
 	Gap             int
 	children        []entry
 	prevChildStates []childState

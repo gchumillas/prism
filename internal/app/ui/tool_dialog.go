@@ -31,7 +31,7 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 	}
 
 	td.st = layout.NewVStack()
-	td.st.PaddingX, td.st.PaddingY = 25, 25
+	td.st.Padding = image.Pt(25, 25)
 	td.st.Gap = 25
 
 	styles := layout.NewHStack()
