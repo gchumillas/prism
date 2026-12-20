@@ -44,7 +44,7 @@ func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool, _ error
 	detachWindow := m.window.AttachToCanvas(c, 0, 0)
 
 	backgropBtn := newTransparentBtn(ib.Dx(), ib.Dy())
-	detachBackdrop, _ := backgropBtn.AttachToCanvas(m.window, 0, 0)
+	detachBackdrop := backgropBtn.AttachToCanvas(m.window, 0, 0)
 	m.th.AddHandler(backgropBtn, func() {})
 
 	panelBg := ui.NewRectangle(i, cs.X, cs.Y)

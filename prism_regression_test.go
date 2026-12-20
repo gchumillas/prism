@@ -436,7 +436,7 @@ func TestIssue124(t *testing.T) {
 		vs2 := layout.NewVStack()
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
-		btnDetach, _ := btn.AttachToCanvas(vs, 0, 0)
+		btnDetach := btn.AttachToCanvas(vs, 0, 0)
 		regs := vs.Damage()
 		vs.Render()
 		require.Equal(t, []image.Rectangle{
@@ -948,8 +948,8 @@ func TestIssue259(t *testing.T) {
 	btn1 := layout.NewButton(NewRectangle(i, 100, 100, color.Black))
 	btn2 := layout.NewButton(NewRectangle(i, 100, 100, color.White))
 	// btn2 overlaps btn1
-	_, _ = btn1.AttachToCanvas(c, 0, 0)
-	_, _ = btn2.AttachToCanvas(c, 0, 0)
+	btn1.AttachToCanvas(c, 0, 0)
+	btn2.AttachToCanvas(c, 0, 0)
 	c.Render()
 
 	ord1, ok1 := btn1.Contains(50, 50)

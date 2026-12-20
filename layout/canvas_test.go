@@ -119,7 +119,7 @@ func TestCanvas_Damage(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		c := layout.NewCanvas()
 		btn := layout.NewButton(NewBox(i, 0, 0, 50, 50, color.White))
-		_, _ = btn.AttachToCanvas(c, 200, 200)
+		btn.AttachToCanvas(c, 200, 200)
 		c.Damage() // does not change the button position
 		_, ok := btn.Contains(250, 225)
 		require.False(t, ok)

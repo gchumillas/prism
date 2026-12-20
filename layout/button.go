@@ -72,7 +72,7 @@ func (b *Button[T]) AttachToStack(parent *Stack) (detach func() bool) {
 	}
 }
 
-func (b *Button[T]) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
+func (b *Button[T]) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 	if b.wrapper != nil {
 		panic(ErrAlreadyAttached)
 	}
@@ -86,5 +86,5 @@ func (b *Button[T]) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool
 			return true
 		}
 		return false
-	}, nil
+	}
 }
