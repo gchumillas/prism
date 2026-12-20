@@ -38,9 +38,9 @@ func TestStack_AttachToCanvas(t *testing.T) {
 	c1 := layout.NewCanvas()
 	s2 := layout.NewHStack()
 
-	_, err := c1.Attach(s2, 0, 0)
+	_, err := s2.AttachToCanvas(c1, 0, 0)
 	require.NoError(t, err)
-	_, err = c1.Attach(s2, 0, 0)
+	_, err = s2.AttachToCanvas(c1, 0, 0)
 	require.ErrorIs(t, err, layout.ErrAlreadyAttached)
 }
 
@@ -48,7 +48,7 @@ func TestStack_DetachFromCanvas(t *testing.T) {
 	c1 := layout.NewCanvas()
 	s2 := layout.NewVStack()
 
-	s2Detach, err := c1.Attach(s2, 0, 0)
+	s2Detach, err := s2.AttachToCanvas(c1, 0, 0)
 	require.NoError(t, err)
 	require.True(t, s2Detach())
 	require.False(t, s2Detach())

@@ -23,9 +23,9 @@ func TestButton_AttachToCanvas(t *testing.T) {
 	i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 	c := layout.NewCanvas()
 	btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-	_, err := c.Attach(btn, 0, 0)
+	_, err := btn.AttachToCanvas(c, 0, 0)
 	require.NoError(t, err)
-	_, err = c.Attach(btn, 0, 0)
+	_, err = btn.AttachToCanvas(c, 0, 0)
 	require.ErrorIs(t, err, layout.ErrAlreadyAttached)
 }
 
@@ -45,7 +45,7 @@ func TestButton_DetachFromCanvas(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		c := layout.NewCanvas()
 		btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
-		btnDetach, _ := c.Attach(btn, 0, 0)
+		btnDetach, _ := btn.AttachToCanvas(c, 0, 0)
 		require.True(t, btnDetach())
 		require.False(t, btnDetach())
 	})

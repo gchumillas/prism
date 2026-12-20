@@ -54,10 +54,6 @@ func (c *Canvas) remove(widgetId int) (n int) {
 	return oldLen - len(c.children)
 }
 
-func (c *Canvas) Attach(a CanvasAttacher, x, y int) (detach func() bool, _ error) {
-	return a.AttachToCanvas(c, x, y)
-}
-
 func (c *Canvas) Render() {
 	if c.attached {
 		panic("layout: attached; render root parent instead")

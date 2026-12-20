@@ -71,32 +71,32 @@ func TestCanvas_AttachToCanvas(t *testing.T) {
 	t.Run("already attached", func(t *testing.T) {
 		c1 := layout.NewCanvas()
 		c2 := layout.NewCanvas()
-		_, err := c1.Attach(c2, 0, 0)
+		_, err := c2.AttachToCanvas(c1, 0, 0)
 		require.NoError(t, err)
-		_, err = c1.Attach(c2, 0, 0)
+		_, err = c2.AttachToCanvas(c1, 0, 0)
 		require.ErrorIs(t, err, layout.ErrAlreadyAttached)
 	})
 	t.Run("self reference", func(t *testing.T) {
 		c := layout.NewCanvas()
-		require.Panics(t, func() { _, _ = c.Attach(c, 0, 0) })
+		require.Panics(t, func() { _, _ = c.AttachToCanvas(c, 0, 0) })
 	})
 	t.Run("circular reference 1", func(t *testing.T) {
 		c1 := layout.NewCanvas()
 		c2 := layout.NewCanvas()
-		_, err := c1.Attach(c2, 0, 0)
+		_, err := c2.AttachToCanvas(c1, 0, 0)
 		require.NoError(t, err)
-		require.Panics(t, func() { _, _ = c2.Attach(c1, 0, 0) })
+		require.Panics(t, func() { _, _ = c1.AttachToCanvas(c2, 0, 0) })
 	})
 
 	t.Run("circular reference 2", func(t *testing.T) {
 		c1 := layout.NewCanvas()
 		c2 := layout.NewCanvas()
 		c3 := layout.NewCanvas()
-		_, err := c2.Attach(c3, 0, 0)
+		_, err := c3.AttachToCanvas(c2, 0, 0)
 		require.NoError(t, err)
-		_, err = c1.Attach(c2, 0, 0)
+		_, err = c2.AttachToCanvas(c1, 0, 0)
 		require.NoError(t, err)
-		require.Panics(t, func() { _, _ = c3.Attach(c1, 0, 0) })
+		require.Panics(t, func() { _, _ = c1.AttachToCanvas(c3, 0, 0) })
 	})
 }
 
@@ -104,7 +104,7 @@ func TestCanvas_DetachFromCanvas(t *testing.T) {
 	c1 := layout.NewCanvas()
 	c2 := layout.NewCanvas()
 
-	c2Detach, err := c1.Attach(c2, 0, 0)
+	c2Detach, err := c2.AttachToCanvas(c1, 0, 0)
 	require.NoError(t, err)
 	require.True(t, c2Detach())
 	require.False(t, c2Detach())
@@ -125,7 +125,7 @@ func TestCanvas_Damage(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		c := layout.NewCanvas()
 		btn := layout.NewButton(NewBox(i, 0, 0, 50, 50, color.White))
-		_, _ = c.Attach(btn, 200, 200)
+		_, _ = btn.AttachToCanvas(c, 200, 200)
 		c.Damage() // does not change the button position
 		_, ok := btn.Contains(250, 225)
 		require.False(t, ok)
@@ -136,7 +136,7 @@ func TestCanvas_Damage(t *testing.T) {
 		root.Add(NewRectangle(i, 50, 50, color.Black), 0, 0)
 		inner := layout.NewVStack()
 		inner.Add(NewRectangle(i, 50, 50, color.Black))
-		_, _ = root.Attach(inner, 50, 0)
+		_, _ = inner.AttachToCanvas(root, 50, 0)
 
 		// produces the same result after calling multiple times
 		for range 2 {
