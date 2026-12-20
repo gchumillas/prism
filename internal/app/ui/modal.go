@@ -41,10 +41,7 @@ func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool, _ error
 	ws, cs := ib.Size(), m.content.Size()
 	pos := ws.Sub(cs).Div(2)
 
-	detachWindow, err := m.window.AttachToCanvas(c, 0, 0)
-	if err != nil {
-		return nil, err
-	}
+	detachWindow := m.window.AttachToCanvas(c, 0, 0)
 
 	backgropBtn := newTransparentBtn(ib.Dx(), ib.Dy())
 	detachBackdrop, _ := backgropBtn.AttachToCanvas(m.window, 0, 0)
