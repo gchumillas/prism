@@ -989,3 +989,50 @@ func TestIssue262(t *testing.T) {
 		require.NoError(t, err)
 	})
 }
+
+// https://github.com/gchumillas/prism/issues/264
+func Test264(t *testing.T) {
+	t.Run("case 1", func(t *testing.T) {
+		root, inner, leaf := layout.NewCanvas(), layout.NewCanvas(), layout.NewVStack()
+
+		detachLeaf, err := leaf.AttachToCanvas(inner, 0, 0)
+		require.NoError(t, err)
+		detachInner, err := inner.AttachToCanvas(root, 0, 0)
+		require.NoError(t, err)
+
+		detachLeaf()  // inner is now outdated
+		detachInner() // detaching inner also restart it, so inner is no longer outdated
+
+		_, err = leaf.AttachToCanvas(inner, 0, 0)
+		require.NoError(t, err)
+	})
+	t.Run("case 2", func(t *testing.T) {
+		root, inner, leaf := layout.NewCanvas(), layout.NewHStack(), layout.NewVStack()
+
+		detachLeaf, err := leaf.AttachToStack(inner)
+		require.NoError(t, err)
+		detachInner, err := inner.AttachToCanvas(root, 0, 0)
+		require.NoError(t, err)
+
+		detachLeaf()  // inner is now outdated
+		detachInner() // detaching inner also restart it, so inner is no longer outdated
+
+		_, err = leaf.AttachToStack(inner)
+		require.NoError(t, err)
+	})
+
+	t.Run("case 3", func(t *testing.T) {
+		root, inner, leaf := layout.NewVStack(), layout.NewHStack(), layout.NewVStack()
+
+		detachLeaf, err := leaf.AttachToStack(inner)
+		require.NoError(t, err)
+		detachInner, err := inner.AttachToStack(root)
+		require.NoError(t, err)
+
+		detachLeaf()  // inner is now outdated
+		detachInner() // detaching inner also restart it, so inner is no longer outdated
+
+		_, err = leaf.AttachToStack(inner)
+		require.NoError(t, err)
+	})
+}
