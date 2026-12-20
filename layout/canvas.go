@@ -1,7 +1,6 @@
 package layout
 
 import (
-	"fmt"
 	"image"
 	"reflect"
 	"slices"
@@ -203,13 +202,12 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 }
 
 func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
-	if c.attached {
-		return nil, fmt.Errorf("layout: %w", ErrAlreadyAttached)
-	}
-	if parent.outdated {
+	switch {
+	case c.attached:
+		panic(ErrAlreadyAttached)
+	case parent.outdated:
 		panic(ErrNeedsRender)
-	}
-	if parent == c || c.hasDescendant(parent) {
+	case parent == c || c.hasDescendant(parent):
 		panic(ErrCircularRef)
 	}
 	c.reset()
