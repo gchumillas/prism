@@ -35,7 +35,7 @@ func (m *Modal[T]) Content() T {
 	return m.content
 }
 
-func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool, _ error) {
+func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool) {
 	i := m.env.Image()
 	ib := i.Bounds()
 	ws, cs := ib.Size(), m.content.Size()
@@ -44,7 +44,7 @@ func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool, _ error
 	detachWindow := m.window.AttachToCanvas(c, 0, 0)
 
 	backgropBtn := newTransparentBtn(ib.Dx(), ib.Dy())
-	detachBackdrop, _ := backgropBtn.AttachToCanvas(m.window, 0, 0)
+	detachBackdrop := backgropBtn.AttachToCanvas(m.window, 0, 0)
 	m.th.AddHandler(backgropBtn, func() {})
 
 	panelBg := ui.NewRectangle(i, cs.X, cs.Y)
@@ -60,7 +60,7 @@ func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool, _ error
 		removePanel()
 		detachBackdrop()
 		return detachWindow()
-	}, nil
+	}
 }
 
 type transparentContent struct{ w, h int }

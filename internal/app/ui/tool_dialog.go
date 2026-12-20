@@ -61,7 +61,7 @@ func (td *ToolDialog) AttachToCanvas(c *layout.Canvas, x, y int) (detach func() 
 	td.Style = td.env.PenStyle()
 	for _, b := range td.styleBtns {
 		c := b.Content()
-		c.Outlined = c.style == td.env.PenStyle()
+		c.Outlined = c.style == td.Style
 	}
 
 	return td.st.AttachToCanvas(c, x, y)

@@ -30,7 +30,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 
 	a.toolDialog = appui.NewToolDialog(a)
 	th.AddHandler(a.curPen, func() {
-		detach, _ := a.toolDialog.AttachToCanvas(a.canvas)
+		detach := a.toolDialog.AttachToCanvas(a.canvas)
 		td := a.toolDialog.Content()
 		var handleId int
 		handleId = th.AddHandler(td.CloseBtn, func() {
