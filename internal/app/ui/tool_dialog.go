@@ -52,7 +52,7 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 	styles.AttachToStack(td.st)
 
 	td.CloseBtn = ui.NewLabelButton(td.env.Image(), "Apply", 10)
-	_, _ = td.CloseBtn.AttachToStack(td.st)
+	td.CloseBtn.AttachToStack(td.st)
 
 	return NewModal(e, td)
 }

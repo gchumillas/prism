@@ -233,8 +233,8 @@ func TestHStack_Render(t *testing.T) {
 		hs := layout.NewHStack()
 		btn1 := layout.NewButton(NewRectangle(i, 200, 100, color.Gray{Y: 100}))
 		btn2 := layout.NewButton(NewRectangle(i, 200, 100, color.Gray{Y: 200}))
-		btn1Detach, _ := btn1.AttachToStack(hs)
-		_, _ = btn2.AttachToStack(hs)
+		btn1Detach := btn1.AttachToStack(hs)
+		btn2.AttachToStack(hs)
 
 		// btn2 is clickable at position p
 		p := image.Pt(300, 50)

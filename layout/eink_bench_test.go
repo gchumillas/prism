@@ -15,7 +15,7 @@ func BenchmarkStack_Render(b *testing.B) {
 	btn := layout.NewButton(NewRectangle(i, 200, 100, color.Black))
 
 	// attach the button and verify that the area occupied by it needs to be refreshed
-	btnDetach, _ := btn.AttachToStack(hs)
+	btnDetach := btn.AttachToStack(hs)
 	regs := hs.Damage(0, 0)
 	hs.Render(0, 0)
 	require.Equal(b, []image.Rectangle{image.Rect(0, 0, 200, 100)}, regs)
@@ -23,7 +23,7 @@ func BenchmarkStack_Render(b *testing.B) {
 	// re-attach the button and verify that the area occupied by it does not need to be refreshed,
 	// since it is the same button in the same position
 	btnDetach()
-	btnDetach, _ = btn.AttachToStack(hs)
+	btnDetach = btn.AttachToStack(hs)
 	regs = hs.Damage(0, 0)
 	hs.Render(0, 0)
 	require.Empty(b, regs)
@@ -32,7 +32,7 @@ func BenchmarkStack_Render(b *testing.B) {
 	// the `Render()` method might still repaint it, which is unnecessary
 	for b.Loop() {
 		btnDetach()
-		btnDetach, _ = btn.AttachToStack(hs)
+		btnDetach = btn.AttachToStack(hs)
 		hs.Render(0, 0)
 	}
 }
