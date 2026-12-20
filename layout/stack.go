@@ -1,7 +1,6 @@
 package layout
 
 import (
-	"fmt"
 	"image"
 	"slices"
 )
@@ -95,13 +94,12 @@ func (s *Stack) Size() image.Point {
 }
 
 func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ error) {
-	if s.attached {
-		return nil, fmt.Errorf("layout: %w", ErrAlreadyAttached)
-	}
-	if parent.outdated {
+	switch {
+	case s.attached:
+		panic(ErrAlreadyAttached)
+	case parent.outdated:
 		panic(ErrNeedsRender)
-	}
-	if s.hasDescendant(parent) {
+	case s.hasDescendant(parent):
 		panic(ErrCircularRef)
 	}
 	s.reset()
@@ -123,13 +121,12 @@ func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool, _ 
 }
 
 func (s *Stack) AttachToStack(parent *Stack) (detach func() bool, _ error) {
-	if s.attached {
-		return nil, fmt.Errorf("layout: %w", ErrAlreadyAttached)
-	}
-	if parent.outdated {
+	switch {
+	case s.attached:
+		panic(ErrAlreadyAttached)
+	case parent.outdated:
 		panic(ErrNeedsRender)
-	}
-	if parent == s || s.hasDescendant(parent) {
+	case parent == s || s.hasDescendant(parent):
 		panic(ErrCircularRef)
 	}
 	s.reset()

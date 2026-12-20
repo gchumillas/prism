@@ -32,6 +32,13 @@ func TestStack_AttachToStack(t *testing.T) {
 		require.NoError(t, err)
 		require.PanicsWithValue(t, layout.ErrCircularRef, func() { _, _ = s1.AttachToStack(s3) })
 	})
+	t.Run("duplicate stack attachment", func(t *testing.T) {
+		s1 := layout.NewHStack()
+		s2 := layout.NewVStack()
+		_, err := s2.AttachToStack(s1)
+		require.NoError(t, err)
+		require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { _, _ = s2.AttachToStack(s1) })
+	})
 }
 
 func TestStack_AttachToCanvas(t *testing.T) {
@@ -40,8 +47,7 @@ func TestStack_AttachToCanvas(t *testing.T) {
 
 	_, err := s2.AttachToCanvas(c1, 0, 0)
 	require.NoError(t, err)
-	_, err = s2.AttachToCanvas(c1, 0, 0)
-	require.ErrorIs(t, err, layout.ErrAlreadyAttached)
+	require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { _, _ = s2.AttachToCanvas(c1, 0, 0) })
 }
 
 func TestStack_DetachFromCanvas(t *testing.T) {
