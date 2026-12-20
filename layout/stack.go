@@ -120,7 +120,7 @@ func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 	}
 }
 
-func (s *Stack) AttachToStack(parent *Stack) (detach func() bool, _ error) {
+func (s *Stack) AttachToStack(parent *Stack) (detach func() bool) {
 	switch {
 	case s.attached:
 		panic(ErrAlreadyAttached)
@@ -143,7 +143,7 @@ func (s *Stack) AttachToStack(parent *Stack) (detach func() bool, _ error) {
 			return true
 		}
 		return false
-	}, nil
+	}
 }
 
 func (s *Stack) hasDescendant(p layout) bool {

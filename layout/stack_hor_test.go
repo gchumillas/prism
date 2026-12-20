@@ -12,7 +12,7 @@ import (
 func TestHStack_DetachFromStack(t *testing.T) {
 	vs := layout.NewVStack()
 	hs := layout.NewHStack()
-	hsDetach, _ := hs.AttachToStack(vs)
+	hsDetach := hs.AttachToStack(vs)
 	require.True(t, hsDetach())
 	require.False(t, hsDetach())
 }
@@ -48,7 +48,7 @@ func TestHStack_Render(t *testing.T) {
 		r := NewRectangle(i, 50, 100, color.Gray{Y: 100})
 		hs1 := layout.NewHStack()
 		hs2 := layout.NewHStack()
-		_, _ = hs2.AttachToStack(hs1)
+		hs2.AttachToStack(hs1)
 		hs2.Add(r)
 
 		regs := hs1.Damage(0, 0)

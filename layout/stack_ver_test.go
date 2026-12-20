@@ -59,7 +59,7 @@ func NewSuperBox(canvas draw.Image, x0, y0, x1, y1 int, c color.Color) *SuperBox
 func TestVStack_DetachFromStack(t *testing.T) {
 	hs := layout.NewHStack()
 	vs := layout.NewVStack()
-	vsDetach, _ := vs.AttachToStack(hs)
+	vsDetach := vs.AttachToStack(hs)
 	require.True(t, vsDetach())
 	require.False(t, vsDetach())
 }
@@ -232,7 +232,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
-		_, _ = vs2.AttachToStack(vs1)
+		vs2.AttachToStack(vs1)
 
 		sh := NewBox(i, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
@@ -251,7 +251,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
-		_, _ = vs2.AttachToStack(vs1)
+		vs2.AttachToStack(vs1)
 
 		sh := NewBox(i, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
@@ -418,7 +418,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs1 := layout.NewVStack()
 		vs2 := layout.NewVStack()
-		_, _ = vs2.AttachToStack(vs1)
+		vs2.AttachToStack(vs1)
 
 		sh := NewBox(i, 0, 0, 100, 50, color.Black)
 		shRemove := vs2.Add(sh)

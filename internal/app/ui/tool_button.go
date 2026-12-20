@@ -41,7 +41,7 @@ func (tb *ToolButton) LoadStyle(style string) (err error) {
 	return
 }
 
-func (tb *ToolButton) AttachToStack(parent *layout.Stack) (detach func() bool, _ error) {
+func (tb *ToolButton) AttachToStack(parent *layout.Stack) (detach func() bool) {
 	return tb.wrapper.AttachToStack(parent)
 }
 

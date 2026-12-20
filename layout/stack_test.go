@@ -12,32 +12,28 @@ import (
 func TestStack_AttachToStack(t *testing.T) {
 	t.Run("self reference", func(t *testing.T) {
 		s := layout.NewHStack()
-		require.PanicsWithValue(t, layout.ErrCircularRef, func() { _, _ = s.AttachToStack(s) })
+		require.PanicsWithValue(t, layout.ErrCircularRef, func() { s.AttachToStack(s) })
 	})
 	t.Run("circular reference 1", func(t *testing.T) {
 		s1 := layout.NewHStack()
 		s2 := layout.NewVStack()
-		_, err := s2.AttachToStack(s1)
-		require.NoError(t, err)
-		require.PanicsWithValue(t, layout.ErrCircularRef, func() { _, _ = s1.AttachToStack(s2) })
+		s2.AttachToStack(s1)
+		require.PanicsWithValue(t, layout.ErrCircularRef, func() { s1.AttachToStack(s2) })
 	})
 
 	t.Run("circular reference 2", func(t *testing.T) {
 		s1 := layout.NewHStack()
 		s2 := layout.NewVStack()
 		s3 := layout.NewHStack()
-		_, err := s3.AttachToStack(s2)
-		require.NoError(t, err)
-		_, err = s2.AttachToStack(s1)
-		require.NoError(t, err)
-		require.PanicsWithValue(t, layout.ErrCircularRef, func() { _, _ = s1.AttachToStack(s3) })
+		s3.AttachToStack(s2)
+		s2.AttachToStack(s1)
+		require.PanicsWithValue(t, layout.ErrCircularRef, func() { s1.AttachToStack(s3) })
 	})
 	t.Run("duplicate stack attachment", func(t *testing.T) {
 		s1 := layout.NewHStack()
 		s2 := layout.NewVStack()
-		_, err := s2.AttachToStack(s1)
-		require.NoError(t, err)
-		require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { _, _ = s2.AttachToStack(s1) })
+		s2.AttachToStack(s1)
+		require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { s2.AttachToStack(s1) })
 	})
 }
 
@@ -91,7 +87,7 @@ func TestStack_Damage(t *testing.T) {
 		root.Add(NewRectangle(i, 50, 50, color.Black))
 		inner := layout.NewVStack()
 		inner.Add(NewRectangle(i, 50, 50, color.Black))
-		_, _ = inner.AttachToStack(root)
+		inner.AttachToStack(root)
 
 		// produces the same result after calling multiple times
 		for range 2 {
