@@ -6,14 +6,14 @@ import (
 	"slices"
 	"testing"
 
-	appui "github.com/gchumillas/prism/internal/ui"
+	"github.com/gchumillas/prism/internal/app/ui"
 	"github.com/gchumillas/prism/layout"
 	"github.com/stretchr/testify/require"
 )
 
 func TestRectangle_Size(t *testing.T) {
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	r := appui.NewRectangle(c, 100, 50)
+	r := ui.NewRectangle(c, 100, 50)
 	r.FillColor = color.White
 	size := r.Size()
 	require.Equal(t, image.Pt(100, 50), size)
@@ -41,11 +41,11 @@ func TestRectangle_Footprint(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			s0, s1 := test.shapes[0], test.shapes[1]
-			r0 := appui.NewRectangle(c, s0.width, s0.height)
+			r0 := ui.NewRectangle(c, s0.width, s0.height)
 			r0.FillColor = s0.fill
 			r0.StrokeColor = s0.stroke
 			r0.LineWidth = float64(s0.lineWidth)
-			r1 := appui.NewRectangle(c, s1.width, s1.height)
+			r1 := ui.NewRectangle(c, s1.width, s1.height)
 			r1.FillColor = s1.fill
 			r1.StrokeColor = s1.stroke
 			r1.LineWidth = float64(s1.lineWidth)
@@ -57,7 +57,7 @@ func TestRectangle_Footprint(t *testing.T) {
 func TestRectangle_Render(t *testing.T) {
 	t.Run("transparent button", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		r := appui.NewRectangle(i, 50, 50)
+		r := ui.NewRectangle(i, 50, 50)
 		btn := layout.NewButton(r)
 		s := layout.NewHStack()
 		btn.AttachToStack(s)
