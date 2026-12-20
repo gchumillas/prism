@@ -45,17 +45,15 @@ func TestStack_AttachToCanvas(t *testing.T) {
 	c1 := layout.NewCanvas()
 	s2 := layout.NewHStack()
 
-	_, err := s2.AttachToCanvas(c1, 0, 0)
-	require.NoError(t, err)
-	require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { _, _ = s2.AttachToCanvas(c1, 0, 0) })
+	s2.AttachToCanvas(c1, 0, 0)
+	require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { s2.AttachToCanvas(c1, 0, 0) })
 }
 
 func TestStack_DetachFromCanvas(t *testing.T) {
 	c1 := layout.NewCanvas()
 	s2 := layout.NewVStack()
 
-	s2Detach, err := s2.AttachToCanvas(c1, 0, 0)
-	require.NoError(t, err)
+	s2Detach := s2.AttachToCanvas(c1, 0, 0)
 	require.True(t, s2Detach())
 	require.False(t, s2Detach())
 }

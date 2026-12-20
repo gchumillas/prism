@@ -130,7 +130,7 @@ func TestCanvas_Damage(t *testing.T) {
 		root.Add(NewRectangle(i, 50, 50, color.Black), 0, 0)
 		inner := layout.NewVStack()
 		inner.Add(NewRectangle(i, 50, 50, color.Black))
-		_, _ = inner.AttachToCanvas(root, 50, 0)
+		inner.AttachToCanvas(root, 50, 0)
 
 		// produces the same result after calling multiple times
 		for range 2 {

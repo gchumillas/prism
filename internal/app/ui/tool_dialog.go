@@ -57,7 +57,7 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 	return NewModal(e, td)
 }
 
-func (td *ToolDialog) AttachToCanvas(c *layout.Canvas, x, y int) (detach func() bool, err error) {
+func (td *ToolDialog) AttachToCanvas(c *layout.Canvas, x, y int) (detach func() bool) {
 	td.Style = td.env.PenStyle()
 	for _, b := range td.styleBtns {
 		c := b.Content()
