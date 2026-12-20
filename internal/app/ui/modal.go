@@ -5,7 +5,6 @@ import (
 	"image/color"
 
 	"github.com/gchumillas/prism/internal/platform"
-	"github.com/gchumillas/prism/internal/ui"
 	"github.com/gchumillas/prism/layout"
 )
 
@@ -47,7 +46,7 @@ func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool) {
 	detachBackdrop := backgropBtn.AttachToCanvas(m.window, 0, 0)
 	m.th.AddHandler(backgropBtn, func() {})
 
-	panelBg := ui.NewRectangle(i, cs.X, cs.Y)
+	panelBg := NewRectangle(i, cs.X, cs.Y)
 	panelBg.FillColor = color.White
 	panelBg.StrokeColor = color.Black
 	removePanel := m.window.Add(panelBg, pos.X, pos.Y)

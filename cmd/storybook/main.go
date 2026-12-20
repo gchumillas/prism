@@ -5,8 +5,8 @@ import (
 	"image"
 	"os"
 
+	"github.com/gchumillas/prism/internal/app/ui"
 	"github.com/gchumillas/prism/internal/platform"
-	"github.com/gchumillas/prism/internal/ui"
 	"github.com/gchumillas/prism/layout"
 )
 

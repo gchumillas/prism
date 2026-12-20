@@ -4,7 +4,6 @@ import (
 	"image"
 
 	"github.com/gchumillas/prism/internal/platform"
-	"github.com/gchumillas/prism/internal/ui"
 	"github.com/gchumillas/prism/layout"
 )
 
@@ -21,7 +20,7 @@ type ToolDialog struct {
 	handlers  *platform.TapHandlers
 	styleBtns []*ToolButton
 	Style     string
-	CloseBtn  *layout.Button[*ui.LabelButtonContent]
+	CloseBtn  *layout.Button[*LabelButtonContent]
 }
 
 func NewToolDialog(e Env) *Modal[*ToolDialog] {
@@ -51,7 +50,7 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 	}
 	styles.AttachToStack(td.st)
 
-	td.CloseBtn = ui.NewLabelButton(td.env.Image(), "Apply", 10)
+	td.CloseBtn = NewLabelButton(td.env.Image(), "Apply", 10)
 	td.CloseBtn.AttachToStack(td.st)
 
 	return NewModal(e, td)
