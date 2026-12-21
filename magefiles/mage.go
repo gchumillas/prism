@@ -5,5 +5,5 @@ package main
 var Aliases = map[string]any{
 	"Lint": Lint.Run,
 	"Test": Test.Run,
-	"Doc":  Doc.Start,
+	"Doc":  Docs.Start,
 }
