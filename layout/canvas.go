@@ -248,6 +248,8 @@ func (c *Canvas) reset() {
 			v.reset()
 		case *Canvas:
 			v.reset()
+		case button:
+			v.place(0, 0, -1)
 		}
 	}
 }
