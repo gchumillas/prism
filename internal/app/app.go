@@ -21,7 +21,7 @@ type App struct {
 
 func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) *App {
 	a := &App{touch: touch, display: display, fontSize: fontSize, canvas: layout.NewCanvas()}
-	th := touch.NewTapHandlers()
+	h := touch.NewHandlers()
 
 	a.toolbar = layout.NewVStack()
 	a.curPen = ui.NewToolButton(a, "icons/pencil.png")
@@ -29,7 +29,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	a.toolbar.AttachToCanvas(a.canvas, 50, 100)
 
 	a.toolDialog = ui.NewToolDialog(a)
-	th.AddHandler(a.curPen, func() {
+	h.AddHandler(a.curPen, func() {
 		a.toolDialog.Open(a.canvas)
 		_ = a.Refresh()
 	})

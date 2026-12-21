@@ -16,7 +16,7 @@ type ModalContent interface {
 
 type Modal[T ModalContent] struct {
 	img     draw.Image
-	th      *platform.TapHandlers
+	h       *platform.Handlers
 	window  *layout.Canvas
 	content T
 	Close   func()
@@ -25,7 +25,7 @@ type Modal[T ModalContent] struct {
 func NewModal[T ModalContent](e Env, content T) *Modal[T] {
 	m := &Modal[T]{
 		img:     e.Image(),
-		th:      e.Touch().NewTapHandlers(),
+		h:       e.Touch().NewHandlers(),
 		window:  layout.NewCanvas(),
 		content: content,
 	}
@@ -45,7 +45,7 @@ func (m *Modal[T]) Open(c *layout.Canvas) {
 
 	backgropBtn := newTransparentBtn(ib.Dx(), ib.Dy())
 	detachBackdrop := backgropBtn.AttachToCanvas(m.window, 0, 0)
-	m.th.AddHandler(backgropBtn, func() {})
+	m.h.AddHandler(backgropBtn, func() {})
 
 	panelBg := NewRectangle(m.img, cs.X, cs.Y)
 	panelBg.FillColor = color.White
@@ -55,7 +55,7 @@ func (m *Modal[T]) Open(c *layout.Canvas) {
 	removeContent := m.content.AttachToCanvas(m.window, pos.X, pos.Y)
 
 	m.Close = func() {
-		m.th.Clear()
+		m.h.Clear()
 		removeContent()
 		removePanel()
 		detachBackdrop()
