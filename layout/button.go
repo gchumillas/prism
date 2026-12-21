@@ -46,7 +46,7 @@ func NewButton[T Widget](w T) *Button[T] {
 }
 
 func (b *Button[T]) Contains(x, y int) (order int, ok bool) {
-	if image.Pt(x, y).In(b.bounds) {
+	if b.wrapper != nil && image.Pt(x, y).In(b.bounds) {
 		return b.order, true
 	}
 	return -1, false
