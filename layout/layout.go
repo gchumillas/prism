@@ -14,7 +14,7 @@ var (
 )
 
 type Widget interface {
-	Damage(x, y int) []image.Rectangle
+	Dirty(x, y int) []image.Rectangle
 	Render(x, y int)
 	Size() image.Point
 	Footprint() []uint64

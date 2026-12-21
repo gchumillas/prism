@@ -87,13 +87,13 @@ func (tbc *toolButtonContent) Render(x, y int) {
 	tbc.img.Render(x+pad.X, y+pad.Y)
 }
 
-func (tbc *toolButtonContent) Damage(x, y int) (dirtyRegs []image.Rectangle) {
+func (tbc *toolButtonContent) Dirty(x, y int) (dirtyRegs []image.Rectangle) {
 	tbc.border.StrokeColor = color.Transparent
 	if tbc.Outlined {
 		tbc.border.StrokeColor = color.Black
 	}
-	dirtyRegs = tbc.border.Damage(x, y)
-	dirtyRegs = append(dirtyRegs, tbc.img.Damage(x+pad.X, y+pad.Y)...)
+	dirtyRegs = tbc.border.Dirty(x, y)
+	dirtyRegs = append(dirtyRegs, tbc.img.Dirty(x+pad.X, y+pad.Y)...)
 	return layout.CombineRegions(dirtyRegs)
 }
 

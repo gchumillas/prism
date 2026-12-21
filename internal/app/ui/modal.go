@@ -64,10 +64,10 @@ func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool) {
 
 type transparentContent struct{ w, h int }
 
-func (tb *transparentContent) Damage(x, y int) []image.Rectangle { return nil }
-func (tb *transparentContent) Render(x, y int)                   {}
-func (tb *transparentContent) Size() image.Point                 { return image.Pt(tb.w, tb.h) }
-func (tb *transparentContent) Footprint() []uint64               { return []uint64{uint64(tb.w), uint64(tb.h)} }
+func (tb *transparentContent) Dirty(x, y int) []image.Rectangle { return nil }
+func (tb *transparentContent) Render(x, y int)                  {}
+func (tb *transparentContent) Size() image.Point                { return image.Pt(tb.w, tb.h) }
+func (tb *transparentContent) Footprint() []uint64              { return []uint64{uint64(tb.w), uint64(tb.h)} }
 
 func newTransparentBtn(w, h int) *layout.Button[*transparentContent] {
 	return layout.NewButton(&transparentContent{w: w, h: h})

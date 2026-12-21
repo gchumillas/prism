@@ -14,8 +14,8 @@ func (bw *buttonWrapper[T]) Render(x, y int) {
 	bw.content.Render(x, y)
 }
 
-func (bw *buttonWrapper[T]) Damage(x, y int) []image.Rectangle {
-	dirtyRegs := bw.content.Damage(x, y)
+func (bw *buttonWrapper[T]) Dirty(x, y int) []image.Rectangle {
+	dirtyRegs := bw.content.Dirty(x, y)
 	return dirtyRegs
 }
 

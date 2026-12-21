@@ -47,7 +47,7 @@ func (sq *Square) Render(x, y int) {
 	sq.ctx.Stroke()
 }
 
-func (sq *Square) Damage(x, y int) []image.Rectangle {
+func (sq *Square) Dirty(x, y int) []image.Rectangle {
 	safeMargin := sq.bSize/2 + 1
 	dirtyReg := image.Rectangle{
 		Min: image.Pt(x-safeMargin, y-safeMargin),
@@ -77,8 +77,8 @@ func (r *BleedRect) Render(x, y int) {
 	r.Rectangle.Render(x-r.bleed, y-r.bleed)
 }
 
-func (r *BleedRect) Damage(x, y int) []image.Rectangle {
-	return r.Rectangle.Damage(x-r.bleed, y-r.bleed)
+func (r *BleedRect) Dirty(x, y int) []image.Rectangle {
+	return r.Rectangle.Dirty(x-r.bleed, y-r.bleed)
 }
 
 func (r *BleedRect) Size() image.Point {
@@ -104,7 +104,7 @@ func TestIssue110(t *testing.T) {
 
 		// remove the inner stack, render and clear "dirty regions"
 		innerStackDetach()
-		dirtyRegs := hs.Damage(100, 50)
+		dirtyRegs := hs.Dirty(100, 50)
 		hs.Render(100, 50)
 		for _, reg := range dirtyRegs {
 			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
@@ -118,7 +118,7 @@ func TestIssue110(t *testing.T) {
 
 		// remove the inner stack again, repaint and clear "dirty regions"
 		innerStackDetach()
-		dirtyRegs = hs.Damage(100, 50)
+		dirtyRegs = hs.Dirty(100, 50)
 		hs.Render(100, 50)
 		for _, reg := range dirtyRegs {
 			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
@@ -136,7 +136,7 @@ func TestIssue110(t *testing.T) {
 
 		// remove the inner stack, render and clear "dirty regions"
 		hs1Detach()
-		dirtyRegs := vs.Damage(100, 50)
+		dirtyRegs := vs.Dirty(100, 50)
 		vs.Render(100, 50)
 		for _, reg := range dirtyRegs {
 			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
@@ -150,7 +150,7 @@ func TestIssue110(t *testing.T) {
 
 		// remove the inner stack again, repaint and clear "dirty regions"
 		hs1Detach()
-		dirtyRegs = vs.Damage(100, 50)
+		dirtyRegs = vs.Dirty(100, 50)
 		vs.Render(100, 50)
 		for _, reg := range dirtyRegs {
 			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
@@ -168,7 +168,7 @@ func TestIssue110(t *testing.T) {
 
 		// remove the inner stack, render and clear "dirty regions"
 		hs1Detach()
-		dirtyRegs := c.Damage()
+		dirtyRegs := c.Dirty()
 		c.Render()
 		for _, reg := range dirtyRegs {
 			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
@@ -182,7 +182,7 @@ func TestIssue110(t *testing.T) {
 
 		// remove the inner stack again, repaint and clear "dirty regions"
 		hs1Detach()
-		dirtyRegs = c.Damage()
+		dirtyRegs = c.Dirty()
 		c.Render()
 		for _, reg := range dirtyRegs {
 			draw.Draw(i, reg, image.NewUniform(color.Transparent), image.Point{}, draw.Src)
@@ -206,7 +206,7 @@ func TestIssue73(t *testing.T) {
 		// clear the squares and repaint
 		sq1Remove()
 		sq2Remove()
-		dirtyRegs := hs.Damage(10, 10)
+		dirtyRegs := hs.Dirty(10, 10)
 		hs.Render(10, 10)
 
 		// clear "dirty regions"
@@ -225,7 +225,7 @@ func TestIssue73(t *testing.T) {
 
 		square := NewRectangle(c, 20, 20, color.White)
 		squareRemove := hs.Add(square)
-		dirtyRegs := hs.Damage(0, 0)
+		dirtyRegs := hs.Dirty(0, 0)
 		hs.Render(0, 0)
 		// "dirtyRegs" contains the square and only it
 		require.Equal(t, []image.Rectangle{
@@ -235,7 +235,7 @@ func TestIssue73(t *testing.T) {
 		squareRemove()
 		landscape := NewRectangle(c, 30, 10, color.White)
 		landscapeRemove := hs.Add(landscape)
-		dirtyRegs = hs.Damage(0, 0)
+		dirtyRegs = hs.Dirty(0, 0)
 		hs.Render(0, 0)
 		// "dirtyRegs" contains the square and the landscape and only them
 		require.Equal(t, []image.Rectangle{
@@ -248,7 +248,7 @@ func TestIssue73(t *testing.T) {
 		hs.Add(portrait)
 		// "dirtyRegs" contains the landscape and the portrait and only them
 		// it doesn't contain the square
-		dirtyRegs = hs.Damage(0, 0)
+		dirtyRegs = hs.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 30, 10),
 			image.Rect(0, 10, 10, 30),
@@ -269,7 +269,7 @@ func TestIssue113(t *testing.T) {
 
 	// An inner HStack contains rectangles A and B.
 	// The first render returns the regions of A and B, which are cached.
-	regs := hs1.Damage(0, 0)
+	regs := hs1.Dirty(0, 0)
 	hs1.Render(0, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(0, 0, 100, 50),
@@ -278,7 +278,7 @@ func TestIssue113(t *testing.T) {
 	// B is removed and rendered again. The inner HStack returns only B's old
 	// region, because that's the only thing that changed. Only that is cached.
 	bRemove()
-	regs = hs1.Damage(0, 0)
+	regs = hs1.Dirty(0, 0)
 	hs1.Render(0, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(50, 0, 100, 50),
@@ -286,7 +286,7 @@ func TestIssue113(t *testing.T) {
 
 	// The inner HStack is detached. prev.regs is cleared, and contains only B.
 	hs2Detach()
-	regs = hs1.Damage(0, 0)
+	regs = hs1.Dirty(0, 0)
 	hs1.Render(0, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(0, 0, 50, 50),
@@ -309,7 +309,7 @@ func TestIssue114(t *testing.T) {
 		hs1.Render(0, 0)
 
 		recs[1].height = 100
-		regs := hs1.Damage(0, 0)
+		regs := hs1.Dirty(0, 0)
 		// only recs[1] needs to be refreshed
 		// however regs is [(0,0)-(150,50) (50,50)-(100,100)]
 		require.Equal(t, []image.Rectangle{
@@ -330,7 +330,7 @@ func TestIssue114(t *testing.T) {
 		hs2 := layout.NewHStack()
 		hs2.Add(NewRectangle(c, 20, 20, color.White))
 		hs2.AttachToStack(hs1)
-		regs := hs1.Damage(0, 0)
+		regs := hs1.Dirty(0, 0)
 		hs1.Render(0, 0)
 
 		// the old 50x50 region must be refreshed, otherwise stale pixels remain
@@ -348,20 +348,20 @@ func TestPull120(t *testing.T) {
 	hs1 := layout.NewHStack()
 	hs1Detach := hs1.AttachToStack(hs)
 
-	regs := hs.Damage(0, 0)
+	regs := hs.Dirty(0, 0)
 	hs.Render(0, 0)
 	require.Empty(t, regs)
 
 	r := NewRectangle(c, 50, 50, color.White)
 	hs1.Add(r)
-	regs = hs.Damage(0, 0)
+	regs = hs.Dirty(0, 0)
 	hs.Render(0, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(0, 0, 50, 50),
 	}, regs)
 
 	hs1Detach()
-	regs = hs.Damage(0, 0)
+	regs = hs.Dirty(0, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(0, 0, 50, 50),
 	}, regs)
@@ -380,7 +380,7 @@ func TestIssue124(t *testing.T) {
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
 		vs1Detach := vs1.AttachToStack(vs)
-		regs := vs.Damage(0, 0)
+		regs := vs.Dirty(0, 0)
 		vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 100),
@@ -400,7 +400,7 @@ func TestIssue124(t *testing.T) {
 		hs2.Add(NewRectangle(c, 20, 20, color.White))
 
 		hs1Detach := hs1.AttachToStack(hs)
-		regs := hs.Damage(0, 0)
+		regs := hs.Dirty(0, 0)
 		hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 100),
@@ -418,7 +418,7 @@ func TestIssue124(t *testing.T) {
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
 		btnDetach := btn.AttachToStack(vs)
-		regs := vs.Damage(0, 0)
+		regs := vs.Dirty(0, 0)
 		vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 100),
@@ -437,7 +437,7 @@ func TestIssue124(t *testing.T) {
 		vs2.Add(NewRectangle(c, 20, 20, color.White))
 
 		btnDetach := btn.AttachToCanvas(vs, 0, 0)
-		regs := vs.Damage()
+		regs := vs.Dirty()
 		vs.Render()
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 100),
@@ -451,14 +451,14 @@ func TestIssue124(t *testing.T) {
 		parent, child, other := layout.NewCanvas(), layout.NewCanvas(), layout.NewCanvas()
 
 		detach := child.AttachToCanvas(parent, 0, 0)
-		parent.Damage()
+		parent.Dirty()
 		parent.Render()
 
 		require.True(t, detach())
 		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { other.AttachToCanvas(parent, 0, 0) })
 		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { child.AttachToCanvas(parent, 0, 0) })
 
-		parent.Damage()
+		parent.Dirty()
 		parent.Render()
 		require.NotPanics(t, func() { child.AttachToCanvas(parent, 0, 0) })
 	})
@@ -482,7 +482,7 @@ func TestIssue126(t *testing.T) {
 
 		hs.Render(0, 0)
 		hs1Detach()
-		regs := hs.Damage(0, 0)
+		regs := hs.Dirty(0, 0)
 		// only the missing square needs to be refreshed
 		require.Equal(t, []image.Rectangle{
 			image.Rect(50, 0, 100, 50),
@@ -497,14 +497,14 @@ func TestIssue126(t *testing.T) {
 			r := NewRectangle(c, 50, 50, color.White)
 			rRemove := st.Add(r)
 
-			regs := st.Damage(0, 0)
+			regs := st.Dirty(0, 0)
 			st.Render(0, 0)
 			require.Equal(t, []image.Rectangle{
 				image.Rect(0, 0, 50, 50),
 			}, regs)
 
 			rRemove()
-			regs = st.Damage(100, 100)
+			regs = st.Dirty(100, 100)
 			require.Equal(t, []image.Rectangle{
 				image.Rect(0, 0, 50, 50),
 			}, regs)
@@ -526,14 +526,14 @@ func TestIssue126(t *testing.T) {
 		st2.Add(blue)
 		st2.AttachToStack(st)
 
-		regs := st.Damage(0, 0)
+		regs := st.Dirty(0, 0)
 		st.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 50),
 		}, regs)
 
 		st1Detach()
-		regs = st.Damage(0, 0)
+		regs = st.Dirty(0, 0)
 		// should return the joint shadow of st1 and st2,
 		// since they contain squares of different colors
 		require.Equal(t, []image.Rectangle{
@@ -552,7 +552,7 @@ func TestIssue126(t *testing.T) {
 		st1.AttachToStack(st)
 		st.Render(0, 0)
 		r.width = 100
-		regs := st.Damage(0, 0)
+		regs := st.Dirty(0, 0)
 		st.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 150, 50),
@@ -567,7 +567,7 @@ func TestIssue126(t *testing.T) {
 		vs.Add(NewRectangle(c, 50, 50, color.White))
 		vs.Add(NewRectangle(c, 50, 50, color.Black))
 		vs.AttachToStack(hs)
-		regs := hs.Damage(0, 0)
+		regs := hs.Dirty(0, 0)
 		hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),
@@ -666,7 +666,7 @@ func TestIssue130(t *testing.T) {
 		removedRemove()
 		require.Panics(t, func() { hs1.Render(50, 0) })
 
-		regs := hs.Damage(0, 0)
+		regs := hs.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(50, 0, 100, 50),
 		}, regs)
@@ -702,10 +702,10 @@ func TestPull220(t *testing.T) {
 
 type UncomparableWidget []int // slices are not comparable
 
-func (csw UncomparableWidget) Render(x, y int)                   {}
-func (csw UncomparableWidget) Damage(x, y int) []image.Rectangle { return nil }
-func (csw UncomparableWidget) Size() image.Point                 { return image.Point{} }
-func (csw UncomparableWidget) Footprint() []uint64               { return nil }
+func (csw UncomparableWidget) Render(x, y int)                  {}
+func (csw UncomparableWidget) Dirty(x, y int) []image.Rectangle { return nil }
+func (csw UncomparableWidget) Size() image.Point                { return image.Point{} }
+func (csw UncomparableWidget) Footprint() []uint64              { return nil }
 
 // https://github.com/gchumillas/prism/issues/146
 func Test146(t *testing.T) {
@@ -862,7 +862,7 @@ func TestPull245(t *testing.T) {
 		remove()
 		require.Equal(t, []image.Rectangle{
 			image.Rect(50, 0, 100, 50),
-		}, hs1.Damage(50, 0))
+		}, hs1.Dirty(50, 0))
 	})
 	t.Run("vertical", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
@@ -878,7 +878,7 @@ func TestPull245(t *testing.T) {
 		remove()
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 50, 50, 100),
-		}, vs1.Damage(0, 50))
+		}, vs1.Dirty(0, 50))
 	})
 }
 
@@ -924,7 +924,7 @@ func TestPull254(t *testing.T) {
 		c.Add(r, 0, 0)
 		c.Render()
 		r.width = 100
-		c.Damage()
+		c.Dirty()
 		c.Render()
 		test.RectIsColor(t, i, 5, 5, 95, 45, color.White)
 	})
@@ -935,7 +935,7 @@ func TestPull254(t *testing.T) {
 		c.Add(r)
 		c.Render(0, 0)
 		r.width = 100
-		c.Damage(0, 0)
+		c.Dirty(0, 0)
 		c.Render(0, 0)
 		test.RectIsColor(t, i, 5, 5, 95, 45, color.White)
 	})

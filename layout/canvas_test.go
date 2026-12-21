@@ -114,13 +114,13 @@ func TestCanvas_Add(t *testing.T) {
 	})
 }
 
-func TestCanvas_Damage(t *testing.T) {
+func TestCanvas_Dirty(t *testing.T) {
 	t.Run("do not change the button position", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		c := layout.NewCanvas()
 		btn := layout.NewButton(NewBox(i, 0, 0, 50, 50, color.White))
 		btn.AttachToCanvas(c, 200, 200)
-		c.Damage() // does not change the button position
+		c.Dirty() // does not change the button position
 		_, ok := btn.Contains(250, 225)
 		require.False(t, ok)
 	})
@@ -134,7 +134,7 @@ func TestCanvas_Damage(t *testing.T) {
 
 		// produces the same result after calling multiple times
 		for range 2 {
-			regs := root.Damage()
+			regs := root.Dirty()
 			require.Equal(t, []image.Rectangle{
 				image.Rect(0, 0, 100, 50),
 			}, regs)
@@ -142,7 +142,7 @@ func TestCanvas_Damage(t *testing.T) {
 
 		// Render is not a pure function
 		root.Render()
-		regs := root.Damage()
+		regs := root.Dirty()
 		require.Empty(t, regs)
 	})
 }

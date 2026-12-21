@@ -19,6 +19,6 @@ func TestIssue257(t *testing.T) {
 	c.Add(NewRectangle(i, 50, 50, color.White), 50, 50)
 	c.Render()
 	firstRemove() // remove first square
-	regs := c.Damage()
+	regs := c.Dirty()
 	require.Equal(t, []image.Rectangle{image.Rect(0, 0, 50, 50)}, regs)
 }

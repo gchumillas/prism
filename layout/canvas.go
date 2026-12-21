@@ -72,7 +72,7 @@ func (c *Canvas) Render() {
 	c.prevChildStates = stx.prevChildStates
 }
 
-func (c *Canvas) Damage() []image.Rectangle {
+func (c *Canvas) Dirty() []image.Rectangle {
 	if c.attached {
 		panic("layout: attached; render root parent instead")
 	}
@@ -116,7 +116,7 @@ func (c *Canvas) damage(stx *stackContext) (dirtyRegs []image.Rectangle) {
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
 				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
-					childRegs := v.Damage(pos.X, pos.Y)
+					childRegs := v.Dirty(pos.X, pos.Y)
 					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
 						x := &stx.prevChildStates[i]
 						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
@@ -130,7 +130,7 @@ func (c *Canvas) damage(stx *stackContext) (dirtyRegs []image.Rectangle) {
 					prev.regs = childRegs
 				}
 			} else {
-				childRegs := v.Damage(pos.X, pos.Y)
+				childRegs := v.Dirty(pos.X, pos.Y)
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,
 					typ:       typ,
@@ -167,7 +167,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
 				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
-					childRegs := v.Damage(pos.X, pos.Y)
+					childRegs := v.Dirty(pos.X, pos.Y)
 					v.Render(pos.X, pos.Y)
 					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
 						x := &stx.prevChildStates[i]
@@ -182,7 +182,7 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 					prev.regs = childRegs
 				}
 			} else {
-				childRegs := v.Damage(pos.X, pos.Y)
+				childRegs := v.Dirty(pos.X, pos.Y)
 				v.Render(pos.X, pos.Y)
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,

@@ -67,7 +67,7 @@ func (a *App) clearRegs(regs []image.Rectangle) {
 }
 
 func (a *App) Refresh() error {
-	regs := layout.CombineRegions(a.canvas.Damage())
+	regs := layout.CombineRegions(a.canvas.Dirty())
 	a.clearRegs(regs)
 	a.canvas.Render()
 	return a.display.Refresh(regs)

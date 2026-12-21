@@ -73,7 +73,7 @@ func (s *Stack) Render(x, y int) {
 	s.prevChildStates = stx.prevChildStates
 }
 
-func (s *Stack) Damage(x, y int) []image.Rectangle {
+func (s *Stack) Dirty(x, y int) []image.Rectangle {
 	if s.attached {
 		panic("layout: attached; render root parent instead")
 	}

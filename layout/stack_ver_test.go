@@ -38,7 +38,7 @@ func (r *Box) Render(x, y int) {
 	draw.Draw(r.canvas, r.Rectangle, image.NewUniform(r.color), image.Pt(0, 0), draw.Src)
 }
 
-func (r *Box) Damage(x, y int) (dirtyRegs []image.Rectangle) {
+func (r *Box) Dirty(x, y int) (dirtyRegs []image.Rectangle) {
 	pos := image.Pt(x, y)
 	r.Rectangle = image.Rectangle{Min: pos, Max: pos.Add(r.Size())}
 	return []image.Rectangle{r.Rectangle}
@@ -150,12 +150,12 @@ func TestVStack_Render(t *testing.T) {
 		}
 
 		// all shapes are rendered
-		regs := vs.Damage(0, 0)
+		regs := vs.Dirty(0, 0)
 		vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 150)}, regs)
 
 		// no shape is rendered
-		regs = vs.Damage(0, 0)
+		regs = vs.Dirty(0, 0)
 		require.Empty(t, regs)
 	})
 
@@ -172,7 +172,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs.Render(0, 0)
 		shapes[1].Max.X += 50
-		regs := vs.Damage(0, 0)
+		regs := vs.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 50, 150, 100)}, regs)
 	})
 
@@ -189,7 +189,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs.Render(0, 0)
 		shapes[1].Max.Y += 50
-		regs := vs.Damage(0, 0)
+		regs := vs.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 50, 100, 200)}, regs)
 	})
 
@@ -209,7 +209,7 @@ func TestVStack_Render(t *testing.T) {
 
 		vs.Render(0, 0)
 		shapes0Remove()
-		regs := vs.Damage(0, 0)
+		regs := vs.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 150)}, regs)
 	})
 
@@ -223,7 +223,7 @@ func TestVStack_Render(t *testing.T) {
 		}
 
 		vs.Render(0, 0)
-		regs := vs.Damage(100, 0)
+		regs := vs.Dirty(100, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 200, 150)}, regs)
 	})
 
@@ -237,12 +237,12 @@ func TestVStack_Render(t *testing.T) {
 		sh := NewBox(i, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
 
-		regs := vs1.Damage(0, 0)
+		regs := vs1.Dirty(0, 0)
 		vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 
 		sh.Max.X += 50
-		regs = vs1.Damage(0, 0)
+		regs = vs1.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 150, 50)}, regs)
 	})
 
@@ -256,7 +256,7 @@ func TestVStack_Render(t *testing.T) {
 		sh := NewBox(i, 0, 0, 100, 50, color.White)
 		vs2.Add(sh)
 
-		regs := vs1.Damage(0, 0)
+		regs := vs1.Dirty(0, 0)
 		vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 
@@ -266,7 +266,7 @@ func TestVStack_Render(t *testing.T) {
 
 		// a nested change must still be detected by the outer stack
 		sh.Max.X += 50
-		regs = vs1.Damage(0, 0)
+		regs = vs1.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 150, 50)}, regs)
 	})
 
@@ -332,7 +332,7 @@ func TestVStack_Render(t *testing.T) {
 		vs.Render(0, 0)
 
 		shapes0Remove()
-		regs := vs.Damage(0, 0)
+		regs := vs.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 100)}, regs)
 	})
 
@@ -351,7 +351,7 @@ func TestVStack_Render(t *testing.T) {
 		vs.Render(0, 0)
 
 		shapes0Remove()
-		regs := vs.Damage(0, 0)
+		regs := vs.Dirty(0, 0)
 		// only returns the region of the last rectangle
 		// since the first rectangle is identical to the second and the third,
 		// there is no need to repaint those regions
@@ -375,7 +375,7 @@ func TestVStack_Render(t *testing.T) {
 		}
 		vs.Render(0, 0)
 		recs0Remove()
-		regs := vs.Damage(0, 0)
+		regs := vs.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 50),
 			image.Rect(0, 50, 50, 100),
@@ -398,7 +398,7 @@ func TestVStack_Render(t *testing.T) {
 				recs0Remove = vs.Add(rec)
 			}
 		}
-		regs := vs.Damage(0, 0)
+		regs := vs.Dirty(0, 0)
 		vs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 50),
@@ -406,7 +406,7 @@ func TestVStack_Render(t *testing.T) {
 		}, regs)
 
 		recs0Remove()
-		regs = vs.Damage(0, 0)
+		regs = vs.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 50),   // must be repainted, since Rect1 and Rect are of different types
 			image.Rect(0, 60, 100, 110), // and the abandoned region must also be repainted
@@ -422,14 +422,14 @@ func TestVStack_Render(t *testing.T) {
 
 		sh := NewBox(i, 0, 0, 100, 50, color.Black)
 		shRemove := vs2.Add(sh)
-		regs := vs1.Damage(0, 0)
+		regs := vs1.Dirty(0, 0)
 		vs1.Render(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 
 		// replace child with another one with identical footprint and different type
 		shRemove()
 		vs2.Add(NewSuperBox(i, 0, 0, 100, 50, color.Black))
-		regs = vs1.Damage(0, 0)
+		regs = vs1.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 50)}, regs)
 	})
 }
