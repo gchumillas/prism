@@ -3,6 +3,7 @@ package ui
 import (
 	"image"
 	"image/color"
+	"image/draw"
 
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/layout"
@@ -14,15 +15,16 @@ type ModalContent interface {
 }
 
 type Modal[T ModalContent] struct {
-	env     Env
+	img     draw.Image
 	th      *platform.TapHandlers
 	window  *layout.Canvas
 	content T
+	Close   func()
 }
 
 func NewModal[T ModalContent](e Env, content T) *Modal[T] {
 	m := &Modal[T]{
-		env:     e,
+		img:     e.Image(),
 		th:      e.Touch().NewTapHandlers(),
 		window:  layout.NewCanvas(),
 		content: content,
@@ -34,9 +36,8 @@ func (m *Modal[T]) Content() T {
 	return m.content
 }
 
-func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool) {
-	i := m.env.Image()
-	ib := i.Bounds()
+func (m *Modal[T]) Open(c *layout.Canvas) {
+	ib := m.img.Bounds()
 	ws, cs := ib.Size(), m.content.Size()
 	pos := ws.Sub(cs).Div(2)
 
@@ -46,19 +47,19 @@ func (m *Modal[T]) AttachToCanvas(c *layout.Canvas) (detach func() bool) {
 	detachBackdrop := backgropBtn.AttachToCanvas(m.window, 0, 0)
 	m.th.AddHandler(backgropBtn, func() {})
 
-	panelBg := NewRectangle(i, cs.X, cs.Y)
+	panelBg := NewRectangle(m.img, cs.X, cs.Y)
 	panelBg.FillColor = color.White
 	panelBg.StrokeColor = color.Black
 	removePanel := m.window.Add(panelBg, pos.X, pos.Y)
 
 	removeContent := m.content.AttachToCanvas(m.window, pos.X, pos.Y)
 
-	return func() bool {
+	m.Close = func() {
 		m.th.Clear()
 		removeContent()
 		removePanel()
 		detachBackdrop()
-		return detachWindow()
+		detachWindow()
 	}
 }
 
