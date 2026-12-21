@@ -1007,7 +1007,6 @@ func Test264(t *testing.T) {
 
 		require.NotPanics(t, func() { leaf.AttachToStack(inner) })
 	})
-
 	t.Run("case 3", func(t *testing.T) {
 		root, inner, leaf := layout.NewVStack(), layout.NewHStack(), layout.NewVStack()
 
@@ -1023,22 +1022,94 @@ func Test264(t *testing.T) {
 
 // https://github.com/gchumillas/prism/issues/280
 func TestIssue280(t *testing.T) {
-	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	c := layout.NewCanvas()
-	btn := layout.NewButton(NewRectangle(i, 100, 100, color.Black))
-	detachBtn := btn.AttachToCanvas(c, 0, 0)
+	t.Run("case 1", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+		btn := layout.NewButton(NewRectangle(i, 100, 100, color.Black))
+		detachBtn := btn.AttachToCanvas(c, 0, 0)
 
-	// btn is not clickable, since c hasn't been rendered
-	_, ok := btn.Contains(50, 50)
-	require.False(t, ok)
+		// btn is not clickable, since c hasn't been rendered
+		_, ok := btn.Contains(50, 50)
+		require.False(t, ok)
 
-	// btn is clickable
-	c.Render()
-	_, ok = btn.Contains(50, 50)
-	require.True(t, ok)
-	detachBtn()
+		// btn is clickable
+		c.Render()
+		_, ok = btn.Contains(50, 50)
+		require.True(t, ok)
+		detachBtn()
 
-	// btn is no longer clickable, since it was detached
-	_, ok = btn.Contains(50, 50)
-	require.False(t, ok)
+		// btn is no longer clickable, since it was detached
+		_, ok = btn.Contains(50, 50)
+		require.False(t, ok)
+	})
+	// https://github.com/gchumillas/prism/issues/280#issuecomment-7918878933
+	t.Run("case 2", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+		vs := layout.NewVStack()
+		btn := layout.NewButton(NewRectangle(i, 100, 100, color.Black))
+		btn.AttachToStack(vs)
+		detachVs := vs.AttachToCanvas(c, 0, 0)
+
+		// btn is not clickable, since c hasn't been rendered
+		_, ok := btn.Contains(50, 50)
+		require.False(t, ok)
+
+		// btn is clickable
+		c.Render()
+		_, ok = btn.Contains(50, 50)
+		require.True(t, ok)
+		detachVs()
+
+		// btn is no longer clickable, since the parent stack was detached
+		_, ok = btn.Contains(50, 50)
+		require.False(t, ok)
+
+		// btn is clickable again
+		c.Render() // render c, since it is outdated
+		vs.AttachToCanvas(c, 0, 0)
+		c.Render() // render c again to make the button visible and clickable
+		_, ok = btn.Contains(50, 50)
+		require.True(t, ok)
+	})
+	t.Run("case 3", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+		c1 := layout.NewCanvas()
+		btn := layout.NewButton(NewRectangle(i, 100, 100, color.Black))
+		btn.AttachToCanvas(c1, 0, 0)
+		detachVs := c1.AttachToCanvas(c, 0, 0)
+
+		// btn is not clickable, since c hasn't been rendered
+		_, ok := btn.Contains(50, 50)
+		require.False(t, ok)
+
+		// btn is clickable
+		c.Render()
+		_, ok = btn.Contains(50, 50)
+		require.True(t, ok)
+		detachVs()
+
+		// btn is no longer clickable, since the parent stack was detached
+		_, ok = btn.Contains(50, 50)
+		require.False(t, ok)
+
+		// btn is clickable again
+		c.Render() // render c, since it is outdated
+		c1.AttachToCanvas(c, 0, 0)
+		c.Render() // render c again to make the button visible and clickable
+		_, ok = btn.Contains(50, 50)
+		require.True(t, ok)
+	})
+	// https://github.com/gchumillas/prism/pull/282#discussion_r5005705283
+	t.Run("case 4", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		vs := layout.NewVStack()
+		btn := layout.NewButton(NewRectangle(i, 100, 100, color.Black))
+		detachBtn := btn.AttachToStack(vs)
+		vs.Render(0, 0)
+		detachBtn()
+		_, ok := btn.Contains(50, 50)
+		require.False(t, ok)
+	})
 }
