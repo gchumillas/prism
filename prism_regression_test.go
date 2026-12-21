@@ -1020,3 +1020,25 @@ func Test264(t *testing.T) {
 		require.NotPanics(t, func() { leaf.AttachToStack(inner) })
 	})
 }
+
+// https://github.com/gchumillas/prism/issues/280
+func TestIssue280(t *testing.T) {
+	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+	c := layout.NewCanvas()
+	btn := layout.NewButton(NewRectangle(i, 100, 100, color.Black))
+	detachBtn := btn.AttachToCanvas(c, 0, 0)
+
+	// btn is not clickable, since c hasn't been rendered
+	_, ok := btn.Contains(50, 50)
+	require.False(t, ok)
+
+	// btn is clickable
+	c.Render()
+	_, ok = btn.Contains(50, 50)
+	require.True(t, ok)
+	detachBtn()
+
+	// btn is no longer clickable, since it was detached
+	_, ok = btn.Contains(50, 50)
+	require.False(t, ok)
+}
