@@ -6,6 +6,14 @@ import (
 	"slices"
 )
 
+// Canvas places widgets in free positions.
+//
+// Note that a canvas is not a [Widget] since it does not implement [Widget.Footprint](). For this reason,
+// to add a canvas to another canvas, we must use [Canvas.AttachToCanvas](). Additionally, a canvas can only
+// be added to a single parent:
+//
+//	c.AttachToCanvas(canvas1)
+//	c.AttachToCanvas(canvas2) // panic!
 type Canvas struct {
 	children        []entryWithPos
 	prevChildStates []childState

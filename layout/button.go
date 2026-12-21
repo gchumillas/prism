@@ -33,6 +33,14 @@ func (bw *buttonWrapper[T]) place(x, y, order int) {
 	bw.order = order
 }
 
+// Button transforms any widget into a clickable surface.
+//
+// Note that a button is not a [Widget] since it does not implement [Widget.Footprint](). For this reason, to add a
+// button to another stack or canvas, we must use [Button.AttachToStack]() or [Button.AttachToCanvas]() respectively.
+// Additionally, a button can only be added to a single parent:
+//
+//	b.AttachToStack(s1)
+//	b.AttachToStack(s2) // panic!
 type Button[T Widget] struct {
 	wrapper   Widget
 	wrapperId int

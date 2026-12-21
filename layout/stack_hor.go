@@ -6,6 +6,7 @@ import (
 	"slices"
 )
 
+// NewHStack returns a horizontal stack.
 func NewHStack() *Stack {
 	return newStack(horizontalDirtyRegs, horizontalLayout, horizontalLayoutSize)
 }
