@@ -161,8 +161,11 @@ func (s *Stack) reset() {
 	s.outdated = false
 	s.prevChildStates = nil
 	for _, child := range s.children {
-		if v, ok := child.sizer.(*Stack); ok {
+		switch v := child.sizer.(type) {
+		case *Stack:
 			v.reset()
+		case button:
+			v.place(0, 0, -1)
 		}
 	}
 }
