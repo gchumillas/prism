@@ -25,7 +25,7 @@ func (sb *Storybook) Run() error {
 	btn.AttachToStack(sb.vs)
 
 	h := sb.Touch.NewHandlers()
-	h.AddHandler(btn, func() {
+	h.OnTap(btn, func() {
 		fmt.Println("clicked!")
 	})
 

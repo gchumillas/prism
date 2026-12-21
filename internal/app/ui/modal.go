@@ -45,7 +45,7 @@ func (m *Modal[T]) Open(c *layout.Canvas) {
 
 	backgropBtn := newTransparentBtn(ib.Dx(), ib.Dy())
 	detachBackdrop := backgropBtn.AttachToCanvas(m.window, 0, 0)
-	m.h.AddHandler(backgropBtn, func() {})
+	m.h.OnTap(backgropBtn, func() {})
 
 	panelBg := NewRectangle(m.img, cs.X, cs.Y)
 	panelBg.FillColor = color.White

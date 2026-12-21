@@ -29,7 +29,7 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	a.toolbar.AttachToCanvas(a.canvas, 50, 100)
 
 	a.toolDialog = ui.NewToolDialog(a)
-	h.AddHandler(a.curPen, func() {
+	h.OnTap(a.curPen, func() {
 		a.toolDialog.Open(a.canvas)
 		_ = a.Refresh()
 	})

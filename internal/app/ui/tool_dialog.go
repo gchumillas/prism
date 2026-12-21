@@ -37,7 +37,7 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 	td.styleBtns = td.styleBtns[:0]
 	for _, style := range availStyles {
 		btn := NewToolButton(td.env, style)
-		td.h.AddHandler(btn, func() {
+		td.h.OnTap(btn, func() {
 			td.style = style
 			for _, b := range td.styleBtns {
 				b.Content().Outlined = b == btn
@@ -51,7 +51,7 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 
 	m := NewModal(e, td)
 	closeBtn := NewLabelButton(td.env.Image(), "Apply", 10)
-	td.h.AddHandler(closeBtn, func() {
+	td.h.OnTap(closeBtn, func() {
 		m.Close()
 		e.SetPenStyle(td.style)
 		_ = e.Refresh()

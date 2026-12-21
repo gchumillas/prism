@@ -108,18 +108,12 @@ func (t *Touch) NewHandlers() *Handlers {
 	return &Handlers{t: t}
 }
 
-func (h *Handlers) AddHandler(btn Button, action func()) (handlerID int) {
-	handlerID = h.t.addHandler(btn, action)
-	h.handlerIDs = append(h.handlerIDs, handlerID)
-	return handlerID
-}
-
-func (h *Handlers) RemoveHandler(handlerID int) error {
-	if i := slices.Index(h.handlerIDs, handlerID); i > -1 {
-		h.handlerIDs = slices.Delete(h.handlerIDs, i, i+1)
-		return h.t.removeHandler(handlerID)
+func (h *Handlers) OnTap(btn Button, action func()) (offTap func() bool) {
+id := h.t.addHandler(btn, action)
+	h.handlerIDs = append(h.handlerIDs, id)
+	return func() bool {
+		return h.t.removeHandler(id) == nil
 	}
-	return errors.New("handler ID not found")
 }
 
 func (h *Handlers) Clear() {
