@@ -19,8 +19,7 @@ type ToolDialog struct {
 	env       Env
 	handlers  *platform.TapHandlers
 	styleBtns []*ToolButton
-	Style     string
-	CloseBtn  *layout.Button[*LabelButtonContent]
+	style     string
 }
 
 func NewToolDialog(e Env) *Modal[*ToolDialog] {
@@ -39,7 +38,7 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 	for _, style := range availStyles {
 		btn := NewToolButton(td.env, style)
 		td.handlers.AddHandler(btn, func() {
-			td.Style = style
+			td.style = style
 			for _, b := range td.styleBtns {
 				b.Content().Outlined = b == btn
 			}
@@ -50,17 +49,22 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 	}
 	styles.AttachToStack(td.st)
 
-	td.CloseBtn = NewLabelButton(td.env.Image(), "Apply", 10)
-	td.CloseBtn.AttachToStack(td.st)
-
-	return NewModal(e, td)
+	m := NewModal(e, td)
+	closeBtn := NewLabelButton(td.env.Image(), "Apply", 10)
+	td.handlers.AddHandler(closeBtn, func() {
+		m.Close()
+		e.SetPenStyle(td.style)
+		_ = e.Refresh()
+	})
+	closeBtn.AttachToStack(td.st)
+	return m
 }
 
 func (td *ToolDialog) AttachToCanvas(c *layout.Canvas, x, y int) (detach func() bool) {
-	td.Style = td.env.PenStyle()
+	td.style = td.env.PenStyle()
 	for _, b := range td.styleBtns {
 		c := b.Content()
-		c.Outlined = c.style == td.Style
+		c.Outlined = c.style == td.style
 	}
 
 	return td.st.AttachToCanvas(c, x, y)

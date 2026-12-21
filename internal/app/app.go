@@ -4,7 +4,7 @@ import (
 	"image"
 	"image/draw"
 
-	appui "github.com/gchumillas/prism/internal/app/ui"
+	"github.com/gchumillas/prism/internal/app/ui"
 	"github.com/gchumillas/prism/internal/platform"
 	"github.com/gchumillas/prism/layout"
 )
@@ -14,9 +14,9 @@ type App struct {
 	touch      *platform.Touch
 	fontSize   float64
 	toolbar    *layout.Stack
-	curPen     *appui.ToolButton
+	curPen     *ui.ToolButton
 	canvas     *layout.Canvas
-	toolDialog *appui.Modal[*appui.ToolDialog]
+	toolDialog *ui.Modal[*ui.ToolDialog]
 }
 
 func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) *App {
@@ -24,21 +24,13 @@ func NewApp(touch *platform.Touch, display *platform.Display, fontSize float64) 
 	th := touch.NewTapHandlers()
 
 	a.toolbar = layout.NewVStack()
-	a.curPen = appui.NewToolButton(a, "icons/pencil.png")
+	a.curPen = ui.NewToolButton(a, "icons/pencil.png")
 	a.curPen.AttachToStack(a.toolbar)
 	a.toolbar.AttachToCanvas(a.canvas, 50, 100)
 
-	a.toolDialog = appui.NewToolDialog(a)
+	a.toolDialog = ui.NewToolDialog(a)
 	th.AddHandler(a.curPen, func() {
-		detach := a.toolDialog.AttachToCanvas(a.canvas)
-		td := a.toolDialog.Content()
-		var handleId int
-		handleId = th.AddHandler(td.CloseBtn, func() {
-			_ = th.RemoveHandler(handleId)
-			a.SetPenStyle(td.Style)
-			detach()
-			_ = a.Refresh()
-		})
+		a.toolDialog.Open(a.canvas)
 		_ = a.Refresh()
 	})
 
