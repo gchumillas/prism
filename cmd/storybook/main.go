@@ -24,8 +24,8 @@ func (sb *Storybook) Run() error {
 	btn := ui.NewLabelButton(i, "Click me!", sb.FontSize)
 	btn.AttachToStack(sb.vs)
 
-	th := sb.Touch.NewTapHandlers()
-	th.AddHandler(btn, func() {
+	h := sb.Touch.NewHandlers()
+	h.AddHandler(btn, func() {
 		fmt.Println("clicked!")
 	})
 

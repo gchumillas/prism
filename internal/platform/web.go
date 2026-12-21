@@ -99,34 +99,34 @@ type Touch struct {
 	count    int
 }
 
-type TapHandlers struct {
+type Handlers struct {
 	t          *Touch
 	handlerIDs []int
 }
 
-func (t *Touch) NewTapHandlers() *TapHandlers {
-	return &TapHandlers{t: t}
+func (t *Touch) NewHandlers() *Handlers {
+	return &Handlers{t: t}
 }
 
-func (th *TapHandlers) AddHandler(btn Button, action func()) (handlerID int) {
-	handlerID = th.t.addHandler(btn, action)
-	th.handlerIDs = append(th.handlerIDs, handlerID)
+func (h *Handlers) AddHandler(btn Button, action func()) (handlerID int) {
+	handlerID = h.t.addHandler(btn, action)
+	h.handlerIDs = append(h.handlerIDs, handlerID)
 	return handlerID
 }
 
-func (th *TapHandlers) RemoveHandler(handlerID int) error {
-	if i := slices.Index(th.handlerIDs, handlerID); i > -1 {
-		th.handlerIDs = slices.Delete(th.handlerIDs, i, i+1)
-		return th.t.removeHandler(handlerID)
+func (h *Handlers) RemoveHandler(handlerID int) error {
+	if i := slices.Index(h.handlerIDs, handlerID); i > -1 {
+		h.handlerIDs = slices.Delete(h.handlerIDs, i, i+1)
+		return h.t.removeHandler(handlerID)
 	}
 	return errors.New("handler ID not found")
 }
 
-func (th *TapHandlers) Clear() {
-	for _, id := range th.handlerIDs {
-		_ = th.t.removeHandler(id)
+func (h *Handlers) Clear() {
+	for _, id := range h.handlerIDs {
+		_ = h.t.removeHandler(id)
 	}
-	th.handlerIDs = th.handlerIDs[:0]
+	h.handlerIDs = h.handlerIDs[:0]
 }
 
 func (t *Touch) Tap(x, y int) {

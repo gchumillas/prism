@@ -17,15 +17,15 @@ var availStyles = []string{
 type ToolDialog struct {
 	st        *layout.Stack
 	env       Env
-	handlers  *platform.TapHandlers
+	h         *platform.Handlers
 	styleBtns []*ToolButton
 	style     string
 }
 
 func NewToolDialog(e Env) *Modal[*ToolDialog] {
 	td := &ToolDialog{
-		env:      e,
-		handlers: e.Touch().NewTapHandlers(),
+		env: e,
+		h:   e.Touch().NewHandlers(),
 	}
 
 	td.st = layout.NewVStack()
@@ -37,7 +37,7 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 	td.styleBtns = td.styleBtns[:0]
 	for _, style := range availStyles {
 		btn := NewToolButton(td.env, style)
-		td.handlers.AddHandler(btn, func() {
+		td.h.AddHandler(btn, func() {
 			td.style = style
 			for _, b := range td.styleBtns {
 				b.Content().Outlined = b == btn
@@ -51,7 +51,7 @@ func NewToolDialog(e Env) *Modal[*ToolDialog] {
 
 	m := NewModal(e, td)
 	closeBtn := NewLabelButton(td.env.Image(), "Apply", 10)
-	td.handlers.AddHandler(closeBtn, func() {
+	td.h.AddHandler(closeBtn, func() {
 		m.Close()
 		e.SetPenStyle(td.style)
 		_ = e.Refresh()
