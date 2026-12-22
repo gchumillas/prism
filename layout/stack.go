@@ -18,19 +18,17 @@ type Stack struct {
 	Gap             int
 	children        []entry
 	prevChildStates []childState
-	dirty           func(*stackContext, *Stack, int, int) ([]image.Rectangle, image.Point)
-	layout          func(*stackContext, *Stack, int, int) ([]image.Rectangle, image.Point)
+	diff            func(*stackContext, *Stack, int, int, bool) ([]image.Rectangle, image.Point)
 	layoutSize      func(*Stack) image.Point
 	outdated        bool
 	attached        bool
 }
 
 func newStack(
-	dirtyRegs func(*stackContext, *Stack, int, int) ([]image.Rectangle, image.Point),
-	layout func(*stackContext, *Stack, int, int) ([]image.Rectangle, image.Point),
+	diff func(*stackContext, *Stack, int, int, bool) ([]image.Rectangle, image.Point),
 	layoutSize func(*Stack) image.Point,
 ) *Stack {
-	return &Stack{dirty: dirtyRegs, layout: layout, layoutSize: layoutSize}
+	return &Stack{diff: diff, layoutSize: layoutSize}
 }
 
 func (s *Stack) Add(w Widget) (remove func() bool) {
@@ -68,7 +66,7 @@ func (s *Stack) Render(x, y int) {
 		panic("layout: attached; render root parent instead")
 	}
 	stx := &stackContext{prevChildStates: s.prevChildStates}
-	dirtyRegs, _ := s.layout(stx, s, x, y)
+	dirtyRegs, _ := s.diff(stx, s, x, y, true)
 
 	// discarded regions must be refreshed
 	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
@@ -86,7 +84,7 @@ func (s *Stack) Dirty(x, y int) []image.Rectangle {
 		panic("layout: attached; render root parent instead")
 	}
 	stx := &stackContext{prevChildStates: slices.Clone(s.prevChildStates)}
-	dirtyRegs, _ := s.dirty(stx, s, x, y)
+	dirtyRegs, _ := s.diff(stx, s, x, y, false)
 
 	// discarded regions must be refreshed
 	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
