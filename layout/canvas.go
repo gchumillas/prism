@@ -139,7 +139,9 @@ func (c *Canvas) diff(stx *stackContext, commit bool) (dirtyRegs []image.Rectang
 				}
 			} else {
 				childRegs := v.Dirty(pos.X, pos.Y)
-				v.Render(pos.X, pos.Y)
+				if commit {
+					v.Render(pos.X, pos.Y)
+				}
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,
 					typ:       typ,
