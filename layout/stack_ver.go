@@ -6,6 +6,7 @@ import (
 	"slices"
 )
 
+// NewVStack returns a vertical stack.
 func NewVStack() *Stack {
 	return newStack(verticalDirtyRegs, verticalLayout, verticalLayoutSize)
 }

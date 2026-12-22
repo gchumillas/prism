@@ -5,6 +5,21 @@ import (
 	"slices"
 )
 
+// CombineRegions merges overlapping and adjacent regions.
+//
+//	// returns (0, 0, 100, 100)
+//	// since the first rectangle is inside the second one
+//	CombineRegions([]image.Rectangle{
+//		image.Rect(0, 0, 50, 50),
+//		image.Rect(0, 0, 100, 100),
+//	})
+//
+//	// returns (0, 0, 100, 50)
+//	// since the rectangles are consecutive
+//	CombineRegions([]image.Rectangle{
+//		image.Rect(0, 0, 50, 50),
+//		image.Rect(50, 0, 100, 50),
+//	})
 func CombineRegions(regs []image.Rectangle) []image.Rectangle {
 	type segment = [2]int
 

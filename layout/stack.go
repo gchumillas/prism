@@ -5,6 +5,14 @@ import (
 	"slices"
 )
 
+// Stack places widgets horizontally or vertically.
+//
+// Note that a stack is not a [Widget] since it does not implement [Widget.Footprint](). For this reason,
+// to add a stack to another stack or canvas, we must use [Stack.AttachToStack]() and [Stack.AttachToCanvas]()
+// respectively. Additionally, a stack can only be added to a single parent:
+//
+//	s.AttachToStack(stack1)
+//	s.AttachToStack(stack2)  // panic!
 type Stack struct {
 	Padding         image.Point
 	Gap             int

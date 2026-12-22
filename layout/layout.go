@@ -13,10 +13,24 @@ var (
 	ErrNeedsRender     = errors.New("call Render() first")
 )
 
+// Widget is used by [Canvas] and [Stack].
 type Widget interface {
+	// Dirty returns the "dirty regions" at (x, y).
+	//
+	// Used to clear the regions on which the widget will be painted.
 	Dirty(x, y int) []image.Rectangle
+
+	// Render paints the widget at (x, y).
 	Render(x, y int)
+
+	// Size returns the size of the widget.
+	//
+	// Used to stack widgets vertically and horizontally.
 	Size() image.Point
+
+	// Footprint returns the signature of the widget state.
+	//
+	// Used to determine whether a widget needs to be repainted.
 	Footprint() []uint64
 }
 
