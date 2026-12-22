@@ -20,7 +20,7 @@ type Widget interface {
 	// Used to clear the regions on which the widget will be painted.
 	Dirty(x, y int) []image.Rectangle
 
-	// Render paint the widget at (x, y).
+	// Render paints the widget at (x, y).
 	Render(x, y int)
 
 	// Size returns the size of the widget.
