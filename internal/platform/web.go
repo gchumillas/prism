@@ -109,7 +109,7 @@ func (t *Touch) NewHandlers() *Handlers {
 }
 
 func (h *Handlers) OnTap(btn Button, action func()) (offTap func() bool) {
-id := h.t.addHandler(btn, action)
+	id := h.t.addHandler(btn, action)
 	h.handlerIDs = append(h.handlerIDs, id)
 	return func() bool {
 		return h.t.removeHandler(id) == nil
