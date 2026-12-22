@@ -34,7 +34,7 @@ func horizontalDirtyRegs(stx *stackContext, st *Stack, x, y int) (dirtyRegs []im
 		pos := image.Pt(x+size.X, y+st.Padding.Y)
 		switch v := child.sizer.(type) {
 		case *Stack:
-			childRegs, childSize := v.damage(stx, v, pos.X, pos.Y)
+			childRegs, childSize := v.dirty(stx, v, pos.X, pos.Y)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 		case Widget:

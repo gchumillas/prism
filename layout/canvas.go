@@ -80,7 +80,7 @@ func (c *Canvas) Dirty() []image.Rectangle {
 	}
 
 	stx := &stackContext{prevChildStates: slices.Clone(c.prevChildStates)}
-	dirtyRegs := c.damage(stx)
+	dirtyRegs := c.dirty(stx)
 
 	// discarded regions must be refreshed
 	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
@@ -101,15 +101,15 @@ func (c *Canvas) Size() image.Point {
 	return bounds.Size()
 }
 
-func (c *Canvas) damage(stx *stackContext) (dirtyRegs []image.Rectangle) {
+func (c *Canvas) dirty(stx *stackContext) (dirtyRegs []image.Rectangle) {
 	for _, child := range c.children {
 		pos := child.pos
 		switch v := child.sizer.(type) {
 		case *Canvas:
-			childRegs := v.damage(stx)
+			childRegs := v.dirty(stx)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 		case *Stack:
-			childRegs, _ := v.damage(stx, v, pos.X, pos.Y)
+			childRegs, _ := v.dirty(stx, v, pos.X, pos.Y)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 		case Widget:
 			typ := reflect.TypeOf(v)
