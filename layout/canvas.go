@@ -61,7 +61,7 @@ func (c *Canvas) Render() {
 	}
 
 	stx := &stackContext{prevChildStates: c.prevChildStates}
-	dirtyRegs := c.layout(stx)
+	dirtyRegs := c.diff(stx, true)
 
 	// discarded regions must be refreshed
 	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
@@ -80,7 +80,7 @@ func (c *Canvas) Dirty() []image.Rectangle {
 	}
 
 	stx := &stackContext{prevChildStates: slices.Clone(c.prevChildStates)}
-	dirtyRegs := c.dirty(stx)
+	dirtyRegs := c.diff(stx, false)
 
 	// discarded regions must be refreshed
 	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
@@ -101,66 +101,18 @@ func (c *Canvas) Size() image.Point {
 	return bounds.Size()
 }
 
-func (c *Canvas) dirty(stx *stackContext) (dirtyRegs []image.Rectangle) {
+func (c *Canvas) diff(stx *stackContext, commit bool) (dirtyRegs []image.Rectangle) {
 	for _, child := range c.children {
 		pos := child.pos
 		switch v := child.sizer.(type) {
 		case *Canvas:
-			childRegs := v.dirty(stx)
+			childRegs := v.diff(stx, commit)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 		case *Stack:
-			childRegs, _ := v.dirty(stx, v, pos.X, pos.Y)
+			childRegs, _ := v.diff(stx, v, pos.X, pos.Y, commit)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 		case Widget:
-			typ := reflect.TypeOf(v)
-			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
-				footprint := v.Footprint()
-				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
-				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
-				if hasChanged {
-					childRegs := v.Dirty(pos.X, pos.Y)
-					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
-						x := &stx.prevChildStates[i]
-						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
-					}
-					prev.needsRepaint = false
-					prev.pos = pos
-					prev.typ = typ
-					prev.footprint = footprint
-					dirtyRegs = append(dirtyRegs, prev.regs...)
-					dirtyRegs = append(dirtyRegs, childRegs...)
-					prev.regs = childRegs
-				}
-			} else {
-				childRegs := v.Dirty(pos.X, pos.Y)
-				stx.prevChildStates = append(stx.prevChildStates, childState{
-					pos:       pos,
-					typ:       typ,
-					footprint: v.Footprint(),
-					regs:      childRegs,
-				})
-				dirtyRegs = append(dirtyRegs, childRegs...)
-			}
-			stx.prevChildStatesIdx++
-		default:
-			panic("unsupported type")
-		}
-	}
-	return
-}
-
-func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
-	for _, child := range c.children {
-		pos := child.pos
-		switch v := child.sizer.(type) {
-		case *Canvas:
-			childRegs := v.layout(stx)
-			dirtyRegs = append(dirtyRegs, childRegs...)
-		case *Stack:
-			childRegs, _ := v.layout(stx, v, pos.X, pos.Y)
-			dirtyRegs = append(dirtyRegs, childRegs...)
-		case Widget:
-			if w, ok := v.(button); ok {
+			if w, ok := v.(button); ok && commit {
 				w.place(pos.X, pos.Y, stx.prevChildStatesIdx)
 			}
 			typ := reflect.TypeOf(v)
@@ -170,7 +122,9 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
 					childRegs := v.Dirty(pos.X, pos.Y)
-					v.Render(pos.X, pos.Y)
+					if commit {
+						v.Render(pos.X, pos.Y)
+					}
 					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
 						x := &stx.prevChildStates[i]
 						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
@@ -185,7 +139,9 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 				}
 			} else {
 				childRegs := v.Dirty(pos.X, pos.Y)
-				v.Render(pos.X, pos.Y)
+				if commit {
+					v.Render(pos.X, pos.Y)
+				}
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,
 					typ:       typ,
@@ -199,7 +155,9 @@ func (c *Canvas) layout(stx *stackContext) (dirtyRegs []image.Rectangle) {
 			panic("unsupported type")
 		}
 	}
-	c.outdated = false
+	if commit {
+		c.outdated = false
+	}
 	return
 }
 
