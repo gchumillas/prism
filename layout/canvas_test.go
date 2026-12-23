@@ -268,7 +268,7 @@ func TestCanvas_Render(t *testing.T) {
 		require.False(t, r1.wasRendered()) // no need to re-render
 		require.True(t, r2.wasRendered())  // re-rendered, since it was modified
 	})
-	t.Run("y ahora sin manos", func(t *testing.T) {
+	t.Run("all at once", func(t *testing.T) {
 		pos := []image.Point{
 			{0, 0}, {50, 50}, // top left rectangles
 			{200, 0}, {150, 50}, // top-right rectangle
