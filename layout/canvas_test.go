@@ -16,7 +16,7 @@ type rect struct {
 }
 
 func newRect(w, h int, c ...color.Color) *rect {
-	r := &rect{width: w, height: w, fillColor: color.Transparent}
+	r := &rect{width: w, height: h, fillColor: color.Transparent}
 	for _, fillColor := range c {
 		r.fillColor = fillColor
 	}
