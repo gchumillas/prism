@@ -66,12 +66,7 @@ func (s *Stack) Render(x, y int) {
 		panic("layout: attached; render root parent instead")
 	}
 	stx := &stackContext{prevChildStates: s.prevChildStates}
-	dirtyRegs, _ := s.diff(stx, s, x, y, true)
-
-	// discarded regions must be refreshed
-	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
-		dirtyRegs = append(dirtyRegs, child.regs...)
-	}
+	s.diff(stx, s, x, y, true)
 
 	// clear discarded childs
 	clear(stx.prevChildStates[stx.prevChildStatesIdx:])
