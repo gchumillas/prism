@@ -68,7 +68,7 @@ func (s *Stack) Render(x, y int) {
 	stx := &stackContext{prevChildStates: s.prevChildStates}
 	s.diff(stx, s, x, y, true)
 
-	// clear discarded childs
+	// clear discarded children
 	clear(stx.prevChildStates[stx.prevChildStatesIdx:])
 	stx.prevChildStates = stx.prevChildStates[:stx.prevChildStatesIdx]
 	s.prevChildStates = stx.prevChildStates

@@ -68,7 +68,7 @@ func (c *Canvas) Render() {
 		dirtyRegs = append(dirtyRegs, child.regs...)
 	}
 
-	// clear discarded childs
+	// clear discarded children
 	clear(stx.prevChildStates[stx.prevChildStatesIdx:])
 	stx.prevChildStates = stx.prevChildStates[:stx.prevChildStatesIdx]
 	c.prevChildStates = stx.prevChildStates
