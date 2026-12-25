@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"testing"
 
+	"github.com/gchumillas/prism/internal/test"
 	"github.com/gchumillas/prism/layout"
 	"github.com/stretchr/testify/require"
 )
@@ -14,7 +15,7 @@ func TestButton_AttachToStack(t *testing.T) {
 	hs := layout.NewHStack()
 	btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
 	btn.AttachToStack(hs)
-	require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { btn.AttachToStack(hs) })
+	test.PanicsWithErrorIs(t, layout.ErrAlreadyAttached, func() { btn.AttachToStack(hs) })
 }
 
 func TestButton_AttachToCanvas(t *testing.T) {
@@ -22,7 +23,7 @@ func TestButton_AttachToCanvas(t *testing.T) {
 	c := layout.NewCanvas()
 	btn := layout.NewButton(NewRectangle(i, 100, 50, color.White))
 	btn.AttachToCanvas(c, 0, 0)
-	require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { btn.AttachToCanvas(c, 0, 0) })
+	test.PanicsWithErrorIs(t, layout.ErrAlreadyAttached, func() { btn.AttachToCanvas(c, 0, 0) })
 }
 
 func TestButton_DetachFromStack(t *testing.T) {

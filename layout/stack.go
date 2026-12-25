@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"fmt"
 	"image"
 	"slices"
 )
@@ -63,7 +64,7 @@ func (s *Stack) remove(widgetId int) (n int) {
 
 func (s *Stack) Render(x, y int) {
 	if s.attached {
-		panic("layout: attached; render root parent instead")
+		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
 	stx := &stackContext{prevChildStates: s.prevChildStates}
 	s.diff(stx, s, x, y, true)
@@ -76,7 +77,7 @@ func (s *Stack) Render(x, y int) {
 
 func (s *Stack) Dirty(x, y int) []image.Rectangle {
 	if s.attached {
-		panic("layout: attached; render root parent instead")
+		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
 	stx := &stackContext{prevChildStates: slices.Clone(s.prevChildStates)}
 	dirtyRegs, _ := s.diff(stx, s, x, y, false)

@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"testing"
 
+	"github.com/gchumillas/prism/internal/test"
 	"github.com/gchumillas/prism/layout"
 	"github.com/stretchr/testify/require"
 )
@@ -12,13 +13,13 @@ import (
 func TestStack_AttachToStack(t *testing.T) {
 	t.Run("self reference", func(t *testing.T) {
 		s := layout.NewHStack()
-		require.PanicsWithValue(t, layout.ErrCircularRef, func() { s.AttachToStack(s) })
+		test.PanicsWithErrorIs(t, layout.ErrCircularRef, func() { s.AttachToStack(s) })
 	})
 	t.Run("circular reference 1", func(t *testing.T) {
 		s1 := layout.NewHStack()
 		s2 := layout.NewVStack()
 		s2.AttachToStack(s1)
-		require.PanicsWithValue(t, layout.ErrCircularRef, func() { s1.AttachToStack(s2) })
+		test.PanicsWithErrorIs(t, layout.ErrCircularRef, func() { s1.AttachToStack(s2) })
 	})
 
 	t.Run("circular reference 2", func(t *testing.T) {
@@ -27,13 +28,13 @@ func TestStack_AttachToStack(t *testing.T) {
 		s3 := layout.NewHStack()
 		s3.AttachToStack(s2)
 		s2.AttachToStack(s1)
-		require.PanicsWithValue(t, layout.ErrCircularRef, func() { s1.AttachToStack(s3) })
+		test.PanicsWithErrorIs(t, layout.ErrCircularRef, func() { s1.AttachToStack(s3) })
 	})
 	t.Run("duplicate stack attachment", func(t *testing.T) {
 		s1 := layout.NewHStack()
 		s2 := layout.NewVStack()
 		s2.AttachToStack(s1)
-		require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { s2.AttachToStack(s1) })
+		test.PanicsWithErrorIs(t, layout.ErrAlreadyAttached, func() { s2.AttachToStack(s1) })
 	})
 }
 
@@ -42,7 +43,7 @@ func TestStack_AttachToCanvas(t *testing.T) {
 	s2 := layout.NewHStack()
 
 	s2.AttachToCanvas(c1, 0, 0)
-	require.PanicsWithValue(t, layout.ErrAlreadyAttached, func() { s2.AttachToCanvas(c1, 0, 0) })
+	test.PanicsWithErrorIs(t, layout.ErrAlreadyAttached, func() { s2.AttachToCanvas(c1, 0, 0) })
 }
 
 func TestStack_DetachFromCanvas(t *testing.T) {
