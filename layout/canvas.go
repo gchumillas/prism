@@ -29,7 +29,7 @@ func NewCanvas() *Canvas {
 func (c *Canvas) Add(w Widget, x, y int) (remove func() bool) {
 	widgetId := c.add(w, x, y)
 	return func() bool {
-		return c.remove(widgetId) > 0
+		return c.remove(widgetId)
 	}
 }
 
@@ -39,21 +39,12 @@ func (c *Canvas) add(w Widget, x, y int) (widgetId int) {
 	return widgetId
 }
 
-func (c *Canvas) remove(widgetId int) (n int) {
-	if widgetId < 0 {
-		return 0
-	}
+func (c *Canvas) remove(widgetId int) bool {
 	oldLen := len(c.children)
-	kept := 0
-	for _, child := range c.children {
-		if child.id == widgetId {
-			continue
-		}
-		c.children[kept] = child
-		kept++
-	}
-	c.children = slices.Delete(c.children, kept, len(c.children))
-	return oldLen - len(c.children)
+	c.children = slices.DeleteFunc(c.children, func(x entryWithPos) bool {
+		return x.id == widgetId
+	})
+	return oldLen-len(c.children) > 0
 }
 
 func (c *Canvas) Render() {
