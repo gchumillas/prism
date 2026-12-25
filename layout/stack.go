@@ -35,13 +35,7 @@ func newStack(
 func (s *Stack) Add(w Widget) (remove func() bool) {
 	widgetId := s.add(w)
 	return func() bool {
-		if i := slices.IndexFunc(s.children, func(x entry) bool {
-			return x.id == widgetId
-		}); i > -1 {
-			s.children = slices.Delete(s.children, i, i+1)
-			return true
-		}
-		return false
+		return s.remove(widgetId)
 	}
 }
 
@@ -51,15 +45,12 @@ func (s *Stack) add(w Widget) (widgetId int) {
 	return widgetId
 }
 
-func (s *Stack) remove(widgetId int) (n int) {
-	if widgetId < 0 {
-		return 0
-	}
+func (s *Stack) remove(widgetId int) bool {
 	oldLen := len(s.children)
 	s.children = slices.DeleteFunc(s.children, func(x entry) bool {
 		return x.id == widgetId
 	})
-	return oldLen - len(s.children)
+	return oldLen-len(s.children) > 0
 }
 
 func (s *Stack) Render(x, y int) {

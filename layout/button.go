@@ -71,7 +71,7 @@ func (b *Button[T]) AttachToStack(parent *Stack) (detach func() bool) {
 	b.wrapper = &buttonWrapper[T]{Button: b}
 	b.wrapperId = parent.add(b.wrapper)
 	return func() bool {
-		if parent.remove(b.wrapperId) > 0 {
+		if parent.remove(b.wrapperId) {
 			parent.outdated = true
 			b.wrapper = nil
 			b.order = -1
@@ -89,7 +89,7 @@ func (b *Button[T]) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool
 	b.wrapperId = parent.add(b.wrapper, x, y)
 
 	return func() bool {
-		if parent.remove(b.wrapperId) > 0 {
+		if parent.remove(b.wrapperId) {
 			parent.outdated = true
 			b.wrapper = nil
 			b.order = -1
