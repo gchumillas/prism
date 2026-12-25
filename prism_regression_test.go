@@ -387,7 +387,7 @@ func TestIssue124(t *testing.T) {
 		}, regs)
 
 		vs1Detach()
-		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { vs2.AttachToStack(vs) })
+		test.PanicsWithErrorIs(t, layout.ErrNeedsRender, func() { vs2.AttachToStack(vs) })
 	})
 	t.Run("horizontal", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
@@ -407,7 +407,7 @@ func TestIssue124(t *testing.T) {
 		}, regs)
 
 		hs1Detach()
-		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { hs2.AttachToStack(hs) })
+		test.PanicsWithErrorIs(t, layout.ErrNeedsRender, func() { hs2.AttachToStack(hs) })
 	})
 	t.Run("detached button from stack", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
@@ -425,7 +425,7 @@ func TestIssue124(t *testing.T) {
 		}, regs)
 
 		btnDetach()
-		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { vs2.AttachToStack(vs) })
+		test.PanicsWithErrorIs(t, layout.ErrNeedsRender, func() { vs2.AttachToStack(vs) })
 	})
 
 	t.Run("detached button from canvas", func(t *testing.T) {
@@ -444,7 +444,7 @@ func TestIssue124(t *testing.T) {
 		}, regs)
 
 		btnDetach()
-		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { vs2.AttachToCanvas(vs, 0, 0) })
+		test.PanicsWithErrorIs(t, layout.ErrNeedsRender, func() { vs2.AttachToCanvas(vs, 0, 0) })
 	})
 
 	t.Run("needs render after detaching a canvas", func(t *testing.T) {
@@ -455,8 +455,8 @@ func TestIssue124(t *testing.T) {
 		parent.Render()
 
 		require.True(t, detach())
-		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { other.AttachToCanvas(parent, 0, 0) })
-		require.PanicsWithValue(t, layout.ErrNeedsRender, func() { child.AttachToCanvas(parent, 0, 0) })
+		test.PanicsWithErrorIs(t, layout.ErrNeedsRender, func() { other.AttachToCanvas(parent, 0, 0) })
+		test.PanicsWithErrorIs(t, layout.ErrNeedsRender, func() { child.AttachToCanvas(parent, 0, 0) })
 
 		parent.Dirty()
 		parent.Render()
@@ -664,7 +664,7 @@ func TestIssue130(t *testing.T) {
 		hs.Render(0, 0)
 
 		removedRemove()
-		require.Panics(t, func() { hs1.Render(50, 0) })
+		test.PanicsWithErrorIs(t, layout.ErrAlreadyAttached, func() { hs1.Render(50, 0) })
 
 		regs := hs.Dirty(0, 0)
 		require.Equal(t, []image.Rectangle{
@@ -675,13 +675,26 @@ func TestIssue130(t *testing.T) {
 		c := layout.NewCanvas()
 		c1 := layout.NewCanvas()
 		c1.AttachToCanvas(c, 0, 0)
-		require.Panics(t, func() { c1.Render() })
+		test.PanicsWithErrorIs(t, layout.ErrAlreadyAttached, func() { c1.Render() })
 	})
 	t.Run("case 3", func(t *testing.T) {
 		vs := layout.NewVStack()
 		vs1 := layout.NewVStack()
 		vs1.AttachToStack(vs)
-		require.Panics(t, func() { vs1.Render(0, 0) })
+		test.PanicsWithErrorIs(t, layout.ErrAlreadyAttached, func() { vs1.Render(0, 0) })
+	})
+
+	t.Run("case 4", func(t *testing.T) {
+		c := layout.NewCanvas()
+		c1 := layout.NewCanvas()
+		c1.AttachToCanvas(c, 0, 0)
+		test.PanicsWithErrorIs(t, layout.ErrAlreadyAttached, func() { c1.Dirty() })
+	})
+	t.Run("case 5", func(t *testing.T) {
+		vs := layout.NewVStack()
+		vs1 := layout.NewVStack()
+		vs1.AttachToStack(vs)
+		test.PanicsWithErrorIs(t, layout.ErrAlreadyAttached, func() { vs1.Dirty(0, 0) })
 	})
 }
 
@@ -708,7 +721,7 @@ func (csw UncomparableWidget) Size() image.Point                { return image.P
 func (csw UncomparableWidget) Footprint() []uint64              { return nil }
 
 // https://github.com/gchumillas/prism/issues/146
-func Test146(t *testing.T) {
+func TestIssue146(t *testing.T) {
 	t.Run("stack", func(t *testing.T) {
 		s := layout.NewHStack()
 		csw := UncomparableWidget{}

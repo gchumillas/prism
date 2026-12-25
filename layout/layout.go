@@ -8,6 +8,7 @@ import (
 )
 
 var (
+	// TODO: rename to ErrAttached
 	ErrAlreadyAttached = errors.New("already attached")
 	ErrCircularRef     = errors.New("circular reference")
 	ErrNeedsRender     = errors.New("call Render() first")

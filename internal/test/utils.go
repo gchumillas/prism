@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -95,4 +96,17 @@ func RectBorderIsColor(t testing.TB, img image.Image, x0, y0, x1, y1 int, c colo
 func DotHasSomeColors(t testing.TB, img image.Image, x, y, size int) {
 	t.Helper()
 	RectHasSomeColors(t, img, x-size, y-size, x+size, y+size)
+}
+
+func PanicsWithErrorIs(t *testing.T, expected error, f assert.PanicTestFunc) {
+	t.Helper()
+	r := func() (r any) {
+		defer func() { r = recover() }()
+		f()
+		return nil
+	}()
+	require.NotNil(t, r, "expected a panic")
+	err, ok := r.(error)
+	require.True(t, ok, "panic value is not an error: %v", r)
+	require.ErrorIs(t, err, expected)
 }
