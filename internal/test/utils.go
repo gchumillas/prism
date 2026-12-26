@@ -56,6 +56,16 @@ func RectIsColor(t testing.TB, img image.Image, x0, y0, x1, y1 int, c color.Colo
 	return true
 }
 
+func PointIsColor(t testing.TB, img image.Image, x, y int, c color.Color) bool {
+	t.Helper()
+	c = img.ColorModel().Convert(c)
+	if d := img.At(x, y); d != c {
+		t.Errorf("Want %v, got %v", c, d)
+		return false
+	}
+	return true
+}
+
 func RectHasSomeColors(t testing.TB, img image.Image, x0, y0, x1, y1 int) {
 	t.Helper()
 	if !rectIsValid(t, x0, y0, x1, y1) {

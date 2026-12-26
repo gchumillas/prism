@@ -258,39 +258,76 @@ func TestIssue73(t *testing.T) {
 
 // https://github.com/gchumillas/prism/issues/113
 func TestIssue113(t *testing.T) {
-	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	hs1 := layout.NewHStack()
-	hs2 := layout.NewHStack()
-	a := NewRectangle(c, 50, 50, color.Gray{Y: 75})
-	b := NewRectangle(c, 50, 50, color.Gray{Y: 150})
-	hs2.Add(a)
-	bRemove := hs2.Add(b)
-	hs2Detach := hs2.AttachToStack(hs1)
+	t.Run("case 1", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		hs1 := layout.NewHStack()
+		hs2 := layout.NewHStack()
+		a := NewRectangle(i, 50, 50, color.Gray{Y: 75})
+		b := NewRectangle(i, 50, 50, color.Gray{Y: 150})
+		hs2.Add(a)
+		bRemove := hs2.Add(b)
+		hs2Detach := hs2.AttachToStack(hs1)
 
-	// An inner HStack contains rectangles A and B.
-	// The first render returns the regions of A and B, which are cached.
-	regs := hs1.Dirty(0, 0)
-	hs1.Render(0, 0)
-	require.Equal(t, []image.Rectangle{
-		image.Rect(0, 0, 100, 50),
-	}, regs)
+		// An inner HStack contains rectangles A and B.
+		// The first render returns the regions of A and B, which are cached.
+		regs := hs1.Dirty(0, 0)
+		hs1.Render(0, 0)
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 100, 50),
+		}, regs)
 
-	// B is removed and rendered again. The inner HStack returns only B's old
-	// region, because that's the only thing that changed. Only that is cached.
-	bRemove()
-	regs = hs1.Dirty(0, 0)
-	hs1.Render(0, 0)
-	require.Equal(t, []image.Rectangle{
-		image.Rect(50, 0, 100, 50),
-	}, regs)
+		// B is removed and rendered again. The inner HStack returns only B's old
+		// region, because that's the only thing that changed. Only that is cached.
+		bRemove()
+		regs = hs1.Dirty(0, 0)
+		hs1.Render(0, 0)
+		require.Equal(t, []image.Rectangle{
+			image.Rect(50, 0, 100, 50),
+		}, regs)
 
-	// The inner HStack is detached. prev.regs is cleared, and contains only B.
-	hs2Detach()
-	regs = hs1.Dirty(0, 0)
-	hs1.Render(0, 0)
-	require.Equal(t, []image.Rectangle{
-		image.Rect(0, 0, 50, 50),
-	}, regs)
+		// The inner HStack is detached. prev.regs is cleared, and contains only B.
+		hs2Detach()
+		regs = hs1.Dirty(0, 0)
+		hs1.Render(0, 0)
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 50, 50),
+		}, regs)
+	})
+	t.Run("case 2", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+		hs := layout.NewHStack()
+		a := NewRectangle(i, 50, 50, color.Gray{Y: 75})
+		b := NewRectangle(i, 50, 50, color.Gray{Y: 150})
+		hs.Add(a)
+		bRemove := hs.Add(b)
+		hs2Detach := hs.AttachToCanvas(c, 0, 0)
+
+		// An inner HStack contains rectangles A and B.
+		// The first render returns the regions of A and B, which are cached.
+		regs := c.Dirty()
+		c.Render()
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 100, 50),
+		}, regs)
+
+		// B is removed and rendered again. The inner HStack returns only B's old
+		// region, because that's the only thing that changed. Only that is cached.
+		bRemove()
+		regs = c.Dirty()
+		c.Render()
+		require.Equal(t, []image.Rectangle{
+			image.Rect(50, 0, 100, 50),
+		}, regs)
+
+		// The inner HStack is detached. prev.regs is cleared, and contains only B.
+		hs2Detach()
+		regs = c.Dirty()
+		c.Render()
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 50, 50),
+		}, regs)
+	})
 }
 
 // https://github.com/gchumillas/prism/issues/114
@@ -896,7 +933,7 @@ func TestPull245(t *testing.T) {
 }
 
 // https://github.com/gchumillas/prism/pull/252#discussion_r4965186954
-func Test(t *testing.T) {
+func TestPull252(t *testing.T) {
 	// rendering the root must also clear the outdated flag of attached descendants
 	t.Run("reattach after rendering root (hstack)", func(t *testing.T) {
 		root, inner, leaf := layout.NewHStack(), layout.NewHStack(), layout.NewHStack()
@@ -1124,5 +1161,114 @@ func TestIssue280(t *testing.T) {
 		detachBtn()
 		_, ok := btn.Contains(50, 50)
 		require.False(t, ok)
+	})
+}
+
+// https://github.com/gchumillas/prism/issues/297
+func TestIssue297(t *testing.T) {
+	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+	vs := layout.NewVStack()
+	vs.Add(NewRectangle(i, 50, 50, color.Black))
+	hs := layout.NewHStack()
+	removeWhite := hs.Add(NewRectangle(i, 50, 50, color.White))
+	hs.AttachToStack(vs)
+	vs.Add(NewRectangle(i, 50, 50, color.Black))
+	vs.Render(0, 0)
+
+	removeWhite()
+	regs := vs.Dirty(0, 0)
+	require.Equal(t, []image.Rectangle{
+		image.Rect(0, 50, 50, 150),
+	}, regs)
+}
+
+// https://github.com/gchumillas/prism/pull/291
+func TestPull291(t *testing.T) {
+	// https://github.com/gchumillas/prism/pull/291#discussion_r5063228475
+	t.Run("case 1", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		a := NewRectangle(i, 50, 50, color.Black)
+		b := NewRectangle(i, 50, 50, color.Black)
+		f := NewRectangle(i, 50, 50, color.White)
+
+		root := layout.NewCanvas()
+		root.Add(a, 0, 0)
+
+		inner := layout.NewCanvas()
+		inner.Add(a, 0, 0)
+		inner.AttachToCanvas(root, 0, 0)
+		root.Add(f, 125, 0)
+		root.Render()
+
+		inner.Add(b, 50, 0)
+		root.Render()
+
+		b.width = 100
+		root.Render()
+
+		// square B overlaps square F
+		// however, square F is not re-rendered, even though it is above rectangle B
+		test.RectIsColor(t, i, 130, 5, 170, 45, color.White)
+	})
+	// https://github.com/gchumillas/prism/pull/291#discussion_r5063228497
+	t.Run("case 2", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		black := NewRectangle(i, 100, 100, color.Black)
+		white := NewRectangle(i, 100, 100, color.White)
+
+		root := layout.NewCanvas()
+		removeBlack := root.Add(black, 0, 0)
+		root.Add(white, 50, 50)
+		root.Render()
+
+		// remove black and place it "above" white
+		removeBlack()
+		root.Add(black, 0, 0)
+		root.Render()
+
+		// now black overlaps white
+		// however (75, 75), which belongs to black, is not black
+		test.PointIsColor(t, i, 75, 75, color.Black)
+	})
+	// https://github.com/gchumillas/prism/pull/291#discussion_r5063228525
+	t.Run("case 3", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		black1 := NewRectangle(i, 50, 50, color.Black)
+		black2 := NewRectangle(i, 50, 50, color.Black)
+		white := NewRectangle(i, 50, 50, color.White)
+
+		root := layout.NewCanvas()
+
+		inner := layout.NewCanvas()
+		inner.Add(black1, 0, 0)
+		inner.AttachToCanvas(root, 0, 0)
+
+		root.Add(white, 75, 0)
+		root.Render()
+
+		inner.Add(black2, 50, 0)
+		root.Render()
+
+		test.TakeSnapshot(t, i)
+		// white overlaps black1,
+		// however (80, 25), which belongs to white, is not white
+		test.PointIsColor(t, i, 80, 25, color.White)
+	})
+	// https://github.com/gchumillas/prism/pull/291#discussion_r5063228564
+	t.Run("case 4", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		black := NewRectangle(i, 100, 100, color.Black)
+		white := NewRectangle(i, 50, 50, color.Black)
+
+		root := layout.NewCanvas()
+		removeBlack := root.Add(black, 0, 0)
+		root.Add(white, 0, 0)
+		root.Render()
+
+		removeBlack()
+		regs := root.Dirty()
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 100, 100),
+		}, regs)
 	})
 }
