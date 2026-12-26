@@ -4,6 +4,7 @@ import (
 	"errors"
 	"image"
 	"reflect"
+	"slices"
 	"sync/atomic"
 )
 
@@ -69,6 +70,37 @@ type childState struct {
 type stackContext struct {
 	prevChildStatesIdx int
 	prevChildStates    []childState
+	traversedIndices   []int
+}
+
+func (sc *stackContext) childStateAt(x, y int) (_ *childState, index int) {
+	pos := image.Pt(x, y)
+	for i := range sc.prevChildStates {
+		cs := &sc.prevChildStates[i]
+		if cs.pos == pos {
+			return cs, i
+		}
+	}
+	return nil, -1
+}
+
+func (sc *stackContext) removeDiscarded() {
+	for i := 0; i < len(sc.prevChildStates); {
+		if !slices.Contains(sc.traversedIndices, i) {
+			sc.prevChildStates = slices.Delete(sc.prevChildStates, i, i+1)
+			continue
+		}
+		i++
+	}
+}
+
+func (sc *stackContext) discardedRegs() (dirtyRegs []image.Rectangle) {
+	for i, child := range sc.prevChildStates {
+		if !slices.Contains(sc.traversedIndices, i) {
+			dirtyRegs = append(dirtyRegs, child.regs...)
+		}
+	}
+	return
 }
 
 var curId atomic.Uint64

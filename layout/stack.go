@@ -59,10 +59,7 @@ func (s *Stack) Render(x, y int) {
 	}
 	stx := &stackContext{prevChildStates: s.prevChildStates}
 	s.diff(stx, s, x, y, true)
-
-	// clear discarded children
-	clear(stx.prevChildStates[stx.prevChildStatesIdx:])
-	stx.prevChildStates = stx.prevChildStates[:stx.prevChildStatesIdx]
+	stx.removeDiscarded()
 	s.prevChildStates = stx.prevChildStates
 }
 
@@ -72,12 +69,7 @@ func (s *Stack) Dirty(x, y int) []image.Rectangle {
 	}
 	stx := &stackContext{prevChildStates: slices.Clone(s.prevChildStates)}
 	dirtyRegs, _ := s.diff(stx, s, x, y, false)
-
-	// discarded regions must be refreshed
-	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
-		dirtyRegs = append(dirtyRegs, child.regs...)
-	}
-
+	dirtyRegs = append(dirtyRegs, stx.discardedRegs()...)
 	return CombineRegions(dirtyRegs)
 }
 

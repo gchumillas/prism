@@ -258,39 +258,76 @@ func TestIssue73(t *testing.T) {
 
 // https://github.com/gchumillas/prism/issues/113
 func TestIssue113(t *testing.T) {
-	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	hs1 := layout.NewHStack()
-	hs2 := layout.NewHStack()
-	a := NewRectangle(c, 50, 50, color.Gray{Y: 75})
-	b := NewRectangle(c, 50, 50, color.Gray{Y: 150})
-	hs2.Add(a)
-	bRemove := hs2.Add(b)
-	hs2Detach := hs2.AttachToStack(hs1)
+	t.Run("case 1", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		hs1 := layout.NewHStack()
+		hs2 := layout.NewHStack()
+		a := NewRectangle(i, 50, 50, color.Gray{Y: 75})
+		b := NewRectangle(i, 50, 50, color.Gray{Y: 150})
+		hs2.Add(a)
+		bRemove := hs2.Add(b)
+		hs2Detach := hs2.AttachToStack(hs1)
 
-	// An inner HStack contains rectangles A and B.
-	// The first render returns the regions of A and B, which are cached.
-	regs := hs1.Dirty(0, 0)
-	hs1.Render(0, 0)
-	require.Equal(t, []image.Rectangle{
-		image.Rect(0, 0, 100, 50),
-	}, regs)
+		// An inner HStack contains rectangles A and B.
+		// The first render returns the regions of A and B, which are cached.
+		regs := hs1.Dirty(0, 0)
+		hs1.Render(0, 0)
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 100, 50),
+		}, regs)
 
-	// B is removed and rendered again. The inner HStack returns only B's old
-	// region, because that's the only thing that changed. Only that is cached.
-	bRemove()
-	regs = hs1.Dirty(0, 0)
-	hs1.Render(0, 0)
-	require.Equal(t, []image.Rectangle{
-		image.Rect(50, 0, 100, 50),
-	}, regs)
+		// B is removed and rendered again. The inner HStack returns only B's old
+		// region, because that's the only thing that changed. Only that is cached.
+		bRemove()
+		regs = hs1.Dirty(0, 0)
+		hs1.Render(0, 0)
+		require.Equal(t, []image.Rectangle{
+			image.Rect(50, 0, 100, 50),
+		}, regs)
 
-	// The inner HStack is detached. prev.regs is cleared, and contains only B.
-	hs2Detach()
-	regs = hs1.Dirty(0, 0)
-	hs1.Render(0, 0)
-	require.Equal(t, []image.Rectangle{
-		image.Rect(0, 0, 50, 50),
-	}, regs)
+		// The inner HStack is detached. prev.regs is cleared, and contains only B.
+		hs2Detach()
+		regs = hs1.Dirty(0, 0)
+		hs1.Render(0, 0)
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 50, 50),
+		}, regs)
+	})
+	t.Run("case 2", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+		hs := layout.NewHStack()
+		a := NewRectangle(i, 50, 50, color.Gray{Y: 75})
+		b := NewRectangle(i, 50, 50, color.Gray{Y: 150})
+		hs.Add(a)
+		bRemove := hs.Add(b)
+		hs2Detach := hs.AttachToCanvas(c, 0, 0)
+
+		// An inner HStack contains rectangles A and B.
+		// The first render returns the regions of A and B, which are cached.
+		regs := c.Dirty()
+		c.Render()
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 100, 50),
+		}, regs)
+
+		// B is removed and rendered again. The inner HStack returns only B's old
+		// region, because that's the only thing that changed. Only that is cached.
+		bRemove()
+		regs = c.Dirty()
+		c.Render()
+		require.Equal(t, []image.Rectangle{
+			image.Rect(50, 0, 100, 50),
+		}, regs)
+
+		// The inner HStack is detached. prev.regs is cleared, and contains only B.
+		hs2Detach()
+		regs = c.Dirty()
+		c.Render()
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 50, 50),
+		}, regs)
+	})
 }
 
 // https://github.com/gchumillas/prism/issues/114
@@ -1124,5 +1161,37 @@ func TestIssue280(t *testing.T) {
 		detachBtn()
 		_, ok := btn.Contains(50, 50)
 		require.False(t, ok)
+	})
+}
+
+// https://github.com/gchumillas/prism/issues/257
+func TestIssue257(t *testing.T) {
+	t.Run("case 1", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+		removeFirst := c.Add(NewRectangle(i, 50, 50, color.Black), 0, 0)
+		c.Add(NewRectangle(i, 50, 50, color.White), 50, 50)
+		c.Render()
+		removeFirst()
+		regs := c.Dirty()
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 50, 50),
+		}, regs) // fails here
+	})
+	t.Run("case 2", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		vs := layout.NewVStack()
+		vs.Add(NewRectangle(i, 50, 50, color.Black))
+		hs := layout.NewHStack()
+		removeWhite := hs.Add(NewRectangle(i, 50, 50, color.White))
+		hs.AttachToStack(vs)
+		vs.Add(NewRectangle(i, 50, 50, color.Black))
+		vs.Render(0, 0)
+
+		removeWhite()
+		regs := vs.Dirty(0, 0)
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 50, 50, 150),
+		}, regs)
 	})
 }

@@ -51,18 +51,9 @@ func (c *Canvas) Render() {
 	if c.attached {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
-
 	stx := &stackContext{prevChildStates: c.prevChildStates}
-	dirtyRegs := c.diff(stx, true)
-
-	// discarded regions must be refreshed
-	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
-		dirtyRegs = append(dirtyRegs, child.regs...)
-	}
-
-	// clear discarded children
-	clear(stx.prevChildStates[stx.prevChildStatesIdx:])
-	stx.prevChildStates = stx.prevChildStates[:stx.prevChildStatesIdx]
+	c.diff(stx, true)
+	stx.removeDiscarded()
 	c.prevChildStates = stx.prevChildStates
 }
 
@@ -70,15 +61,9 @@ func (c *Canvas) Dirty() []image.Rectangle {
 	if c.attached {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
-
 	stx := &stackContext{prevChildStates: slices.Clone(c.prevChildStates)}
 	dirtyRegs := c.diff(stx, false)
-
-	// discarded regions must be refreshed
-	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
-		dirtyRegs = append(dirtyRegs, child.regs...)
-	}
-
+	dirtyRegs = append(dirtyRegs, stx.discardedRegs()...)
 	return CombineRegions(dirtyRegs)
 }
 
@@ -108,10 +93,11 @@ func (c *Canvas) diff(stx *stackContext, commit bool) (dirtyRegs []image.Rectang
 				w.place(pos.X, pos.Y, stx.prevChildStatesIdx)
 			}
 			typ := reflect.TypeOf(v)
-			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
+			prev, index := stx.childStateAt(pos.X, pos.Y)
+			if prev != nil {
+				stx.traversedIndices = append(stx.traversedIndices, index)
 				footprint := v.Footprint()
-				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
-				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
+				hasChanged := prev.needsRepaint || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
 					childRegs := v.Dirty(pos.X, pos.Y)
 					if commit {
@@ -134,6 +120,7 @@ func (c *Canvas) diff(stx *stackContext, commit bool) (dirtyRegs []image.Rectang
 				if commit {
 					v.Render(pos.X, pos.Y)
 				}
+				stx.traversedIndices = append(stx.traversedIndices, len(stx.prevChildStates))
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,
 					typ:       typ,
