@@ -44,10 +44,11 @@ func verticalDiff(stx *stackContext, st *Stack, x, y int, commit bool) (dirtyReg
 			childSize := v.Size()
 			size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
 			typ := reflect.TypeOf(v)
-			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
+			prev, index := stx.childStateAt(pos.X, pos.Y)
+			if prev != nil {
+				stx.traversedIndices = append(stx.traversedIndices, index)
 				footprint := v.Footprint()
-				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
-				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
+				hasChanged := prev.needsRepaint || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
 					childRegs := v.Dirty(pos.X, pos.Y)
 					if commit {
@@ -70,6 +71,7 @@ func verticalDiff(stx *stackContext, st *Stack, x, y int, commit bool) (dirtyReg
 				if commit {
 					v.Render(pos.X, pos.Y)
 				}
+				stx.traversedIndices = append(stx.traversedIndices, len(stx.prevChildStates))
 				stx.prevChildStates = append(stx.prevChildStates, childState{
 					pos:       pos,
 					typ:       typ,
