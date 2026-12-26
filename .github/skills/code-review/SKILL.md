@@ -14,6 +14,13 @@ are expected and acceptable at this stage.
 - Only raise concerns about breaking changes if they appear unintentional,
   unrelated to the PR's stated purpose, or undocumented.
 
+## Out of scope
+
+- Do not suggest performance improvements (e.g. micro-optimizations,
+  reducing allocations, caching). Only mention performance if a change
+  introduces a clear, severe regression (e.g. an infinite loop or
+  unbounded growth).
+
 ## Reporting bugs
 
 When a comment points out a potential bug or behavioral regression, make it
