@@ -6,6 +6,13 @@ import (
 	"slices"
 )
 
+type direction int
+
+const (
+	horizontal direction = iota
+	vertical
+)
+
 // Stack places widgets horizontally or vertically.
 //
 // Note that a stack is not a [Widget] since it does not implement [Widget.Footprint](). For this reason,
@@ -15,21 +22,17 @@ import (
 //	s.AttachToStack(stack1)
 //	s.AttachToStack(stack2)  // panic!
 type Stack struct {
+	typ             direction
 	Padding         image.Point
 	Gap             int
 	children        []entry
 	prevChildStates []childState
-	diff            func(*stackContext, *Stack, int, int, bool) ([]image.Rectangle, image.Point)
-	layoutSize      func(*Stack) image.Point
 	outdated        bool
 	attached        bool
 }
 
-func newStack(
-	diff func(*stackContext, *Stack, int, int, bool) ([]image.Rectangle, image.Point),
-	layoutSize func(*Stack) image.Point,
-) *Stack {
-	return &Stack{diff: diff, layoutSize: layoutSize}
+func newStack(typ direction) *Stack {
+	return &Stack{typ: typ}
 }
 
 func (s *Stack) Add(w Widget) (remove func() bool) {
@@ -53,28 +56,41 @@ func (s *Stack) remove(widgetId int) bool {
 	return oldLen-len(s.children) > 0
 }
 
+func (s *Stack) diff(ctx *diffContext, x, y int, commit bool) ([]image.Rectangle, image.Point) {
+	switch s.typ {
+	case horizontal:
+		return s.horizontalDiff(ctx, x, y, true)
+	case vertical:
+		return s.verticalDiff(ctx, x, y, true)
+	default:
+		panic("unknown direction")
+	}
+}
+
 func (s *Stack) Render(x, y int) {
 	if s.attached {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
-	stx := &stackContext{prevChildStates: s.prevChildStates}
-	s.diff(stx, s, x, y, true)
+
+	ctx := &diffContext{childStates: s.prevChildStates}
+	s.diff(ctx, x, y, true)
 
 	// clear discarded children
-	clear(stx.prevChildStates[stx.prevChildStatesIdx:])
-	stx.prevChildStates = stx.prevChildStates[:stx.prevChildStatesIdx]
-	s.prevChildStates = stx.prevChildStates
+	clear(ctx.childStates[ctx.index:])
+	ctx.childStates = ctx.childStates[:ctx.index]
+	s.prevChildStates = ctx.childStates
 }
 
 func (s *Stack) Dirty(x, y int) []image.Rectangle {
 	if s.attached {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
-	stx := &stackContext{prevChildStates: slices.Clone(s.prevChildStates)}
-	dirtyRegs, _ := s.diff(stx, s, x, y, false)
+
+	ctx := &diffContext{childStates: slices.Clone(s.prevChildStates)}
+	dirtyRegs, _ := s.diff(ctx, x, y, false)
 
 	// discarded regions must be refreshed
-	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
+	for _, child := range ctx.childStates[ctx.index:] {
 		dirtyRegs = append(dirtyRegs, child.regs...)
 	}
 
@@ -82,7 +98,14 @@ func (s *Stack) Dirty(x, y int) []image.Rectangle {
 }
 
 func (s *Stack) Size() image.Point {
-	return s.layoutSize(s)
+	switch s.typ {
+	case horizontal:
+		return s.horizontalSize()
+	case vertical:
+		return s.verticalSize()
+	default:
+		panic("unknown type")
+	}
 }
 
 func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {

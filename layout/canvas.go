@@ -52,18 +52,18 @@ func (c *Canvas) Render() {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
 
-	stx := &stackContext{prevChildStates: c.prevChildStates}
-	dirtyRegs := c.diff(stx, true)
+	ctx := &diffContext{childStates: c.prevChildStates}
+	dirtyRegs := c.diff(ctx, true)
 
 	// discarded regions must be refreshed
-	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
+	for _, child := range ctx.childStates[ctx.index:] {
 		dirtyRegs = append(dirtyRegs, child.regs...)
 	}
 
 	// clear discarded children
-	clear(stx.prevChildStates[stx.prevChildStatesIdx:])
-	stx.prevChildStates = stx.prevChildStates[:stx.prevChildStatesIdx]
-	c.prevChildStates = stx.prevChildStates
+	clear(ctx.childStates[ctx.index:])
+	ctx.childStates = ctx.childStates[:ctx.index]
+	c.prevChildStates = ctx.childStates
 }
 
 func (c *Canvas) Dirty() []image.Rectangle {
@@ -71,11 +71,11 @@ func (c *Canvas) Dirty() []image.Rectangle {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
 
-	stx := &stackContext{prevChildStates: slices.Clone(c.prevChildStates)}
-	dirtyRegs := c.diff(stx, false)
+	ctx := &diffContext{childStates: slices.Clone(c.prevChildStates)}
+	dirtyRegs := c.diff(ctx, false)
 
 	// discarded regions must be refreshed
-	for _, child := range stx.prevChildStates[stx.prevChildStatesIdx:] {
+	for _, child := range ctx.childStates[ctx.index:] {
 		dirtyRegs = append(dirtyRegs, child.regs...)
 	}
 
@@ -93,32 +93,32 @@ func (c *Canvas) Size() image.Point {
 	return bounds.Size()
 }
 
-func (c *Canvas) diff(stx *stackContext, commit bool) (dirtyRegs []image.Rectangle) {
+func (c *Canvas) diff(ctx *diffContext, commit bool) (dirtyRegs []image.Rectangle) {
 	for _, child := range c.children {
 		pos := child.pos
 		switch v := child.sizer.(type) {
 		case *Canvas:
-			childRegs := v.diff(stx, commit)
+			childRegs := v.diff(ctx, commit)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 		case *Stack:
-			childRegs, _ := v.diff(stx, v, pos.X, pos.Y, commit)
+			childRegs, _ := v.diff(ctx, pos.X, pos.Y, commit)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 		case Widget:
 			if w, ok := v.(button); ok && commit {
-				w.place(pos.X, pos.Y, stx.prevChildStatesIdx)
+				w.place(pos.X, pos.Y, ctx.index)
 			}
 			typ := reflect.TypeOf(v)
-			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
+			if ctx.index < len(ctx.childStates) {
 				footprint := v.Footprint()
-				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
+				prev := &ctx.childStates[ctx.index]
 				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
 					childRegs := v.Dirty(pos.X, pos.Y)
 					if commit {
 						v.Render(pos.X, pos.Y)
 					}
-					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
-						x := &stx.prevChildStates[i]
+					for i := ctx.index + 1; i < len(ctx.childStates); i++ {
+						x := &ctx.childStates[i]
 						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
 					}
 					prev.needsRepaint = false
@@ -134,7 +134,7 @@ func (c *Canvas) diff(stx *stackContext, commit bool) (dirtyRegs []image.Rectang
 				if commit {
 					v.Render(pos.X, pos.Y)
 				}
-				stx.prevChildStates = append(stx.prevChildStates, childState{
+				ctx.childStates = append(ctx.childStates, childState{
 					pos:       pos,
 					typ:       typ,
 					footprint: v.Footprint(),
@@ -142,7 +142,7 @@ func (c *Canvas) diff(stx *stackContext, commit bool) (dirtyRegs []image.Rectang
 				})
 				dirtyRegs = append(dirtyRegs, childRegs...)
 			}
-			stx.prevChildStatesIdx++
+			ctx.index++
 		default:
 			panic("unsupported type")
 		}

@@ -8,53 +8,53 @@ import (
 
 // NewVStack returns a vertical stack.
 func NewVStack() *Stack {
-	return newStack(verticalDiff, verticalLayoutSize)
+	return newStack(vertical)
 }
 
-func verticalLayoutSize(st *Stack) (size image.Point) {
-	size.Y += st.Padding.Y
-	for i, child := range st.children {
+func (s *Stack) verticalSize() (size image.Point) {
+	size.Y += s.Padding.Y
+	for i, child := range s.children {
 		if i > 0 {
-			size.Y += st.Gap
+			size.Y += s.Gap
 		}
 		childSize := child.Size()
 		size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
 	}
-	size.X += 2 * st.Padding.X
-	size.Y += st.Padding.Y
+	size.X += 2 * s.Padding.X
+	size.Y += s.Padding.Y
 	return
 }
 
-func verticalDiff(stx *stackContext, st *Stack, x, y int, commit bool) (dirtyRegs []image.Rectangle, size image.Point) {
-	size.Y += st.Padding.Y
-	for i, child := range st.children {
+func (s *Stack) verticalDiff(dc *diffContext, x, y int, commit bool) (dirtyRegs []image.Rectangle, size image.Point) {
+	size.Y += s.Padding.Y
+	for i, child := range s.children {
 		if i > 0 {
-			size.Y += st.Gap
+			size.Y += s.Gap
 		}
-		pos := image.Pt(x+st.Padding.X, y+size.Y)
+		pos := image.Pt(x+s.Padding.X, y+size.Y)
 		switch v := child.sizer.(type) {
 		case *Stack:
-			childRegs, childSize := v.diff(stx, v, pos.X, pos.Y, commit)
+			childRegs, childSize := v.diff(dc, pos.X, pos.Y, commit)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 			size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
 		case Widget:
 			if w, ok := v.(button); ok && commit {
-				w.place(pos.X, pos.Y, stx.prevChildStatesIdx)
+				w.place(pos.X, pos.Y, dc.index)
 			}
 			childSize := v.Size()
 			size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
 			typ := reflect.TypeOf(v)
-			if stx.prevChildStatesIdx < len(stx.prevChildStates) {
+			if dc.index < len(dc.childStates) {
 				footprint := v.Footprint()
-				prev := &stx.prevChildStates[stx.prevChildStatesIdx]
+				prev := &dc.childStates[dc.index]
 				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 				if hasChanged {
 					childRegs := v.Dirty(pos.X, pos.Y)
 					if commit {
 						v.Render(pos.X, pos.Y)
 					}
-					for i := stx.prevChildStatesIdx + 1; i < len(stx.prevChildStates); i++ {
-						x := &stx.prevChildStates[i]
+					for i := dc.index + 1; i < len(dc.childStates); i++ {
+						x := &dc.childStates[i]
 						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
 					}
 					prev.needsRepaint = false
@@ -70,7 +70,7 @@ func verticalDiff(stx *stackContext, st *Stack, x, y int, commit bool) (dirtyReg
 				if commit {
 					v.Render(pos.X, pos.Y)
 				}
-				stx.prevChildStates = append(stx.prevChildStates, childState{
+				dc.childStates = append(dc.childStates, childState{
 					pos:       pos,
 					typ:       typ,
 					footprint: v.Footprint(),
@@ -78,15 +78,15 @@ func verticalDiff(stx *stackContext, st *Stack, x, y int, commit bool) (dirtyReg
 				})
 				dirtyRegs = append(dirtyRegs, childRegs...)
 			}
-			stx.prevChildStatesIdx++
+			dc.index++
 		default:
 			panic("unsupported type")
 		}
 	}
-	size.X += 2 * st.Padding.X
-	size.Y += st.Padding.Y
+	size.X += 2 * s.Padding.X
+	size.Y += s.Padding.Y
 	if commit {
-		st.outdated = false
+		s.outdated = false
 	}
 	return
 }
