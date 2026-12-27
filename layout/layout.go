@@ -66,9 +66,9 @@ type childState struct {
 	needsRepaint bool
 }
 
-type stackContext struct {
-	prevChildStatesIdx int
-	prevChildStates    []childState
+type diffContext struct {
+	childStates []childState
+	index       int
 }
 
 var curId atomic.Uint64
