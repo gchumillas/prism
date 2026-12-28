@@ -12,20 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// https://github.com/gchumillas/prism/issues/257
-func TestIssue257(t *testing.T) {
-	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
-	c := layout.NewCanvas()
-	removeFirst := c.Add(test.NewFilledRect(i, 50, 50, color.Black), 0, 0)
-	c.Add(test.NewFilledRect(i, 50, 50, color.White), 50, 50)
-	c.Render()
-	removeFirst()
-	regs := layout.CombineRegions(c.Dirty())
-	require.Equal(t, []image.Rectangle{
-		image.Rect(0, 0, 50, 50),
-	}, regs) // fails here
-}
-
 // https://github.com/gchumillas/prism/issues/296
 func TestIssue296(t *testing.T) {
 	i := image.NewRGBA(image.Rect(0, 0, 320, 240))

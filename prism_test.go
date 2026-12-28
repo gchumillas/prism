@@ -1135,3 +1135,139 @@ func TestPull300(t *testing.T) {
 		test.RectIsColor(t, i, 0, 0, 320, 240, color.Transparent)
 	})
 }
+
+// https://github.com/gchumillas/prism/pull/291
+func TestPull291(t *testing.T) {
+	// https://github.com/gchumillas/prism/pull/291#discussion_r5063228475
+	t.Run("case 1", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		a := test.NewFilledRect(i, 50, 50, color.Black)
+		b := test.NewFilledRect(i, 50, 50, color.Black)
+		f := test.NewFilledRect(i, 50, 50, color.White)
+
+		root := layout.NewCanvas()
+		inner := layout.NewCanvas()
+		inner.Add(a, 0, 0)
+		inner.AttachToCanvas(root, 0, 0)
+		root.Add(f, 125, 0)
+		root.Render()
+
+		inner.Add(b, 50, 0)
+		root.Render()
+
+		b.Width = 100
+		root.Render()
+
+		// square B overlaps square F
+		// however, square F is not re-rendered, even though it overlaps rectangle B
+		test.RectIsColor(t, i, 130, 5, 170, 45, color.White)
+	})
+	// https://github.com/gchumillas/prism/pull/291#discussion_r5063228497
+	t.Run("case 2", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		black := test.NewFilledRect(i, 100, 100, color.Black)
+		white := test.NewFilledRect(i, 100, 100, color.White)
+
+		root := layout.NewCanvas()
+		removeBlack := root.Add(black, 0, 0)
+		root.Add(white, 50, 50)
+		root.Render()
+
+		// remove black and place it "above" white
+		removeBlack()
+		root.Add(black, 0, 0)
+		root.Render()
+
+		// now black overlaps white
+		// however (75, 75), which belongs to black, is not black
+		test.PointIsColor(t, i, 75, 75, color.Black)
+	})
+	// https://github.com/gchumillas/prism/pull/291#discussion_r5063228525
+	t.Run("case 3", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		black1 := test.NewFilledRect(i, 50, 50, color.Black)
+		black2 := test.NewFilledRect(i, 50, 50, color.Black)
+		white := test.NewFilledRect(i, 50, 50, color.White)
+
+		root := layout.NewCanvas()
+
+		inner := layout.NewCanvas()
+		inner.Add(black1, 0, 0)
+		inner.AttachToCanvas(root, 0, 0)
+
+		root.Add(white, 75, 0)
+		root.Render()
+
+		inner.Add(black2, 50, 0)
+		root.Render()
+
+		test.TakeSnapshot(t, i)
+		// white overlaps black1,
+		// however (80, 25), which belongs to white, is not white
+		test.PointIsColor(t, i, 80, 25, color.White)
+	})
+	// https://github.com/gchumillas/prism/pull/291#discussion_r5063228564
+	t.Run("case 4", func(t *testing.T) {
+		// NOTE:this issue will be addressed in a separate PR
+		t.Skip()
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		black := test.NewFilledRect(i, 100, 100, color.Black)
+		white := test.NewFilledRect(i, 50, 50, color.White)
+
+		root := layout.NewCanvas()
+		removeBlack := root.Add(black, 0, 0)
+		root.Add(white, 0, 0)
+		root.Render()
+
+		removeBlack()
+		regs := layout.CombineRegions(root.Dirty())
+		require.Equal(t, []image.Rectangle{
+			image.Rect(0, 0, 100, 100),
+		}, regs)
+	})
+}
+
+type ZeroSizeWidget struct{}
+
+func NewZeroSizeWidget() *ZeroSizeWidget                     { return &ZeroSizeWidget{} }
+func (zsw *ZeroSizeWidget) Dirty(x, y int) []image.Rectangle { return nil }
+func (zsw *ZeroSizeWidget) Render(x, y int)                  {}
+func (zsw *ZeroSizeWidget) Size() image.Point                { return image.Pt(0, 0) }
+func (zsw *ZeroSizeWidget) Footprint() []uint64              { return nil }
+
+func TestPull313(t *testing.T) {
+	// https://github.com/gchumillas/prism/pull/313#discussion_r5112498229
+	t.Run("case 1", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		root := layout.NewCanvas()
+		inner := layout.NewCanvas()
+		inner.Add(test.NewFilledRect(i, 50, 50, color.Black), 0, 0)
+		inner.AttachToCanvas(root, 0, 0)
+		root.Add(test.NewFilledRect(i, 50, 50, color.White), 0, 0)
+		root.Render()
+		test.PointIsColor(t, i, 25, 25, color.White)
+	})
+	// https://github.com/gchumillas/prism/pull/313#discussion_r5112498254
+	t.Run("case 2", func(t *testing.T) {
+		w := NewZeroSizeWidget()
+		hs := layout.NewHStack()
+		hs.Add(w)
+		hs.Render(0, 0)
+		hs.Add(w)
+		require.NotPanics(t, func() { hs.Dirty(0, 0) })
+	})
+}
+
+// https://github.com/gchumillas/prism/issues/257
+func TestIssue257(t *testing.T) {
+	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+	c := layout.NewCanvas()
+	removeFirst := c.Add(test.NewFilledRect(i, 50, 50, color.Black), 0, 0)
+	c.Add(test.NewFilledRect(i, 50, 50, color.White), 50, 50)
+	c.Render()
+	removeFirst()
+	regs := layout.CombineRegions(c.Dirty())
+	require.Equal(t, []image.Rectangle{
+		image.Rect(0, 0, 50, 50),
+	}, regs)
+}
