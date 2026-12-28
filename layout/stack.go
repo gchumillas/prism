@@ -56,58 +56,6 @@ func (s *Stack) remove(widgetId int) bool {
 	return oldLen-len(s.children) > 0
 }
 
-func (s *Stack) diff(ctx *diffContext, x, y int, commit bool) ([]image.Rectangle, image.Point) {
-	switch s.typ {
-	case horizontal:
-		return s.horizontalDiff(ctx, x, y, commit)
-	case vertical:
-		return s.verticalDiff(ctx, x, y, commit)
-	default:
-		panic("unknown direction")
-	}
-}
-
-func (s *Stack) Render(x, y int) {
-	if s.attached {
-		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
-	}
-
-	ctx := &diffContext{childStates: s.childStates}
-	s.diff(ctx, x, y, true)
-
-	// clear discarded children
-	clear(ctx.childStates[ctx.index:])
-	ctx.childStates = ctx.childStates[:ctx.index]
-	s.childStates = ctx.childStates
-}
-
-func (s *Stack) Dirty(x, y int) []image.Rectangle {
-	if s.attached {
-		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
-	}
-
-	ctx := &diffContext{childStates: slices.Clone(s.childStates)}
-	dirtyRegs, _ := s.diff(ctx, x, y, false)
-
-	// discarded regions must be refreshed
-	for _, ch := range ctx.childStates[ctx.index:] {
-		dirtyRegs = append(dirtyRegs, ch.regs...)
-	}
-
-	return CombineRegions(dirtyRegs)
-}
-
-func (s *Stack) Size() image.Point {
-	switch s.typ {
-	case horizontal:
-		return s.horizontalSize()
-	case vertical:
-		return s.verticalSize()
-	default:
-		panic("unknown type")
-	}
-}
-
 func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 	switch {
 	case s.attached:
@@ -183,5 +131,57 @@ func (s *Stack) reset() {
 		case button:
 			v.place(0, 0, -1)
 		}
+	}
+}
+
+func (s *Stack) Size() image.Point {
+	switch s.typ {
+	case horizontal:
+		return s.horizontalSize()
+	case vertical:
+		return s.verticalSize()
+	default:
+		panic("unknown type")
+	}
+}
+
+func (s *Stack) Render(x, y int) {
+	if s.attached {
+		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
+	}
+
+	ctx := &diffContext{childStates: s.childStates}
+	s.diff(ctx, x, y, true)
+
+	// clear discarded children
+	clear(ctx.childStates[ctx.index:])
+	ctx.childStates = ctx.childStates[:ctx.index]
+	s.childStates = ctx.childStates
+}
+
+func (s *Stack) Dirty(x, y int) []image.Rectangle {
+	if s.attached {
+		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
+	}
+
+	ctx := &diffContext{childStates: slices.Clone(s.childStates)}
+	dirtyRegs, _ := s.diff(ctx, x, y, false)
+
+	// discarded regions must be refreshed
+	for _, ch := range ctx.childStates[ctx.index:] {
+		dirtyRegs = append(dirtyRegs, ch.regs...)
+	}
+
+	return CombineRegions(dirtyRegs)
+}
+
+func (s *Stack) diff(ctx *diffContext, x, y int, commit bool) ([]image.Rectangle, image.Point) {
+	switch s.typ {
+	case horizontal:
+		return s.horizontalDiff(ctx, x, y, commit)
+	case vertical:
+		return s.verticalDiff(ctx, x, y, commit)
+	default:
+		panic("unknown direction")
 	}
 }
