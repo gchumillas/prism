@@ -236,7 +236,7 @@ func TestIssue73(t *testing.T) {
 		squareRemove()
 		landscape := NewRectangle(c, 30, 10, color.White)
 		landscapeRemove := hs.Add(landscape)
-		dirtyRegs = hs.Dirty(0, 0)
+		dirtyRegs = layout.CombineRegions(hs.Dirty(0, 0))
 		hs.Render(0, 0)
 		// "dirtyRegs" contains the square and the landscape and only them
 		require.Equal(t, []image.Rectangle{
@@ -249,7 +249,7 @@ func TestIssue73(t *testing.T) {
 		hs.Add(portrait)
 		// "dirtyRegs" contains the landscape and the portrait and only them
 		// it doesn't contain the square
-		dirtyRegs = hs.Dirty(0, 0)
+		dirtyRegs = layout.CombineRegions(hs.Dirty(0, 0))
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 30, 10),
 			image.Rect(0, 10, 10, 30),
@@ -270,7 +270,7 @@ func TestIssue113(t *testing.T) {
 
 	// An inner HStack contains rectangles A and B.
 	// The first render returns the regions of A and B, which are cached.
-	regs := hs1.Dirty(0, 0)
+	regs := layout.CombineRegions(hs1.Dirty(0, 0))
 	hs1.Render(0, 0)
 	require.Equal(t, []image.Rectangle{
 		image.Rect(0, 0, 100, 50),
@@ -310,7 +310,7 @@ func TestIssue114(t *testing.T) {
 		hs1.Render(0, 0)
 
 		recs[1].height = 100
-		regs := hs1.Dirty(0, 0)
+		regs := layout.CombineRegions(hs1.Dirty(0, 0))
 		// only recs[1] needs to be refreshed
 		// however regs is [(0,0)-(150,50) (50,50)-(100,100)]
 		require.Equal(t, []image.Rectangle{
@@ -527,14 +527,14 @@ func TestIssue126(t *testing.T) {
 		st2.Add(blue)
 		st2.AttachToStack(st)
 
-		regs := st.Dirty(0, 0)
+		regs := layout.CombineRegions(st.Dirty(0, 0))
 		st.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 100, 50),
 		}, regs)
 
 		st1Detach()
-		regs = st.Dirty(0, 0)
+		regs = layout.CombineRegions(st.Dirty(0, 0))
 		// should return the joint shadow of st1 and st2,
 		// since they contain squares of different colors
 		require.Equal(t, []image.Rectangle{
@@ -553,7 +553,7 @@ func TestIssue126(t *testing.T) {
 		st1.AttachToStack(st)
 		st.Render(0, 0)
 		r.width = 100
-		regs := st.Dirty(0, 0)
+		regs := layout.CombineRegions(st.Dirty(0, 0))
 		st.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 150, 50),
@@ -568,7 +568,7 @@ func TestIssue126(t *testing.T) {
 		vs.Add(NewRectangle(c, 50, 50, color.White))
 		vs.Add(NewRectangle(c, 50, 50, color.Black))
 		vs.AttachToStack(hs)
-		regs := hs.Dirty(0, 0)
+		regs := layout.CombineRegions(hs.Dirty(0, 0))
 		hs.Render(0, 0)
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),

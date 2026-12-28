@@ -159,6 +159,7 @@ func (s *Stack) Render(x, y int) {
 	s.childStates = ctx.childStates
 }
 
+// See [CombineRegions].
 func (s *Stack) Dirty(x, y int) []image.Rectangle {
 	if s.attached {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
@@ -172,7 +173,7 @@ func (s *Stack) Dirty(x, y int) []image.Rectangle {
 		dirtyRegs = append(dirtyRegs, ch.regs...)
 	}
 
-	return CombineRegions(dirtyRegs)
+	return dirtyRegs
 }
 
 func (s *Stack) diff(ctx *diffContext, x, y int, commit bool) ([]image.Rectangle, image.Point) {

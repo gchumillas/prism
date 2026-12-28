@@ -92,7 +92,7 @@ func TestStack_Dirty(t *testing.T) {
 
 		// produces the same result after calling multiple times
 		for range 2 {
-			regs := root.Dirty(0, 0)
+			regs := layout.CombineRegions(root.Dirty(0, 0))
 			require.Equal(t, []image.Rectangle{
 				image.Rect(0, 0, 100, 50),
 			}, regs)
