@@ -47,6 +47,70 @@ func (c *Canvas) remove(widgetId int) bool {
 	return oldLen-len(c.children) > 0
 }
 
+func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
+	switch {
+	case c.attached:
+		panic(ErrAlreadyAttached)
+	case parent.outdated:
+		panic(ErrNeedsRender)
+	case parent == c || c.isAncestorOf(parent):
+		panic(ErrCircularRef)
+	}
+	c.reset()
+	parent.children = append(parent.children, positionedChild{target: c, id: -1, pos: image.Pt(x, y)})
+	c.attached = true
+	return func() bool {
+		if i := slices.IndexFunc(parent.children, func(x positionedChild) bool {
+			return x.target == c
+		}); i > -1 {
+			parent.children = slices.Delete(parent.children, i, i+1)
+			c.reset()
+			c.attached = false
+			parent.outdated = true
+			return true
+		}
+		return false
+	}
+}
+
+func (c *Canvas) isAncestorOf(p container) bool {
+	for _, ch := range c.children {
+		if v, ok := ch.target.(container); ok {
+			if v == p || v.isAncestorOf(p) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// reset restores the layout to the state before Render() was executed
+func (c *Canvas) reset() {
+	c.outdated = false
+	c.childStates = nil
+	for _, ch := range c.children {
+		switch v := ch.target.(type) {
+		case *Stack:
+			v.reset()
+		case *Canvas:
+			v.reset()
+		case button:
+			v.place(0, 0, -1)
+		}
+	}
+}
+
+func (c *Canvas) Size() image.Point {
+	var bounds image.Rectangle
+	for _, ch := range c.children {
+		pos := ch.pos
+		size := ch.target.Size()
+		childBounds := image.Rectangle{Min: pos, Max: pos.Add(size)}
+		bounds = bounds.Union(childBounds)
+	}
+	return bounds.Size()
+}
+
 func (c *Canvas) Render() {
 	if c.attached {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
@@ -80,17 +144,6 @@ func (c *Canvas) Dirty() []image.Rectangle {
 	}
 
 	return CombineRegions(dirtyRegs)
-}
-
-func (c *Canvas) Size() image.Point {
-	var bounds image.Rectangle
-	for _, ch := range c.children {
-		pos := ch.pos
-		size := ch.target.Size()
-		childBounds := image.Rectangle{Min: pos, Max: pos.Add(size)}
-		bounds = bounds.Union(childBounds)
-	}
-	return bounds.Size()
 }
 
 func (c *Canvas) diff(ctx *diffContext, commit bool) (dirtyRegs []image.Rectangle) {
@@ -151,57 +204,4 @@ func (c *Canvas) diff(ctx *diffContext, commit bool) (dirtyRegs []image.Rectangl
 		c.outdated = false
 	}
 	return
-}
-
-func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
-	switch {
-	case c.attached:
-		panic(ErrAlreadyAttached)
-	case parent.outdated:
-		panic(ErrNeedsRender)
-	case parent == c || c.isAncestorOf(parent):
-		panic(ErrCircularRef)
-	}
-	c.reset()
-	parent.children = append(parent.children, positionedChild{target: c, id: -1, pos: image.Pt(x, y)})
-	c.attached = true
-	return func() bool {
-		if i := slices.IndexFunc(parent.children, func(x positionedChild) bool {
-			return x.target == c
-		}); i > -1 {
-			parent.children = slices.Delete(parent.children, i, i+1)
-			c.reset()
-			c.attached = false
-			parent.outdated = true
-			return true
-		}
-		return false
-	}
-}
-
-func (c *Canvas) isAncestorOf(p container) bool {
-	for _, ch := range c.children {
-		if v, ok := ch.target.(container); ok {
-			if v == p || v.isAncestorOf(p) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-// reset restores the layout to the state before Render() was executed
-func (c *Canvas) reset() {
-	c.outdated = false
-	c.childStates = nil
-	for _, ch := range c.children {
-		switch v := ch.target.(type) {
-		case *Stack:
-			v.reset()
-		case *Canvas:
-			v.reset()
-		case button:
-			v.place(0, 0, -1)
-		}
-	}
 }
