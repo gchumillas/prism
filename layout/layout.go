@@ -35,8 +35,8 @@ type Widget interface {
 	Footprint() []uint64
 }
 
-type layout interface {
-	hasDescendant(layout) bool
+type container interface {
+	isAncestorOf(container) bool
 }
 
 type button interface {
