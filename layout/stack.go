@@ -25,7 +25,7 @@ type Stack struct {
 	typ             direction
 	Padding         image.Point
 	Gap             int
-	children        []entry
+	children        []child
 	prevChildStates []childState
 	outdated        bool
 	attached        bool
@@ -44,13 +44,13 @@ func (s *Stack) Add(w Widget) (remove func() bool) {
 
 func (s *Stack) add(w Widget) (widgetId int) {
 	widgetId = nextId()
-	s.children = append(s.children, entry{sizer: w, id: widgetId})
+	s.children = append(s.children, child{target: w, id: widgetId})
 	return widgetId
 }
 
 func (s *Stack) remove(widgetId int) bool {
 	oldLen := len(s.children)
-	s.children = slices.DeleteFunc(s.children, func(x entry) bool {
+	s.children = slices.DeleteFunc(s.children, func(x child) bool {
 		return x.id == widgetId
 	})
 	return oldLen-len(s.children) > 0
@@ -59,9 +59,9 @@ func (s *Stack) remove(widgetId int) bool {
 func (s *Stack) diff(ctx *diffContext, x, y int, commit bool) ([]image.Rectangle, image.Point) {
 	switch s.typ {
 	case horizontal:
-		return s.horizontalDiff(ctx, x, y, true)
+		return s.horizontalDiff(ctx, x, y, commit)
 	case vertical:
-		return s.verticalDiff(ctx, x, y, true)
+		return s.verticalDiff(ctx, x, y, commit)
 	default:
 		panic("unknown direction")
 	}
@@ -90,8 +90,8 @@ func (s *Stack) Dirty(x, y int) []image.Rectangle {
 	dirtyRegs, _ := s.diff(ctx, x, y, false)
 
 	// discarded regions must be refreshed
-	for _, child := range ctx.childStates[ctx.index:] {
-		dirtyRegs = append(dirtyRegs, child.regs...)
+	for _, ch := range ctx.childStates[ctx.index:] {
+		dirtyRegs = append(dirtyRegs, ch.regs...)
 	}
 
 	return CombineRegions(dirtyRegs)
@@ -118,12 +118,12 @@ func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 		panic(ErrCircularRef)
 	}
 	s.reset()
-	parent.children = append(parent.children, entryWithPos{sizer: s, id: -1, pos: image.Pt(x, y)})
+	parent.children = append(parent.children, positionedChild{target: s, id: -1, pos: image.Pt(x, y)})
 	s.attached = true
 
 	return func() bool {
-		if i := slices.IndexFunc(parent.children, func(x entryWithPos) bool {
-			return x.sizer == s
+		if i := slices.IndexFunc(parent.children, func(x positionedChild) bool {
+			return x.target == s
 		}); i > -1 {
 			parent.children = slices.Delete(parent.children, i, i+1)
 			s.reset()
@@ -145,11 +145,11 @@ func (s *Stack) AttachToStack(parent *Stack) (detach func() bool) {
 		panic(ErrCircularRef)
 	}
 	s.reset()
-	parent.children = append(parent.children, entry{sizer: s, id: -1})
+	parent.children = append(parent.children, child{target: s, id: -1})
 	s.attached = true
 	return func() bool {
-		if i := slices.IndexFunc(parent.children, func(x entry) bool {
-			return x.sizer == s
+		if i := slices.IndexFunc(parent.children, func(x child) bool {
+			return x.target == s
 		}); i > -1 {
 			parent.children = slices.Delete(parent.children, i, i+1)
 			s.reset()
@@ -162,8 +162,8 @@ func (s *Stack) AttachToStack(parent *Stack) (detach func() bool) {
 }
 
 func (s *Stack) isAncestorOf(p container) bool {
-	for _, child := range s.children {
-		if v, ok := child.sizer.(container); ok {
+	for _, ch := range s.children {
+		if v, ok := ch.target.(container); ok {
 			if v == p || v.isAncestorOf(p) {
 				return true
 			}
@@ -176,8 +176,8 @@ func (s *Stack) isAncestorOf(p container) bool {
 func (s *Stack) reset() {
 	s.outdated = false
 	s.prevChildStates = nil
-	for _, child := range s.children {
-		switch v := child.sizer.(type) {
+	for _, ch := range s.children {
+		switch v := ch.target.(type) {
 		case *Stack:
 			v.reset()
 		case button:

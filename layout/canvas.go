@@ -16,7 +16,7 @@ import (
 //	c.AttachToCanvas(canvas1)
 //	c.AttachToCanvas(canvas2) // panic!
 type Canvas struct {
-	children        []entryWithPos
+	children        []positionedChild
 	prevChildStates []childState
 	attached        bool
 	outdated        bool
@@ -35,13 +35,13 @@ func (c *Canvas) Add(w Widget, x, y int) (remove func() bool) {
 
 func (c *Canvas) add(w Widget, x, y int) (widgetId int) {
 	widgetId = nextId()
-	c.children = append(c.children, entryWithPos{sizer: w, id: widgetId, pos: image.Pt(x, y)})
+	c.children = append(c.children, positionedChild{target: w, id: widgetId, pos: image.Pt(x, y)})
 	return widgetId
 }
 
 func (c *Canvas) remove(widgetId int) bool {
 	oldLen := len(c.children)
-	c.children = slices.DeleteFunc(c.children, func(x entryWithPos) bool {
+	c.children = slices.DeleteFunc(c.children, func(x positionedChild) bool {
 		return x.id == widgetId
 	})
 	return oldLen-len(c.children) > 0
@@ -56,8 +56,8 @@ func (c *Canvas) Render() {
 	dirtyRegs := c.diff(ctx, true)
 
 	// discarded regions must be refreshed
-	for _, child := range ctx.childStates[ctx.index:] {
-		dirtyRegs = append(dirtyRegs, child.regs...)
+	for _, ch := range ctx.childStates[ctx.index:] {
+		dirtyRegs = append(dirtyRegs, ch.regs...)
 	}
 
 	// clear discarded children
@@ -75,8 +75,8 @@ func (c *Canvas) Dirty() []image.Rectangle {
 	dirtyRegs := c.diff(ctx, false)
 
 	// discarded regions must be refreshed
-	for _, child := range ctx.childStates[ctx.index:] {
-		dirtyRegs = append(dirtyRegs, child.regs...)
+	for _, ch := range ctx.childStates[ctx.index:] {
+		dirtyRegs = append(dirtyRegs, ch.regs...)
 	}
 
 	return CombineRegions(dirtyRegs)
@@ -84,9 +84,9 @@ func (c *Canvas) Dirty() []image.Rectangle {
 
 func (c *Canvas) Size() image.Point {
 	var bounds image.Rectangle
-	for _, child := range c.children {
-		pos := child.pos
-		size := child.Size()
+	for _, ch := range c.children {
+		pos := ch.pos
+		size := ch.target.Size()
 		childBounds := image.Rectangle{Min: pos, Max: pos.Add(size)}
 		bounds = bounds.Union(childBounds)
 	}
@@ -94,9 +94,9 @@ func (c *Canvas) Size() image.Point {
 }
 
 func (c *Canvas) diff(ctx *diffContext, commit bool) (dirtyRegs []image.Rectangle) {
-	for _, child := range c.children {
-		pos := child.pos
-		switch v := child.sizer.(type) {
+	for _, ch := range c.children {
+		pos := ch.pos
+		switch v := ch.target.(type) {
 		case *Canvas:
 			childRegs := v.diff(ctx, commit)
 			dirtyRegs = append(dirtyRegs, childRegs...)
@@ -163,11 +163,11 @@ func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 		panic(ErrCircularRef)
 	}
 	c.reset()
-	parent.children = append(parent.children, entryWithPos{sizer: c, id: -1, pos: image.Pt(x, y)})
+	parent.children = append(parent.children, positionedChild{target: c, id: -1, pos: image.Pt(x, y)})
 	c.attached = true
 	return func() bool {
-		if i := slices.IndexFunc(parent.children, func(x entryWithPos) bool {
-			return x.sizer == c
+		if i := slices.IndexFunc(parent.children, func(x positionedChild) bool {
+			return x.target == c
 		}); i > -1 {
 			parent.children = slices.Delete(parent.children, i, i+1)
 			c.reset()
@@ -180,8 +180,8 @@ func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 }
 
 func (c *Canvas) isAncestorOf(p container) bool {
-	for _, child := range c.children {
-		if v, ok := child.sizer.(container); ok {
+	for _, ch := range c.children {
+		if v, ok := ch.target.(container); ok {
 			if v == p || v.isAncestorOf(p) {
 				return true
 			}
@@ -194,8 +194,8 @@ func (c *Canvas) isAncestorOf(p container) bool {
 func (c *Canvas) reset() {
 	c.outdated = false
 	c.prevChildStates = nil
-	for _, child := range c.children {
-		switch v := child.sizer.(type) {
+	for _, ch := range c.children {
+		switch v := ch.target.(type) {
 		case *Stack:
 			v.reset()
 		case *Canvas:

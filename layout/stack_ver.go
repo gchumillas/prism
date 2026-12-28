@@ -13,11 +13,11 @@ func NewVStack() *Stack {
 
 func (s *Stack) verticalSize() (size image.Point) {
 	size.Y += s.Padding.Y
-	for i, child := range s.children {
+	for i, ch := range s.children {
 		if i > 0 {
 			size.Y += s.Gap
 		}
-		childSize := child.Size()
+		childSize := ch.target.Size()
 		size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
 	}
 	size.X += 2 * s.Padding.X
@@ -27,12 +27,12 @@ func (s *Stack) verticalSize() (size image.Point) {
 
 func (s *Stack) verticalDiff(dc *diffContext, x, y int, commit bool) (dirtyRegs []image.Rectangle, size image.Point) {
 	size.Y += s.Padding.Y
-	for i, child := range s.children {
+	for i, ch := range s.children {
 		if i > 0 {
 			size.Y += s.Gap
 		}
 		pos := image.Pt(x+s.Padding.X, y+size.Y)
-		switch v := child.sizer.(type) {
+		switch v := ch.target.(type) {
 		case *Stack:
 			childRegs, childSize := v.diff(dc, pos.X, pos.Y, commit)
 			dirtyRegs = append(dirtyRegs, childRegs...)

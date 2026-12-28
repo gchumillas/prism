@@ -8,7 +8,6 @@ import (
 )
 
 var (
-	// TODO: rename to ErrAttached
 	ErrAlreadyAttached = errors.New("already attached")
 	ErrCircularRef     = errors.New("circular reference")
 	ErrNeedsRender     = errors.New("call Render() first")
@@ -47,15 +46,15 @@ type sizer interface {
 	Size() image.Point
 }
 
-type entry struct {
-	sizer
-	id int
+type child struct {
+	target sizer
+	id     int
 }
 
-type entryWithPos struct {
-	sizer
-	id  int
-	pos image.Point
+type positionedChild struct {
+	target sizer
+	id     int
+	pos    image.Point
 }
 
 type childState struct {

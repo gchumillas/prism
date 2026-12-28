@@ -13,11 +13,11 @@ func NewHStack() *Stack {
 
 func (s *Stack) horizontalSize() (size image.Point) {
 	size.X = s.Padding.X
-	for i, child := range s.children {
+	for i, ch := range s.children {
 		if i > 0 {
 			size.X += s.Gap
 		}
-		childSize := child.Size()
+		childSize := ch.target.Size()
 		size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 	}
 	size.X += s.Padding.X
@@ -27,12 +27,12 @@ func (s *Stack) horizontalSize() (size image.Point) {
 
 func (s *Stack) horizontalDiff(ctx *diffContext, x, y int, commit bool) (dirtyRegs []image.Rectangle, size image.Point) {
 	size.X = s.Padding.X
-	for i, child := range s.children {
+	for i, ch := range s.children {
 		if i > 0 {
 			size.X += s.Gap
 		}
 		pos := image.Pt(x+size.X, y+s.Padding.Y)
-		switch v := child.sizer.(type) {
+		switch v := ch.target.(type) {
 		case *Stack:
 			childRegs, childSize := v.diff(ctx, pos.X, pos.Y, commit)
 			dirtyRegs = append(dirtyRegs, childRegs...)
