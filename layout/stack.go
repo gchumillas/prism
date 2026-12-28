@@ -22,13 +22,13 @@ const (
 //	s.AttachToStack(stack1)
 //	s.AttachToStack(stack2)  // panic!
 type Stack struct {
-	typ             direction
-	Padding         image.Point
-	Gap             int
-	children        []child
-	prevChildStates []childState
-	outdated        bool
-	attached        bool
+	typ         direction
+	Padding     image.Point
+	Gap         int
+	children    []child
+	childStates []childState
+	outdated    bool
+	attached    bool
 }
 
 func newStack(typ direction) *Stack {
@@ -72,13 +72,13 @@ func (s *Stack) Render(x, y int) {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
 
-	ctx := &diffContext{childStates: s.prevChildStates}
+	ctx := &diffContext{childStates: s.childStates}
 	s.diff(ctx, x, y, true)
 
 	// clear discarded children
 	clear(ctx.childStates[ctx.index:])
 	ctx.childStates = ctx.childStates[:ctx.index]
-	s.prevChildStates = ctx.childStates
+	s.childStates = ctx.childStates
 }
 
 func (s *Stack) Dirty(x, y int) []image.Rectangle {
@@ -86,7 +86,7 @@ func (s *Stack) Dirty(x, y int) []image.Rectangle {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
 
-	ctx := &diffContext{childStates: slices.Clone(s.prevChildStates)}
+	ctx := &diffContext{childStates: slices.Clone(s.childStates)}
 	dirtyRegs, _ := s.diff(ctx, x, y, false)
 
 	// discarded regions must be refreshed
@@ -175,7 +175,7 @@ func (s *Stack) isAncestorOf(p container) bool {
 // reset restores the layout to the state before Render() was executed
 func (s *Stack) reset() {
 	s.outdated = false
-	s.prevChildStates = nil
+	s.childStates = nil
 	for _, ch := range s.children {
 		switch v := ch.target.(type) {
 		case *Stack:

@@ -3,13 +3,14 @@
 package prism_test
 
 import (
+	"bytes"
 	"hash/maphash"
 	"image"
 	"image/color"
 	"image/draw"
 	"testing"
 
-	// TODO: remove this library
+	"github.com/davecgh/go-spew/spew"
 	"github.com/fogleman/gg"
 	"github.com/gchumillas/prism/internal/test"
 	"github.com/gchumillas/prism/layout"
@@ -1124,5 +1125,59 @@ func TestIssue280(t *testing.T) {
 		detachBtn()
 		_, ok := btn.Contains(50, 50)
 		require.False(t, ok)
+	})
+}
+
+// https://github.com/gchumillas/prism/pull/300
+func TestPull300(t *testing.T) {
+	t.Run("Dirty() does not mutate state", func(t *testing.T) {
+		cfg := spew.ConfigState{
+			SortKeys:                true,
+			DisablePointerAddresses: true,
+			DisableCapacities:       true,
+			SpewKeys:                true,
+		}
+
+		root := layout.NewCanvas()
+		root.Add(newRect(50, 50, color.Black), 0, 0)
+		root.Add(newRect(50, 50, color.White), 50, 50)
+
+		hs := layout.NewHStack()
+		hs.Add(newRect(50, 100, color.Gray{100}))
+		hs.AttachToCanvas(root, 200, 200)
+
+		vs := layout.NewVStack()
+		vs.Add(newRect(100, 50, color.RGBA{0xff, 0x00, 0xff, 0xff}))
+		vs.AttachToCanvas(root, 300, 0)
+
+		root.Render()
+
+		var snapshot1 bytes.Buffer
+		cfg.Fdump(&snapshot1, root)
+
+		var snapshot2 bytes.Buffer
+		root.Dirty()
+		cfg.Fdump(&snapshot2, root)
+
+		require.Equal(t, snapshot1, snapshot2)
+	})
+	t.Run("Canvas.Dirty() does not mutate image", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		c := layout.NewCanvas()
+		c.Add(NewRectangle(i, 50, 50, color.White), 100, 100)
+		c.Dirty()
+		test.RectIsColor(t, i, 0, 0, 320, 240, color.Transparent)
+	})
+	t.Run("Stack.Dirty() does not mutate image", func(t *testing.T) {
+		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
+		hs := layout.NewHStack()
+		hs.Add(NewRectangle(i, 50, 50, color.White))
+		hs.Dirty(0, 0)
+		test.RectIsColor(t, i, 0, 0, 320, 240, color.Transparent)
+
+		vs := layout.NewVStack()
+		vs.Add(NewRectangle(i, 50, 50, color.White))
+		vs.Dirty(0, 0)
+		test.RectIsColor(t, i, 0, 0, 320, 240, color.Transparent)
 	})
 }

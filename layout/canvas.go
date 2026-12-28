@@ -16,10 +16,10 @@ import (
 //	c.AttachToCanvas(canvas1)
 //	c.AttachToCanvas(canvas2) // panic!
 type Canvas struct {
-	children        []positionedChild
-	prevChildStates []childState
-	attached        bool
-	outdated        bool
+	children    []positionedChild
+	childStates []childState
+	attached    bool
+	outdated    bool
 }
 
 func NewCanvas() *Canvas {
@@ -52,7 +52,7 @@ func (c *Canvas) Render() {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
 
-	ctx := &diffContext{childStates: c.prevChildStates}
+	ctx := &diffContext{childStates: c.childStates}
 	dirtyRegs := c.diff(ctx, true)
 
 	// discarded regions must be refreshed
@@ -63,7 +63,7 @@ func (c *Canvas) Render() {
 	// clear discarded children
 	clear(ctx.childStates[ctx.index:])
 	ctx.childStates = ctx.childStates[:ctx.index]
-	c.prevChildStates = ctx.childStates
+	c.childStates = ctx.childStates
 }
 
 func (c *Canvas) Dirty() []image.Rectangle {
@@ -71,7 +71,7 @@ func (c *Canvas) Dirty() []image.Rectangle {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
 	}
 
-	ctx := &diffContext{childStates: slices.Clone(c.prevChildStates)}
+	ctx := &diffContext{childStates: slices.Clone(c.childStates)}
 	dirtyRegs := c.diff(ctx, false)
 
 	// discarded regions must be refreshed
@@ -193,7 +193,7 @@ func (c *Canvas) isAncestorOf(p container) bool {
 // reset restores the layout to the state before Render() was executed
 func (c *Canvas) reset() {
 	c.outdated = false
-	c.prevChildStates = nil
+	c.childStates = nil
 	for _, ch := range c.children {
 		switch v := ch.target.(type) {
 		case *Stack:

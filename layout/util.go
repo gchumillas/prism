@@ -3,7 +3,10 @@ package layout
 import (
 	"image"
 	"slices"
+	"sync/atomic"
 )
+
+var curId atomic.Uint64
 
 // CombineRegions merges overlapping and adjacent regions.
 //
@@ -106,4 +109,8 @@ func overlap(regs1, regs2 []image.Rectangle) bool {
 		}
 	}
 	return false
+}
+
+func nextId() int {
+	return int(curId.Add(1))
 }
