@@ -3,6 +3,7 @@ module github.com/gchumillas/prism
 go 1.26.2
 
 require (
+	github.com/davecgh/go-spew v1.1.1
 	github.com/fogleman/gg v1.3.0
 	github.com/magefile/mage v1.17.2
 	github.com/stretchr/testify v1.12.1

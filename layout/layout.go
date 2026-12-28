@@ -4,7 +4,6 @@ import (
 	"errors"
 	"image"
 	"reflect"
-	"sync/atomic"
 )
 
 var (
@@ -68,10 +67,4 @@ type childState struct {
 type diffContext struct {
 	childStates []childState
 	index       int
-}
-
-var curId atomic.Uint64
-
-func nextId() int {
-	return int(curId.Add(1))
 }
