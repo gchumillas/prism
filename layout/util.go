@@ -8,7 +8,15 @@ import (
 
 var curId atomic.Uint64
 
-// CombineRegions merges overlapping and adjacent regions.
+// CombineRegions merges overlapping and adjacent regions. It is provided separately because different devices could
+// benefit from alternative merging strategies.
+//
+//	// typical example
+//	root := layout.NewCanvas() // main canvas
+//	// ...
+//	regs := layout.CombineRegions(root.Dirty()) // must be called before `Render()`
+//	clearRegs(regs) // clears or prepares the regions before painting them
+//	root.Render()   // paints the dirty regions
 //
 //	// returns (0, 0, 100, 100)
 //	// since the first rectangle is inside the second one

@@ -130,6 +130,7 @@ func (c *Canvas) Render() {
 	c.childStates = ctx.childStates
 }
 
+// See [CombineRegions].
 func (c *Canvas) Dirty() []image.Rectangle {
 	if c.attached {
 		panic(fmt.Errorf("layout: %w; call root Render() instead", ErrAlreadyAttached))
@@ -143,7 +144,7 @@ func (c *Canvas) Dirty() []image.Rectangle {
 		dirtyRegs = append(dirtyRegs, ch.regs...)
 	}
 
-	return CombineRegions(dirtyRegs)
+	return dirtyRegs
 }
 
 func (c *Canvas) diff(ctx *diffContext, commit bool) (dirtyRegs []image.Rectangle) {
