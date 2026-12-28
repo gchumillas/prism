@@ -159,7 +159,7 @@ func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 		panic(ErrAlreadyAttached)
 	case parent.outdated:
 		panic(ErrNeedsRender)
-	case parent == c || c.hasDescendant(parent):
+	case parent == c || c.isAncestorOf(parent):
 		panic(ErrCircularRef)
 	}
 	c.reset()
@@ -179,10 +179,10 @@ func (c *Canvas) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 	}
 }
 
-func (c *Canvas) hasDescendant(p layout) bool {
+func (c *Canvas) isAncestorOf(p container) bool {
 	for _, child := range c.children {
-		if v, ok := child.sizer.(layout); ok {
-			if v == p || v.hasDescendant(p) {
+		if v, ok := child.sizer.(container); ok {
+			if v == p || v.isAncestorOf(p) {
 				return true
 			}
 		}

@@ -114,7 +114,7 @@ func (s *Stack) AttachToCanvas(parent *Canvas, x, y int) (detach func() bool) {
 		panic(ErrAlreadyAttached)
 	case parent.outdated:
 		panic(ErrNeedsRender)
-	case s.hasDescendant(parent):
+	case s.isAncestorOf(parent):
 		panic(ErrCircularRef)
 	}
 	s.reset()
@@ -141,7 +141,7 @@ func (s *Stack) AttachToStack(parent *Stack) (detach func() bool) {
 		panic(ErrAlreadyAttached)
 	case parent.outdated:
 		panic(ErrNeedsRender)
-	case parent == s || s.hasDescendant(parent):
+	case parent == s || s.isAncestorOf(parent):
 		panic(ErrCircularRef)
 	}
 	s.reset()
@@ -161,10 +161,10 @@ func (s *Stack) AttachToStack(parent *Stack) (detach func() bool) {
 	}
 }
 
-func (s *Stack) hasDescendant(p layout) bool {
+func (s *Stack) isAncestorOf(p container) bool {
 	for _, child := range s.children {
-		if v, ok := child.sizer.(layout); ok {
-			if v == p || v.hasDescendant(p) {
+		if v, ok := child.sizer.(container); ok {
+			if v == p || v.isAncestorOf(p) {
 				return true
 			}
 		}
