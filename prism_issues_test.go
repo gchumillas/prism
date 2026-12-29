@@ -16,8 +16,8 @@ import (
 func TestIssue257(t *testing.T) {
 	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 	c := layout.NewCanvas()
-	removeFirst := c.Add(test.NewRectangle(i, 50, 50, color.Black), 0, 0)
-	c.Add(test.NewRectangle(i, 50, 50, color.White), 50, 50)
+	removeFirst := c.Add(test.NewFilledRect(i, 50, 50, color.Black), 0, 0)
+	c.Add(test.NewFilledRect(i, 50, 50, color.White), 50, 50)
 	c.Render()
 	removeFirst()
 	regs := c.Dirty()
@@ -30,8 +30,8 @@ func TestIssue257(t *testing.T) {
 func TestIssue296(t *testing.T) {
 	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 	root := layout.NewCanvas()
-	removeFirst := root.Add(test.NewRectangle(i, 50, 50, color.Black), 0, 0)
-	removeSecond := root.Add(test.NewRectangle(i, 50, 50, color.Black), 50, 50)
+	removeFirst := root.Add(test.NewFilledRect(i, 50, 50, color.Black), 0, 0)
+	removeSecond := root.Add(test.NewFilledRect(i, 50, 50, color.Black), 50, 50)
 	root.Render()
 
 	removeFirst()

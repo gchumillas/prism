@@ -29,7 +29,7 @@ func (rs *renderSpy[T]) wasRendered() bool {
 
 func TestCanvas_Size(t *testing.T) {
 	type rectangleWithPos struct {
-		*test.Rectangle
+		*test.FilledRect
 		image.Point
 	}
 
@@ -42,34 +42,34 @@ func TestCanvas_Size(t *testing.T) {
 		{
 			"overlapping rectangles",
 			[]rectangleWithPos{
-				{test.NewRectangle(i, 100, 100, color.White), image.Pt(0, 0)},
-				{test.NewRectangle(i, 150, 100, color.White), image.Pt(50, 50)},
+				{test.NewFilledRect(i, 100, 100, color.White), image.Pt(0, 0)},
+				{test.NewFilledRect(i, 150, 100, color.White), image.Pt(50, 50)},
 			},
 			image.Pt(200, 150),
 		},
 		{
 			"disjoint rectangles",
 			[]rectangleWithPos{
-				{test.NewRectangle(i, 50, 50, color.White), image.Pt(0, 0)},
-				{test.NewRectangle(i, 100, 100, color.White), image.Pt(100, 100)},
+				{test.NewFilledRect(i, 50, 50, color.White), image.Pt(0, 0)},
+				{test.NewFilledRect(i, 100, 100, color.White), image.Pt(100, 100)},
 			},
 			image.Pt(200, 200),
 		},
 		{
 			"adjacent rectangles",
 			[]rectangleWithPos{
-				{test.NewRectangle(i, 100, 50, color.White), image.Pt(0, 0)},
-				{test.NewRectangle(i, 50, 50, color.White), image.Pt(100, 50)},
+				{test.NewFilledRect(i, 100, 50, color.White), image.Pt(0, 0)},
+				{test.NewFilledRect(i, 50, 50, color.White), image.Pt(100, 50)},
 			},
 			image.Pt(150, 100),
 		},
 		{
 			"mixed rectangles",
 			[]rectangleWithPos{
-				{test.NewRectangle(i, 100, 100, color.White), image.Pt(0, 0)},
-				{test.NewRectangle(i, 150, 100, color.White), image.Pt(50, 50)},
-				{test.NewRectangle(i, 150, 50, color.White), image.Pt(200, 150)},
-				{test.NewRectangle(i, 50, 50, color.White), image.Pt(250, -50)},
+				{test.NewFilledRect(i, 100, 100, color.White), image.Pt(0, 0)},
+				{test.NewFilledRect(i, 150, 100, color.White), image.Pt(50, 50)},
+				{test.NewFilledRect(i, 150, 50, color.White), image.Pt(200, 150)},
+				{test.NewFilledRect(i, 50, 50, color.White), image.Pt(250, -50)},
 			},
 			image.Pt(350, 250),
 		},
@@ -78,7 +78,7 @@ func TestCanvas_Size(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			c := layout.NewCanvas()
 			for _, rec := range test.recs {
-				c.Add(rec.Rectangle, rec.X, rec.Y)
+				c.Add(rec.FilledRect, rec.X, rec.Y)
 			}
 			require.Equal(t, test.size, c.Size())
 		})
@@ -126,7 +126,7 @@ func TestCanvas_Add(t *testing.T) {
 	t.Run("remove twice", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		c := layout.NewCanvas()
-		remove := c.Add(test.NewRectangle(i, 50, 50, color.White), 0, 0)
+		remove := c.Add(test.NewFilledRect(i, 50, 50, color.White), 0, 0)
 		require.True(t, remove())
 		require.False(t, remove())
 	})
@@ -145,9 +145,9 @@ func TestCanvas_Dirty(t *testing.T) {
 	t.Run("is idempotent", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		root := layout.NewCanvas()
-		root.Add(test.NewRectangle(i, 50, 50, color.Black), 0, 0)
+		root.Add(test.NewFilledRect(i, 50, 50, color.Black), 0, 0)
 		inner := layout.NewVStack()
-		inner.Add(test.NewRectangle(i, 50, 50, color.Black))
+		inner.Add(test.NewFilledRect(i, 50, 50, color.Black))
 		inner.AttachToCanvas(root, 50, 0)
 
 		// produces the same result after calling multiple times
@@ -172,9 +172,9 @@ func TestCanvas_Dirty(t *testing.T) {
 
 func TestCanvas_Render(t *testing.T) {
 	t.Run("case 1", func(t *testing.T) {
-		r0 := spy(test.NewBox(100, 100))
-		r1 := spy(test.NewBox(100, 100))
-		r2 := spy(test.NewBox(100, 100))
+		r0 := spy(test.NewRect(100, 100))
+		r1 := spy(test.NewRect(100, 100))
+		r2 := spy(test.NewRect(100, 100))
 
 		// the three rectangles partially overlaps
 		c := layout.NewCanvas()
@@ -197,9 +197,9 @@ func TestCanvas_Render(t *testing.T) {
 		require.True(t, r2.wasRendered()) // re-rendered, since it overlaps r1 wich in turn overlaps r0
 	})
 	t.Run("case 2", func(t *testing.T) {
-		r0 := spy(test.NewBox(100, 100))
-		r1 := spy(test.NewBox(100, 100))
-		r2 := spy(test.NewBox(100, 100))
+		r0 := spy(test.NewRect(100, 100))
+		r1 := spy(test.NewRect(100, 100))
+		r2 := spy(test.NewRect(100, 100))
 
 		// the three rectangles partially overlaps
 		c := layout.NewCanvas()
@@ -222,9 +222,9 @@ func TestCanvas_Render(t *testing.T) {
 		require.True(t, r2.wasRendered())  // re-rendered, since it overlaps r1
 	})
 	t.Run("case 3", func(t *testing.T) {
-		r0 := spy(test.NewBox(100, 100))
-		r1 := spy(test.NewBox(100, 100))
-		r2 := spy(test.NewBox(100, 100))
+		r0 := spy(test.NewRect(100, 100))
+		r1 := spy(test.NewRect(100, 100))
+		r2 := spy(test.NewRect(100, 100))
 
 		// the three rectangles partially overlaps
 		c := layout.NewCanvas()
@@ -255,9 +255,9 @@ func TestCanvas_Render(t *testing.T) {
 		}
 
 		c := layout.NewCanvas()
-		var recs []*renderSpy[*test.Box]
+		var recs []*renderSpy[*test.Rect]
 		for _, pos := range pos {
-			r := spy(test.NewBox(100, 100))
+			r := spy(test.NewRect(100, 100))
 			c.Add(r, pos.X, pos.Y)
 			recs = append(recs, r)
 		}

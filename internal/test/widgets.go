@@ -7,61 +7,61 @@ import (
 	"math"
 )
 
-type Box struct {
+type Rect struct {
 	Width     int
 	Height    int
 	FillColor color.Color
 }
 
-func NewBox(w, h int, c ...color.Color) *Box {
-	r := &Box{Width: w, Height: h, FillColor: color.Transparent}
+func NewRect(w, h int, c ...color.Color) *Rect {
+	r := &Rect{Width: w, Height: h, FillColor: color.Transparent}
 	for _, fillColor := range c {
 		r.FillColor = fillColor
 	}
 	return r
 }
 
-func (r *Box) Dirty(x, y int) []image.Rectangle {
+func (r *Rect) Dirty(x, y int) []image.Rectangle {
 	return []image.Rectangle{image.Rect(x, y, x+r.Width, y+r.Height)}
 }
 
-func (r *Box) Render(x, y int) {}
+func (r *Rect) Render(x, y int) {}
 
-func (r *Box) Size() image.Point {
+func (r *Rect) Size() image.Point {
 	return image.Pt(r.Width, r.Height)
 }
 
-func (r *Box) Footprint() []uint64 {
+func (r *Rect) Footprint() []uint64 {
 	red, green, blue, alpha := r.FillColor.RGBA()
 	return []uint64{uint64(r.Width), uint64(r.Height), uint64(red), uint64(green), uint64(blue), uint64(alpha)}
 }
 
-type Rectangle struct {
-	Box
+type FilledRect struct {
+	Rect
 	img         draw.Image
 	LineWidth   float64
 	StrokeColor color.Color
 }
 
-func NewRectangle(img draw.Image, width, height int, fillColor color.Color) *Rectangle {
-	s := &Rectangle{
+func NewFilledRect(img draw.Image, width, height int, fillColor color.Color) *FilledRect {
+	s := &FilledRect{
 		img:         img,
-		Box:         *NewBox(width, height, fillColor),
+		Rect:        *NewRect(width, height, fillColor),
 		LineWidth:   4,
 		StrokeColor: color.Transparent,
 	}
 	return s
 }
 
-func (r *Rectangle) Footprint() []uint64 {
+func (r *FilledRect) Footprint() []uint64 {
 	r2, g2, b2, a2 := r.StrokeColor.RGBA()
 	return append(
-		r.Box.Footprint(),
+		r.Rect.Footprint(),
 		[]uint64{math.Float64bits(r.LineWidth), uint64(r2), uint64(g2), uint64(b2), uint64(a2)}...,
 	)
 }
 
-func (r *Rectangle) Render(x, y int) {
+func (r *FilledRect) Render(x, y int) {
 	pos := image.Pt(x, y)
 	lw := max(0, min(int(math.Round(r.LineWidth)), r.Width, r.Height))
 	rec := image.Rectangle{Min: pos, Max: pos.Add(r.Size())}

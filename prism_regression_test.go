@@ -16,7 +16,7 @@ import (
 )
 
 type BleedRect struct {
-	test.Rectangle
+	test.FilledRect
 	width, height, bleed int
 }
 
@@ -24,16 +24,16 @@ func NewBleedRect(i *image.RGBA, width, height, bleed int, c color.Color) *Bleed
 	r := &BleedRect{width: width, height: height, bleed: bleed}
 	// internally it contains a rectangle larger than the widget's dimensions
 	// that is, the widget's content "overflows" on the sides
-	r.Rectangle = *test.NewRectangle(i, width+2*bleed, height+2*bleed, c)
+	r.FilledRect = *test.NewFilledRect(i, width+2*bleed, height+2*bleed, c)
 	return r
 }
 
 func (r *BleedRect) Render(x, y int) {
-	r.Rectangle.Render(x-r.bleed, y-r.bleed)
+	r.FilledRect.Render(x-r.bleed, y-r.bleed)
 }
 
 func (r *BleedRect) Dirty(x, y int) []image.Rectangle {
-	return r.Rectangle.Dirty(x-r.bleed, y-r.bleed)
+	return r.FilledRect.Dirty(x-r.bleed, y-r.bleed)
 }
 
 func (r *BleedRect) Size() image.Point {
@@ -41,7 +41,7 @@ func (r *BleedRect) Size() image.Point {
 }
 
 func (r *BleedRect) Footprint() []uint64 {
-	return r.Rectangle.Footprint()
+	return r.FilledRect.Footprint()
 }
 
 // https://github.com/gchumillas/prism/issues/110
@@ -50,7 +50,7 @@ func TestIssue110(t *testing.T) {
 
 	t.Run("horizontal", func(t *testing.T) {
 		innerStack := layout.NewHStack()
-		innerStack.Add(test.NewRectangle(i, 50, 50, color.White))
+		innerStack.Add(test.NewFilledRect(i, 50, 50, color.White))
 
 		// render a external stack that contains a inner stack
 		hs := layout.NewHStack()
@@ -82,7 +82,7 @@ func TestIssue110(t *testing.T) {
 	})
 	t.Run("vertical", func(t *testing.T) {
 		innerStack := layout.NewHStack()
-		innerStack.Add(test.NewRectangle(i, 50, 50, color.White))
+		innerStack.Add(test.NewFilledRect(i, 50, 50, color.White))
 
 		// render a external stack that contains a inner stack
 		vs := layout.NewVStack()
@@ -114,7 +114,7 @@ func TestIssue110(t *testing.T) {
 	})
 	t.Run("canvas", func(t *testing.T) {
 		innerStack := layout.NewHStack()
-		innerStack.Add(test.NewRectangle(i, 50, 50, color.White))
+		innerStack.Add(test.NewFilledRect(i, 50, 50, color.White))
 
 		// render a external stack that contains a inner stack
 		c := layout.NewCanvas()
@@ -150,10 +150,10 @@ func TestIssue110(t *testing.T) {
 func TestIssue73(t *testing.T) {
 	t.Run("dirty regions cover all pixels", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		sq1 := test.NewRectangle(c, 50, 50, color.Black)
+		sq1 := test.NewFilledRect(c, 50, 50, color.Black)
 		sq1.LineWidth = 10
 		sq1.StrokeColor = color.White
-		sq2 := test.NewRectangle(c, 50, 50, color.Black)
+		sq2 := test.NewFilledRect(c, 50, 50, color.Black)
 		hs := layout.NewHStack()
 		hs.Gap = 50
 		sq1Remove := hs.Add(sq1)
@@ -180,7 +180,7 @@ func TestIssue73(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs := layout.NewHStack()
 
-		square := test.NewRectangle(c, 20, 20, color.White)
+		square := test.NewFilledRect(c, 20, 20, color.White)
 		squareRemove := hs.Add(square)
 		dirtyRegs := hs.Dirty(0, 0)
 		hs.Render(0, 0)
@@ -190,7 +190,7 @@ func TestIssue73(t *testing.T) {
 		}, dirtyRegs)
 
 		squareRemove()
-		landscape := test.NewRectangle(c, 30, 10, color.White)
+		landscape := test.NewFilledRect(c, 30, 10, color.White)
 		landscapeRemove := hs.Add(landscape)
 		dirtyRegs = layout.CombineRegions(hs.Dirty(0, 0))
 		hs.Render(0, 0)
@@ -201,7 +201,7 @@ func TestIssue73(t *testing.T) {
 		}, dirtyRegs)
 
 		landscapeRemove()
-		portrait := test.NewRectangle(c, 10, 30, color.Black)
+		portrait := test.NewFilledRect(c, 10, 30, color.Black)
 		hs.Add(portrait)
 		// "dirtyRegs" contains the landscape and the portrait and only them
 		// it doesn't contain the square
@@ -218,8 +218,8 @@ func TestIssue113(t *testing.T) {
 	c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 	hs1 := layout.NewHStack()
 	hs2 := layout.NewHStack()
-	a := test.NewRectangle(c, 50, 50, color.Gray{Y: 75})
-	b := test.NewRectangle(c, 50, 50, color.Gray{Y: 150})
+	a := test.NewFilledRect(c, 50, 50, color.Gray{Y: 75})
+	b := test.NewFilledRect(c, 50, 50, color.Gray{Y: 150})
 	hs2.Add(a)
 	bRemove := hs2.Add(b)
 	hs2Detach := hs2.AttachToStack(hs1)
@@ -256,9 +256,9 @@ func TestIssue114(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs1 := layout.NewHStack()
 		hs2 := layout.NewHStack()
-		var recs []*test.Rectangle
+		var recs []*test.FilledRect
 		for i := range uint8(3) {
-			r := test.NewRectangle(c, 50, 50, color.Gray{Y: 50 + 50*i})
+			r := test.NewFilledRect(c, 50, 50, color.Gray{Y: 50 + 50*i})
 			recs = append(recs, r)
 			hs2.Add(r)
 		}
@@ -278,14 +278,14 @@ func TestIssue114(t *testing.T) {
 	t.Run("replace widget with stack", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs1 := layout.NewHStack()
-		big := test.NewRectangle(c, 50, 50, color.White)
+		big := test.NewFilledRect(c, 50, 50, color.White)
 		bigRemove := hs1.Add(big)
 		hs1.Render(0, 0)
 
 		// replace the rectangle with a nested stack that has a smaller content
 		bigRemove()
 		hs2 := layout.NewHStack()
-		hs2.Add(test.NewRectangle(c, 20, 20, color.White))
+		hs2.Add(test.NewFilledRect(c, 20, 20, color.White))
 		hs2.AttachToStack(hs1)
 		regs := hs1.Dirty(0, 0)
 		hs1.Render(0, 0)
@@ -309,7 +309,7 @@ func TestPull120(t *testing.T) {
 	hs.Render(0, 0)
 	require.Empty(t, regs)
 
-	r := test.NewRectangle(c, 50, 50, color.White)
+	r := test.NewFilledRect(c, 50, 50, color.White)
 	hs1.Add(r)
 	regs = hs.Dirty(0, 0)
 	hs.Render(0, 0)
@@ -331,10 +331,10 @@ func TestIssue124(t *testing.T) {
 		vs := layout.NewVStack()
 
 		vs1 := layout.NewVStack()
-		vs1.Add(test.NewRectangle(c, 100, 100, color.White))
+		vs1.Add(test.NewFilledRect(c, 100, 100, color.White))
 
 		vs2 := layout.NewVStack()
-		vs2.Add(test.NewRectangle(c, 20, 20, color.White))
+		vs2.Add(test.NewFilledRect(c, 20, 20, color.White))
 
 		vs1Detach := vs1.AttachToStack(vs)
 		regs := vs.Dirty(0, 0)
@@ -351,10 +351,10 @@ func TestIssue124(t *testing.T) {
 		hs := layout.NewHStack()
 
 		hs1 := layout.NewHStack()
-		hs1.Add(test.NewRectangle(c, 100, 100, color.White))
+		hs1.Add(test.NewFilledRect(c, 100, 100, color.White))
 
 		hs2 := layout.NewHStack()
-		hs2.Add(test.NewRectangle(c, 20, 20, color.White))
+		hs2.Add(test.NewFilledRect(c, 20, 20, color.White))
 
 		hs1Detach := hs1.AttachToStack(hs)
 		regs := hs.Dirty(0, 0)
@@ -370,9 +370,9 @@ func TestIssue124(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		vs := layout.NewVStack()
 
-		btn := layout.NewButton(test.NewRectangle(c, 100, 100, color.White))
+		btn := layout.NewButton(test.NewFilledRect(c, 100, 100, color.White))
 		vs2 := layout.NewVStack()
-		vs2.Add(test.NewRectangle(c, 20, 20, color.White))
+		vs2.Add(test.NewFilledRect(c, 20, 20, color.White))
 
 		btnDetach := btn.AttachToStack(vs)
 		regs := vs.Dirty(0, 0)
@@ -389,9 +389,9 @@ func TestIssue124(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		vs := layout.NewCanvas()
 
-		btn := layout.NewButton(test.NewRectangle(c, 100, 100, color.White))
+		btn := layout.NewButton(test.NewFilledRect(c, 100, 100, color.White))
 		vs2 := layout.NewVStack()
-		vs2.Add(test.NewRectangle(c, 20, 20, color.White))
+		vs2.Add(test.NewFilledRect(c, 20, 20, color.White))
 
 		btnDetach := btn.AttachToCanvas(vs, 0, 0)
 		regs := vs.Dirty()
@@ -427,7 +427,7 @@ func TestIssue126(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs := layout.NewHStack()
 
-		r := test.NewRectangle(c, 50, 50, color.White)
+		r := test.NewFilledRect(c, 50, 50, color.White)
 
 		hs1 := layout.NewHStack()
 		hs1.Add(r)
@@ -451,7 +451,7 @@ func TestIssue126(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		stacks := []*layout.Stack{layout.NewHStack()}
 		for _, st := range stacks {
-			r := test.NewRectangle(c, 50, 50, color.White)
+			r := test.NewFilledRect(c, 50, 50, color.White)
 			rRemove := st.Add(r)
 
 			regs := st.Dirty(0, 0)
@@ -474,12 +474,12 @@ func TestIssue126(t *testing.T) {
 		st := layout.NewHStack()
 
 		st1 := layout.NewHStack()
-		red := test.NewRectangle(c, 50, 50, color.RGBA{R: 255})
+		red := test.NewFilledRect(c, 50, 50, color.RGBA{R: 255})
 		st1.Add(red)
 		st1Detach := st1.AttachToStack(st)
 
 		st2 := layout.NewHStack()
-		blue := test.NewRectangle(c, 50, 50, color.RGBA{B: 255})
+		blue := test.NewFilledRect(c, 50, 50, color.RGBA{B: 255})
 		st2.Add(blue)
 		st2.AttachToStack(st)
 
@@ -502,10 +502,10 @@ func TestIssue126(t *testing.T) {
 	t.Run("case 4", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		st := layout.NewHStack()
-		r := test.NewRectangle(c, 50, 50, color.Black)
+		r := test.NewFilledRect(c, 50, 50, color.Black)
 		st.Add(r)
 		st1 := layout.NewHStack()
-		st1.Add(test.NewRectangle(c, 50, 50, color.White))
+		st1.Add(test.NewFilledRect(c, 50, 50, color.White))
 		st1.AttachToStack(st)
 		st.Render(0, 0)
 		r.Width = 100
@@ -521,8 +521,8 @@ func TestIssue126(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs := layout.NewHStack()
 		vs := layout.NewVStack()
-		vs.Add(test.NewRectangle(c, 50, 50, color.White))
-		vs.Add(test.NewRectangle(c, 50, 50, color.Black))
+		vs.Add(test.NewFilledRect(c, 50, 50, color.White))
+		vs.Add(test.NewFilledRect(c, 50, 50, color.Black))
 		vs.AttachToStack(hs)
 		regs := layout.CombineRegions(hs.Dirty(0, 0))
 		hs.Render(0, 0)
@@ -537,11 +537,11 @@ func TestIssue126(t *testing.T) {
 		hs := layout.NewHStack()
 		hs1 := layout.NewHStack()
 		hs1.Padding.Y = 5
-		hs1.Add(test.NewRectangle(c, 50, 50, color.Black))
+		hs1.Add(test.NewFilledRect(c, 50, 50, color.Black))
 		hs1.AttachToStack(hs)
 		hs2 := layout.NewHStack()
 		hs2.Padding.Y = 5
-		hs2.Add(test.NewRectangle(c, 50, 50, color.Black))
+		hs2.Add(test.NewFilledRect(c, 50, 50, color.Black))
 		hs2.AttachToStack(hs)
 		size := hs.Size()
 		require.Equal(t, image.Pt(100, 60), size)
@@ -549,11 +549,11 @@ func TestIssue126(t *testing.T) {
 		vs := layout.NewVStack()
 		vs1 := layout.NewVStack()
 		vs1.Padding.X = 5
-		vs1.Add(test.NewRectangle(c, 50, 50, color.Black))
+		vs1.Add(test.NewFilledRect(c, 50, 50, color.Black))
 		vs1.AttachToStack(vs)
 		vs2 := layout.NewVStack()
 		vs2.Padding.X = 5
-		vs2.Add(test.NewRectangle(c, 50, 50, color.Black))
+		vs2.Add(test.NewFilledRect(c, 50, 50, color.Black))
 		vs2.AttachToStack(vs)
 		size1 := vs.Size()
 		require.Equal(t, image.Pt(60, 100), size1)
@@ -564,20 +564,20 @@ func TestIssue126(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs := layout.NewHStack()
 		hs1 := layout.NewHStack()
-		hs1.Add(test.NewRectangle(c, 50, 50, color.White))
+		hs1.Add(test.NewFilledRect(c, 50, 50, color.White))
 		hs1.AttachToStack(hs)
 		vs1 := layout.NewVStack()
-		vs1.Add(test.NewRectangle(c, 50, 50, color.White))
+		vs1.Add(test.NewFilledRect(c, 50, 50, color.White))
 		vs1.AttachToStack(hs)
 		size := hs.Size()
 		require.Equal(t, image.Pt(100, 50), size)
 
 		vs := layout.NewVStack()
 		vs2 := layout.NewVStack()
-		vs2.Add(test.NewRectangle(c, 50, 50, color.White))
+		vs2.Add(test.NewFilledRect(c, 50, 50, color.White))
 		vs2.AttachToStack(vs)
 		hs2 := layout.NewHStack()
-		hs2.Add(test.NewRectangle(c, 50, 50, color.White))
+		hs2.Add(test.NewFilledRect(c, 50, 50, color.White))
 		hs2.AttachToStack(vs)
 		size1 := vs.Size()
 		require.Equal(t, image.Pt(50, 100), size1)
@@ -591,7 +591,7 @@ func TestPull132(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs := layout.NewHStack()
 		hs.Padding.X = 5
-		hs.Add(test.NewRectangle(c, 50, 50, color.Black))
+		hs.Add(test.NewFilledRect(c, 50, 50, color.Black))
 		size := hs.Size()
 		require.Equal(t, image.Pt(60, 50), size)
 	})
@@ -601,7 +601,7 @@ func TestPull132(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		vs := layout.NewVStack()
 		vs.Padding.Y = 5
-		vs.Add(test.NewRectangle(c, 50, 50, color.Black))
+		vs.Add(test.NewFilledRect(c, 50, 50, color.Black))
 		size1 := vs.Size()
 		require.Equal(t, image.Pt(50, 60), size1)
 	})
@@ -613,8 +613,8 @@ func TestIssue130(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs := layout.NewHStack()
 		hs1 := layout.NewHStack()
-		previous := test.NewRectangle(c, 50, 50, color.Gray{Y: 100})
-		removed := test.NewRectangle(c, 50, 50, color.Black)
+		previous := test.NewFilledRect(c, 50, 50, color.Gray{Y: 100})
+		removed := test.NewFilledRect(c, 50, 50, color.Black)
 		hs.Add(previous)
 		removedRemove := hs1.Add(removed)
 		hs1.AttachToStack(hs)
@@ -702,8 +702,8 @@ func TestIssue238(t *testing.T) {
 		c := layout.NewCanvas()
 
 		// background and foreground rectangles
-		bgRec := test.NewRectangle(i, 100, 100, color.Black)
-		fgRec := test.NewRectangle(i, 100, 100, color.Black)
+		bgRec := test.NewFilledRect(i, 100, 100, color.Black)
+		fgRec := test.NewFilledRect(i, 100, 100, color.Black)
 
 		// both rectangles overlaps at (50, 50)-(100, 100)
 		c.Add(bgRec, 0, 0)
@@ -723,8 +723,8 @@ func TestIssue238(t *testing.T) {
 		c := layout.NewCanvas()
 
 		// background and foreground rectangles
-		bgRec := test.NewRectangle(i, 100, 100, color.Black)
-		fgRec := test.NewRectangle(i, 100, 100, color.Black)
+		bgRec := test.NewFilledRect(i, 100, 100, color.Black)
+		fgRec := test.NewFilledRect(i, 100, 100, color.Black)
 
 		// both rectangles overlaps at (50, 50)-(100, 100)
 		c.Add(bgRec, 0, 0)
@@ -746,10 +746,10 @@ func TestIssue238(t *testing.T) {
 		c := layout.NewCanvas()
 
 		var cls []color.Color
-		var recs []*test.Rectangle
+		var recs []*test.FilledRect
 		for i := range 3 {
 			cl := color.Gray{85 * uint8(i)}
-			rec := test.NewRectangle(img, 100, 100, cl)
+			rec := test.NewFilledRect(img, 100, 100, cl)
 			c.Add(rec, 50*i, 50*i)
 			cls = append(cls, cl)
 			recs = append(recs, rec)
@@ -766,9 +766,9 @@ func TestIssue238(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		c := layout.NewCanvas()
 
-		bigRec := test.NewRectangle(i, 150, 150, color.Gray{85})
-		rec1 := test.NewRectangle(i, 50, 50, color.Gray{170})
-		rec2 := test.NewRectangle(i, 50, 50, color.Gray{255})
+		bigRec := test.NewFilledRect(i, 150, 150, color.Gray{85})
+		rec1 := test.NewFilledRect(i, 50, 50, color.Gray{170})
+		rec2 := test.NewFilledRect(i, 50, 50, color.Gray{255})
 
 		c.Add(bigRec, 0, 0)
 		c.Add(rec1, 50, 50)
@@ -787,7 +787,7 @@ func TestIssue238(t *testing.T) {
 		hs := layout.NewVStack()
 
 		r0 := NewBleedRect(i, 100, 100, 50, color.Gray{85})
-		r1 := test.NewRectangle(i, 100, 100, color.Gray{170})
+		r1 := test.NewFilledRect(i, 100, 100, color.Gray{170})
 		hs.Add(r0)
 		hs.Add(r1)
 		hs.Render(50, 50)
@@ -803,7 +803,7 @@ func TestIssue238(t *testing.T) {
 		hs := layout.NewHStack()
 
 		r0 := NewBleedRect(i, 100, 100, 50, color.Gray{85})
-		r1 := test.NewRectangle(i, 100, 100, color.Gray{170})
+		r1 := test.NewFilledRect(i, 100, 100, color.Gray{170})
 		hs.Add(r0)
 		hs.Add(r1)
 		hs.Render(50, 50)
@@ -822,8 +822,8 @@ func TestPull245(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs := layout.NewHStack()
 		hs1 := layout.NewHStack()
-		hs.Add(test.NewRectangle(c, 50, 50, color.Gray{Y: 100}))
-		remove := hs1.Add(test.NewRectangle(c, 50, 50, color.Black))
+		hs.Add(test.NewFilledRect(c, 50, 50, color.Gray{Y: 100}))
+		remove := hs1.Add(test.NewFilledRect(c, 50, 50, color.Black))
 		detach := hs1.AttachToStack(hs)
 		hs.Render(0, 0)
 
@@ -838,8 +838,8 @@ func TestPull245(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		vs := layout.NewVStack()
 		vs1 := layout.NewVStack()
-		vs.Add(test.NewRectangle(c, 50, 50, color.Gray{Y: 100}))
-		remove := vs1.Add(test.NewRectangle(c, 50, 50, color.Black))
+		vs.Add(test.NewFilledRect(c, 50, 50, color.Gray{Y: 100}))
+		remove := vs1.Add(test.NewFilledRect(c, 50, 50, color.Black))
 		detach := vs1.AttachToStack(vs)
 		vs.Render(0, 0)
 
@@ -890,7 +890,7 @@ func TestPull254(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/254#discussion_r4969265725
 	t.Run("case1 ", func(t *testing.T) {
 		c := layout.NewCanvas()
-		r := test.NewRectangle(i, 50, 50, color.White)
+		r := test.NewFilledRect(i, 50, 50, color.White)
 		c.Add(r, 0, 0)
 		c.Render()
 		r.Width = 100
@@ -901,7 +901,7 @@ func TestPull254(t *testing.T) {
 	// https://github.com/gchumillas/prism/pull/254#discussion_r4969265788
 	t.Run("case2 ", func(t *testing.T) {
 		c := layout.NewHStack()
-		r := test.NewRectangle(i, 50, 50, color.White)
+		r := test.NewFilledRect(i, 50, 50, color.White)
 		c.Add(r)
 		c.Render(0, 0)
 		r.Width = 100
@@ -915,8 +915,8 @@ func TestPull254(t *testing.T) {
 func TestIssue259(t *testing.T) {
 	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 	c := layout.NewCanvas()
-	btn1 := layout.NewButton(test.NewRectangle(i, 100, 100, color.Black))
-	btn2 := layout.NewButton(test.NewRectangle(i, 100, 100, color.White))
+	btn1 := layout.NewButton(test.NewFilledRect(i, 100, 100, color.Black))
+	btn2 := layout.NewButton(test.NewFilledRect(i, 100, 100, color.White))
 	// btn2 overlaps btn1
 	btn1.AttachToCanvas(c, 0, 0)
 	btn2.AttachToCanvas(c, 0, 0)
@@ -995,7 +995,7 @@ func TestIssue280(t *testing.T) {
 	t.Run("case 1", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		c := layout.NewCanvas()
-		btn := layout.NewButton(test.NewRectangle(i, 100, 100, color.Black))
+		btn := layout.NewButton(test.NewFilledRect(i, 100, 100, color.Black))
 		detachBtn := btn.AttachToCanvas(c, 0, 0)
 
 		// btn is not clickable, since c hasn't been rendered
@@ -1017,7 +1017,7 @@ func TestIssue280(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		c := layout.NewCanvas()
 		vs := layout.NewVStack()
-		btn := layout.NewButton(test.NewRectangle(i, 100, 100, color.Black))
+		btn := layout.NewButton(test.NewFilledRect(i, 100, 100, color.Black))
 		btn.AttachToStack(vs)
 		detachVs := vs.AttachToCanvas(c, 0, 0)
 
@@ -1046,7 +1046,7 @@ func TestIssue280(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		c := layout.NewCanvas()
 		c1 := layout.NewCanvas()
-		btn := layout.NewButton(test.NewRectangle(i, 100, 100, color.Black))
+		btn := layout.NewButton(test.NewFilledRect(i, 100, 100, color.Black))
 		btn.AttachToCanvas(c1, 0, 0)
 		detachVs := c1.AttachToCanvas(c, 0, 0)
 
@@ -1075,7 +1075,7 @@ func TestIssue280(t *testing.T) {
 	t.Run("case 4", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		vs := layout.NewVStack()
-		btn := layout.NewButton(test.NewRectangle(i, 100, 100, color.Black))
+		btn := layout.NewButton(test.NewFilledRect(i, 100, 100, color.Black))
 		detachBtn := btn.AttachToStack(vs)
 		vs.Render(0, 0)
 		detachBtn()
@@ -1095,15 +1095,15 @@ func TestPull300(t *testing.T) {
 		}
 
 		root := layout.NewCanvas()
-		root.Add(test.NewBox(50, 50, color.Black), 0, 0)
-		root.Add(test.NewBox(50, 50, color.White), 50, 50)
+		root.Add(test.NewRect(50, 50, color.Black), 0, 0)
+		root.Add(test.NewRect(50, 50, color.White), 50, 50)
 
 		hs := layout.NewHStack()
-		hs.Add(test.NewBox(50, 100, color.Gray{100}))
+		hs.Add(test.NewRect(50, 100, color.Gray{100}))
 		hs.AttachToCanvas(root, 200, 200)
 
 		vs := layout.NewVStack()
-		vs.Add(test.NewBox(100, 50, color.RGBA{0xff, 0x00, 0xff, 0xff}))
+		vs.Add(test.NewRect(100, 50, color.RGBA{0xff, 0x00, 0xff, 0xff}))
 		vs.AttachToCanvas(root, 300, 0)
 
 		root.Render()
@@ -1120,19 +1120,19 @@ func TestPull300(t *testing.T) {
 	t.Run("Canvas.Dirty() does not mutate image", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		c := layout.NewCanvas()
-		c.Add(test.NewRectangle(i, 50, 50, color.White), 100, 100)
+		c.Add(test.NewFilledRect(i, 50, 50, color.White), 100, 100)
 		c.Dirty()
 		test.RectIsColor(t, i, 0, 0, 320, 240, color.Transparent)
 	})
 	t.Run("Stack.Dirty() does not mutate image", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		hs := layout.NewHStack()
-		hs.Add(test.NewRectangle(i, 50, 50, color.White))
+		hs.Add(test.NewFilledRect(i, 50, 50, color.White))
 		hs.Dirty(0, 0)
 		test.RectIsColor(t, i, 0, 0, 320, 240, color.Transparent)
 
 		vs := layout.NewVStack()
-		vs.Add(test.NewRectangle(i, 50, 50, color.White))
+		vs.Add(test.NewFilledRect(i, 50, 50, color.White))
 		vs.Dirty(0, 0)
 		test.RectIsColor(t, i, 0, 0, 320, 240, color.Transparent)
 	})
