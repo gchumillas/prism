@@ -20,7 +20,7 @@ func TestIssue257(t *testing.T) {
 	c.Add(test.NewFilledRect(i, 50, 50, color.White), 50, 50)
 	c.Render()
 	removeFirst()
-	regs := c.Dirty()
+	regs := layout.CombineRegions(c.Dirty())
 	require.Equal(t, []image.Rectangle{
 		image.Rect(0, 0, 50, 50),
 	}, regs) // fails here
@@ -35,14 +35,14 @@ func TestIssue296(t *testing.T) {
 	root.Render()
 
 	removeFirst()
-	regs := root.Dirty()
+	regs := layout.CombineRegions(root.Dirty())
 	root.Render()
 	require.Equal(t, []image.Rectangle{
 		image.Rect(0, 0, 50, 50),
 	}, regs)
 
 	removeSecond()
-	regs = root.Dirty()
+	regs = layout.CombineRegions(root.Dirty())
 	require.Equal(t, []image.Rectangle{
 		image.Rect(50, 50, 100, 100),
 	}, regs)

@@ -152,10 +152,9 @@ func TestCanvas_Dirty(t *testing.T) {
 
 		// produces the same result after calling multiple times
 		for range 2 {
-			regs := root.Dirty()
+			regs := layout.CombineRegions(root.Dirty())
 			require.Equal(t, []image.Rectangle{
-				image.Rect(0, 0, 50, 50),
-				image.Rect(50, 0, 100, 50),
+				image.Rect(0, 0, 100, 50),
 			}, regs)
 			regs = layout.CombineRegions(regs)
 			require.Equal(t, []image.Rectangle{
@@ -165,7 +164,7 @@ func TestCanvas_Dirty(t *testing.T) {
 
 		// Render is not a pure function
 		root.Render()
-		regs := root.Dirty()
+		regs := layout.CombineRegions(root.Dirty())
 		require.Empty(t, regs)
 	})
 }

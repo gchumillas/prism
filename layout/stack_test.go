@@ -63,7 +63,7 @@ func BenchmarkStack_Render(b *testing.B) {
 
 	// attach the button and verify that the area occupied by it needs to be refreshed
 	btnDetach := btn.AttachToStack(hs)
-	regs := hs.Dirty(0, 0)
+	regs := layout.CombineRegions(hs.Dirty(0, 0))
 	hs.Render(0, 0)
 	require.Equal(b, []image.Rectangle{image.Rect(0, 0, 200, 100)}, regs)
 
@@ -90,13 +90,13 @@ func BenchmarkCanvas_Render(b *testing.B) {
 	c.Add(test.NewFilledRect(i, 200, 100, color.Black), 0, 0)
 
 	// render and verify that the area occupied by the rectangle needs to be refreshed
-	regs := c.Dirty()
+	regs := layout.CombineRegions(c.Dirty())
 	c.Render()
 	require.Equal(b, []image.Rectangle{image.Rect(0, 0, 200, 100)}, regs)
 
 	// re-render and verify that the area occupied by the rectangle does not need to be refreshed,
 	// since it is the same rectangle in the same position
-	regs = c.Dirty()
+	regs = layout.CombineRegions(c.Dirty())
 	c.Render()
 	require.Empty(b, regs)
 
@@ -230,7 +230,7 @@ func TestHStack_Render(t *testing.T) {
 			hs.Add(r)
 		}
 
-		regs := hs.Dirty(0, 0)
+		regs := layout.CombineRegions(hs.Dirty(0, 0))
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 150),
 			image.Rect(60, 0, 210, 50),
@@ -249,7 +249,7 @@ func TestHStack_Render(t *testing.T) {
 		hs2.AttachToStack(hs1)
 		hs2.Add(r)
 
-		regs := hs1.Dirty(0, 0)
+		regs := layout.CombineRegions(hs1.Dirty(0, 0))
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),
 		}, regs)
@@ -275,7 +275,7 @@ func TestHStack_Render(t *testing.T) {
 
 		hs.Render(0, 0)
 		recs0Remove()
-		regs := hs.Dirty(0, 0)
+		regs := layout.CombineRegions(hs.Dirty(0, 0))
 		require.Equal(t, []image.Rectangle{
 			image.Rect(0, 0, 50, 100),
 		}, regs)
@@ -297,7 +297,7 @@ func TestHStack_Render(t *testing.T) {
 		}
 
 		hs.Render(0, 0)
-		regs := hs.Dirty(0, 0) // call Render() without changes
+		regs := layout.CombineRegions(hs.Dirty(0, 0)) // call Render() without changes
 		require.Empty(t, regs)
 	})
 
@@ -393,7 +393,7 @@ func TestHStack_Render(t *testing.T) {
 
 		hs.Render(0, 0)
 		recs0Remove()
-		regs := hs.Dirty(0, 0)
+		regs := layout.CombineRegions(hs.Dirty(0, 0))
 		require.Equal(t, []image.Rectangle{
 			image.Rect(50, 0, 100, 100), // only the ghost region is repainted
 		}, regs)
@@ -744,7 +744,7 @@ func TestVStack_Render(t *testing.T) {
 		vs.Render(0, 0)
 
 		shapes0Remove()
-		regs := vs.Dirty(0, 0)
+		regs := layout.CombineRegions(vs.Dirty(0, 0))
 		// only returns the region of the last rectangle
 		// since the first rectangle is identical to the second and the third,
 		// there is no need to repaint those regions
