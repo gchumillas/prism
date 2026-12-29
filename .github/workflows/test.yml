@@ -1,11 +1,11 @@
-name: Regression
+name: Test
 
 on:
   pull_request:
     branches: [main]
 
 jobs:
-  regression:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,4 +15,4 @@ jobs:
       - uses: magefile/mage-action@v3
         with:
           version: latest
-          args: test:regression
+          args: test:run

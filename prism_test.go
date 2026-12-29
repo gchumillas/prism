@@ -1,5 +1,3 @@
-//go:build regression
-
 package prism_test
 
 import (

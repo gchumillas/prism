@@ -2,7 +2,7 @@
 set -e
 
 mage lint
-mage test:regression
+mage test
 mage web:build
 mage sb:build
 mage eink:build
