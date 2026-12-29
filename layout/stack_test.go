@@ -59,7 +59,7 @@ func TestStack_Add(t *testing.T) {
 	t.Run("remove twice", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		s := layout.NewHStack()
-		remove := s.Add(test.NewRectangle(i, 50, 50, color.White))
+		remove := s.Add(test.NewFilledRect(i, 50, 50, color.White))
 		require.True(t, remove())
 		require.False(t, remove())
 	})
@@ -85,9 +85,9 @@ func TestStack_Dirty(t *testing.T) {
 	t.Run("is idempotent", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		root := layout.NewHStack()
-		root.Add(test.NewRectangle(i, 50, 50, color.Black))
+		root.Add(test.NewFilledRect(i, 50, 50, color.Black))
 		inner := layout.NewVStack()
-		inner.Add(test.NewRectangle(i, 50, 50, color.Black))
+		inner.Add(test.NewFilledRect(i, 50, 50, color.Black))
 		inner.AttachToStack(root)
 
 		// produces the same result after calling multiple times

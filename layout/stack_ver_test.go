@@ -277,8 +277,8 @@ func TestVStack_Render(t *testing.T) {
 		t.Run("vertical", func(t *testing.T) {
 			i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 			vs := layout.NewVStack()
-			btn1 := layout.NewButton(test.NewRectangle(i, 100, 50, color.White))
-			btn2 := layout.NewButton(test.NewRectangle(i, 100, 50, color.White))
+			btn1 := layout.NewButton(test.NewFilledRect(i, 100, 50, color.White))
+			btn2 := layout.NewButton(test.NewFilledRect(i, 100, 50, color.White))
 			btn1Detach := btn1.AttachToStack(vs)
 			btn2.AttachToStack(vs)
 			vs.Render(0, 0)
@@ -299,8 +299,8 @@ func TestVStack_Render(t *testing.T) {
 		t.Run("horizontal", func(t *testing.T) {
 			i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 			hs := layout.NewHStack()
-			btn1 := layout.NewButton(test.NewRectangle(i, 100, 50, color.White))
-			btn2 := layout.NewButton(test.NewRectangle(i, 100, 50, color.White))
+			btn1 := layout.NewButton(test.NewFilledRect(i, 100, 50, color.White))
+			btn2 := layout.NewButton(test.NewFilledRect(i, 100, 50, color.White))
 			btn1Detach := btn1.AttachToStack(hs)
 			btn2.AttachToStack(hs)
 			hs.Render(0, 0)
