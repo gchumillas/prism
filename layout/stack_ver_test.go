@@ -15,6 +15,8 @@ import (
 	_ "image/png"
 )
 
+var seed = maphash.MakeSeed()
+
 type Box struct {
 	canvas draw.Image
 	image.Rectangle

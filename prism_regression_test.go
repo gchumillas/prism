@@ -1095,15 +1095,15 @@ func TestPull300(t *testing.T) {
 		}
 
 		root := layout.NewCanvas()
-		root.Add(newRect(50, 50, color.Black), 0, 0)
-		root.Add(newRect(50, 50, color.White), 50, 50)
+		root.Add(test.NewBox(50, 50, color.Black), 0, 0)
+		root.Add(test.NewBox(50, 50, color.White), 50, 50)
 
 		hs := layout.NewHStack()
-		hs.Add(newRect(50, 100, color.Gray{100}))
+		hs.Add(test.NewBox(50, 100, color.Gray{100}))
 		hs.AttachToCanvas(root, 200, 200)
 
 		vs := layout.NewVStack()
-		vs.Add(newRect(100, 50, color.RGBA{0xff, 0x00, 0xff, 0xff}))
+		vs.Add(test.NewBox(100, 50, color.RGBA{0xff, 0x00, 0xff, 0xff}))
 		vs.AttachToCanvas(root, 300, 0)
 
 		root.Render()

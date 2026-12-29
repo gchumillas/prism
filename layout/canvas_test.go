@@ -10,35 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type rect struct {
-	width     int
-	height    int
-	fillColor color.Color
-}
-
-func newRect(w, h int, c ...color.Color) *rect {
-	r := &rect{width: w, height: h, fillColor: color.Transparent}
-	for _, fillColor := range c {
-		r.fillColor = fillColor
-	}
-	return r
-}
-
-func (r *rect) Dirty(x, y int) []image.Rectangle {
-	return []image.Rectangle{image.Rect(x, y, x+r.width, y+r.height)}
-}
-
-func (r *rect) Render(x, y int) {}
-
-func (r *rect) Size() image.Point {
-	return image.Pt(r.width, r.height)
-}
-
-func (r *rect) Footprint() []uint64 {
-	red, green, blue, alpha := r.fillColor.RGBA()
-	return []uint64{uint64(r.width), uint64(r.height), uint64(red), uint64(green), uint64(blue), uint64(alpha)}
-}
-
 type renderSpy[T layout.Widget] struct {
 	content  T
 	rendered bool
@@ -201,9 +172,9 @@ func TestCanvas_Dirty(t *testing.T) {
 
 func TestCanvas_Render(t *testing.T) {
 	t.Run("case 1", func(t *testing.T) {
-		r0 := spy(newRect(100, 100))
-		r1 := spy(newRect(100, 100))
-		r2 := spy(newRect(100, 100))
+		r0 := spy(test.NewBox(100, 100))
+		r1 := spy(test.NewBox(100, 100))
+		r2 := spy(test.NewBox(100, 100))
 
 		// the three rectangles partially overlaps
 		c := layout.NewCanvas()
@@ -219,16 +190,16 @@ func TestCanvas_Render(t *testing.T) {
 
 		// changing r0 re-render r1 and r2
 		// since r1 overlaps r0 and r2 overlaps r1
-		r0.content.fillColor = color.Black
+		r0.content.FillColor = color.Black
 		c.Render()
 		require.True(t, r0.wasRendered()) // re-rendered, since it was modified
 		require.True(t, r1.wasRendered()) // re-rendered, since it overlaps r0
 		require.True(t, r2.wasRendered()) // re-rendered, since it overlaps r1 wich in turn overlaps r0
 	})
 	t.Run("case 2", func(t *testing.T) {
-		r0 := spy(newRect(100, 100))
-		r1 := spy(newRect(100, 100))
-		r2 := spy(newRect(100, 100))
+		r0 := spy(test.NewBox(100, 100))
+		r1 := spy(test.NewBox(100, 100))
+		r2 := spy(test.NewBox(100, 100))
 
 		// the three rectangles partially overlaps
 		c := layout.NewCanvas()
@@ -244,16 +215,16 @@ func TestCanvas_Render(t *testing.T) {
 
 		// changing r1 re-render r2, since it oeverlaps r1
 		// but it isn't necessary to re-render r0
-		r1.content.fillColor = color.Black
+		r1.content.FillColor = color.Black
 		c.Render()
 		require.False(t, r0.wasRendered()) // no need to re-render
 		require.True(t, r1.wasRendered())  // re-rendered, since it was modified
 		require.True(t, r2.wasRendered())  // re-rendered, since it overlaps r1
 	})
 	t.Run("case 3", func(t *testing.T) {
-		r0 := spy(newRect(100, 100))
-		r1 := spy(newRect(100, 100))
-		r2 := spy(newRect(100, 100))
+		r0 := spy(test.NewBox(100, 100))
+		r1 := spy(test.NewBox(100, 100))
+		r2 := spy(test.NewBox(100, 100))
 
 		// the three rectangles partially overlaps
 		c := layout.NewCanvas()
@@ -268,7 +239,7 @@ func TestCanvas_Render(t *testing.T) {
 		require.True(t, r2.wasRendered())
 
 		// chaning r2 doesn't re-render nor r0 nor r1
-		r2.content.fillColor = color.Black
+		r2.content.FillColor = color.Black
 		c.Render()
 		require.False(t, r0.wasRendered()) // no need to re-render
 		require.False(t, r1.wasRendered()) // no need to re-render
@@ -284,9 +255,9 @@ func TestCanvas_Render(t *testing.T) {
 		}
 
 		c := layout.NewCanvas()
-		var recs []*renderSpy[*rect]
+		var recs []*renderSpy[*test.Box]
 		for _, pos := range pos {
-			r := spy(newRect(100, 100))
+			r := spy(test.NewBox(100, 100))
 			c.Add(r, pos.X, pos.Y)
 			recs = append(recs, r)
 		}
@@ -297,7 +268,7 @@ func TestCanvas_Render(t *testing.T) {
 		}
 
 		// change the rectangle in the center
-		recs[4].content.fillColor = color.Black
+		recs[4].content.FillColor = color.Black
 		c.Render()
 
 		// not re-rendered top-left rectangles
