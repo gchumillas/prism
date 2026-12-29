@@ -7,6 +7,35 @@ import (
 	"math"
 )
 
+type Box struct {
+	Width     int
+	Height    int
+	FillColor color.Color
+}
+
+func NewBox(w, h int, c ...color.Color) *Box {
+	r := &Box{Width: w, Height: h, FillColor: color.Transparent}
+	for _, fillColor := range c {
+		r.FillColor = fillColor
+	}
+	return r
+}
+
+func (r *Box) Dirty(x, y int) []image.Rectangle {
+	return []image.Rectangle{image.Rect(x, y, x+r.Width, y+r.Height)}
+}
+
+func (r *Box) Render(x, y int) {}
+
+func (r *Box) Size() image.Point {
+	return image.Pt(r.Width, r.Height)
+}
+
+func (r *Box) Footprint() []uint64 {
+	red, green, blue, alpha := r.FillColor.RGBA()
+	return []uint64{uint64(r.Width), uint64(r.Height), uint64(red), uint64(green), uint64(blue), uint64(alpha)}
+}
+
 type Rectangle struct {
 	img         draw.Image
 	Width       int
