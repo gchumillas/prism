@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"testing"
 
+	"github.com/gchumillas/prism/internal/test"
 	"github.com/gchumillas/prism/layout"
 	"github.com/stretchr/testify/require"
 )
@@ -20,10 +21,10 @@ func TestHStack_DetachFromStack(t *testing.T) {
 func TestHStack_Render(t *testing.T) {
 	t.Run("full paint", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		recs := []*Rectangle{
-			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
+		recs := []*test.Rectangle{
+			test.NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			test.NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			test.NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -45,7 +46,7 @@ func TestHStack_Render(t *testing.T) {
 	t.Run("nested items", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 
-		r := NewRectangle(i, 50, 100, color.Gray{Y: 100})
+		r := test.NewRectangle(i, 50, 100, color.Gray{Y: 100})
 		hs1 := layout.NewHStack()
 		hs2 := layout.NewHStack()
 		hs2.AttachToStack(hs1)
@@ -61,8 +62,8 @@ func TestHStack_Render(t *testing.T) {
 	// deleting an item returns the ghost regions to the right
 	t.Run("diff/remove item", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		recs := []*Rectangle{
-			NewRectangle(i, 50, 100, color.Gray{Y: 100}),
+		recs := []*test.Rectangle{
+			test.NewRectangle(i, 50, 100, color.Gray{Y: 100}),
 		}
 
 		hs := layout.NewHStack()
@@ -86,10 +87,10 @@ func TestHStack_Render(t *testing.T) {
 	// calling Render() twice returns an empty slice
 	t.Run("diff/call twice", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		recs := []*Rectangle{
-			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
+		recs := []*test.Rectangle{
+			test.NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			test.NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			test.NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -106,10 +107,10 @@ func TestHStack_Render(t *testing.T) {
 	// changing item height only returns the region of that item
 	t.Run("diff/change item height", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		recs := []*Rectangle{
-			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
+		recs := []*test.Rectangle{
+			test.NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			test.NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			test.NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -118,7 +119,7 @@ func TestHStack_Render(t *testing.T) {
 		}
 
 		hs.Render(0, 0)
-		recs[1].height += 50 // changing the height does'n affect others
+		recs[1].Height += 50 // changing the height does'n affect others
 		regs := layout.CombineRegions(hs.Dirty(0, 0))
 		require.Equal(t, []image.Rectangle{image.Rect(50, 0, 200, 100)}, regs)
 	})
@@ -126,10 +127,10 @@ func TestHStack_Render(t *testing.T) {
 	// changing the item width returns the region of that item and the others
 	t.Run("diff/change item width", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		recs := []*Rectangle{
-			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
+		recs := []*test.Rectangle{
+			test.NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			test.NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			test.NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -138,7 +139,7 @@ func TestHStack_Render(t *testing.T) {
 		}
 
 		hs.Render(0, 0)
-		recs[1].width -= 50 // changing the width shift the rest of the items
+		recs[1].Width -= 50 // changing the width shift the rest of the items
 		regs := layout.CombineRegions(hs.Dirty(0, 0))
 		require.Equal(t, []image.Rectangle{
 			image.Rect(50, 0, 300, 50),
@@ -149,10 +150,10 @@ func TestHStack_Render(t *testing.T) {
 	// deleting an item return the regions of the remaining items and the ghost region
 	t.Run("diff/delete item", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		recs := []*Rectangle{
-			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
+		recs := []*test.Rectangle{
+			test.NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			test.NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			test.NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -178,9 +179,9 @@ func TestHStack_Render(t *testing.T) {
 	// items with the same footprint are not repainted
 	t.Run("diff/same footprint", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		recs := []*Rectangle{
-			NewRectangle(i, 50, 100, color.Gray{Y: 100}),
-			NewRectangle(i, 50, 100, color.Gray{Y: 100}),
+		recs := []*test.Rectangle{
+			test.NewRectangle(i, 50, 100, color.Gray{Y: 100}),
+			test.NewRectangle(i, 50, 100, color.Gray{Y: 100}),
 		}
 
 		hs := layout.NewHStack()
@@ -204,10 +205,10 @@ func TestHStack_Render(t *testing.T) {
 	// changing the stack position repaint all items
 	t.Run("diff/change position", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
-		recs := []*Rectangle{
-			NewRectangle(i, 50, 150, color.Gray{Y: 100}),
-			NewRectangle(i, 150, 50, color.Gray{Y: 150}),
-			NewRectangle(i, 100, 100, color.Gray{Y: 200}),
+		recs := []*test.Rectangle{
+			test.NewRectangle(i, 50, 150, color.Gray{Y: 100}),
+			test.NewRectangle(i, 150, 50, color.Gray{Y: 150}),
+			test.NewRectangle(i, 100, 100, color.Gray{Y: 200}),
 		}
 
 		hs := layout.NewHStack()
@@ -231,8 +232,8 @@ func TestHStack_Render(t *testing.T) {
 	t.Run("remove button", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		hs := layout.NewHStack()
-		btn1 := layout.NewButton(NewRectangle(i, 200, 100, color.Gray{Y: 100}))
-		btn2 := layout.NewButton(NewRectangle(i, 200, 100, color.Gray{Y: 200}))
+		btn1 := layout.NewButton(test.NewRectangle(i, 200, 100, color.Gray{Y: 100}))
+		btn2 := layout.NewButton(test.NewRectangle(i, 200, 100, color.Gray{Y: 200}))
 		btn1Detach := btn1.AttachToStack(hs)
 		btn2.AttachToStack(hs)
 
