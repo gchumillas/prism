@@ -15,6 +15,27 @@ import (
 
 const testDir = "testdata"
 
+func ClearRegs(i *image.RGBA, regs []image.Rectangle) {
+	fillSlice := func(slice []uint8, value uint8) {
+		slice[0] = value
+		for j := 1; j < len(slice); j *= 2 {
+			copy(slice[j:], slice[:j])
+		}
+	}
+
+	for _, reg := range regs {
+		reg = reg.Intersect(i.Rect)
+		if reg.Empty() {
+			continue
+		}
+		for y := reg.Min.Y; y < reg.Max.Y; y++ {
+			x0 := i.PixOffset(reg.Min.X, y)
+			x1 := i.PixOffset(reg.Max.X, y)
+			fillSlice(i.Pix[x0:x1], 0x00)
+		}
+	}
+}
+
 func TakeSnapshot(t testing.TB, img image.Image) {
 	name := filepath.Join(testDir, t.Name()) + ".png"
 	dir := strings.TrimSuffix(name, filepath.Base(name))
@@ -31,6 +52,16 @@ func rectIsValid(t testing.TB, x0, y0, x1, y1 int) bool {
 	t.Helper()
 	if x0 > x1 || y0 > y1 {
 		t.Error("Invalid rectangle")
+		return false
+	}
+	return true
+}
+
+func PointIsColor(t testing.TB, img image.Image, x, y int, c color.Color) bool {
+	t.Helper()
+	c = img.ColorModel().Convert(c)
+	if d := img.At(x, y); d != c {
+		t.Errorf("Want %v, got %v", c, d)
 		return false
 	}
 	return true
