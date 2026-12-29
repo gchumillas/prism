@@ -4,62 +4,16 @@ package prism_test
 
 import (
 	"bytes"
-	"hash/maphash"
 	"image"
 	"image/color"
 	"image/draw"
 	"testing"
 
 	"github.com/davecgh/go-spew/spew"
-	"github.com/fogleman/gg"
 	"github.com/gchumillas/prism/internal/test"
 	"github.com/gchumillas/prism/layout"
 	"github.com/stretchr/testify/require"
 )
-
-var seed = maphash.MakeSeed()
-
-type Square struct {
-	ctx   *gg.Context
-	width int
-	bSize int
-}
-
-func NewSquare(canvas *image.RGBA, width, bSize int) *Square {
-	ctx := gg.NewContextForRGBA(canvas)
-	return &Square{ctx: ctx, width: width, bSize: bSize}
-}
-
-func (sq *Square) Footprint() []uint64 {
-	var h maphash.Hash
-	h.SetSeed(seed)
-	maphash.WriteComparable(&h, sq.width)
-	maphash.WriteComparable(&h, sq.bSize)
-	return []uint64{h.Sum64()}
-}
-
-func (sq *Square) Render(x, y int) {
-	sq.ctx.SetColor(color.White)
-	sq.ctx.SetLineWidth(float64(sq.bSize))
-	sq.ctx.DrawLine(float64(x), float64(y), float64(x+sq.width), float64(y))
-	sq.ctx.DrawLine(float64(x), float64(y+sq.width), float64(x+sq.width), float64(y+sq.width))
-	sq.ctx.DrawLine(float64(x), float64(y), float64(x), float64(y+sq.width))
-	sq.ctx.DrawLine(float64(x+sq.width), float64(y), float64(x+sq.width), float64(y+sq.width))
-	sq.ctx.Stroke()
-}
-
-func (sq *Square) Dirty(x, y int) []image.Rectangle {
-	safeMargin := sq.bSize/2 + 1
-	dirtyReg := image.Rectangle{
-		Min: image.Pt(x-safeMargin, y-safeMargin),
-		Max: image.Pt(x+sq.width+safeMargin, y+sq.width+safeMargin),
-	}
-	return []image.Rectangle{dirtyReg}
-}
-
-func (sq *Square) Size() image.Point {
-	return image.Pt(sq.width, sq.width)
-}
 
 type BleedRect struct {
 	Rectangle
@@ -196,8 +150,10 @@ func TestIssue110(t *testing.T) {
 func TestIssue73(t *testing.T) {
 	t.Run("dirty regions cover all pixels", func(t *testing.T) {
 		c := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		sq1 := NewSquare(c, 50, 10) // square with a border
-		sq2 := NewSquare(c, 50, 0)  // square without a border
+		sq1 := NewRectangle(c, 50, 50, color.Black)
+		sq1.LineWidth = 10
+		sq1.StrokeColor = color.White
+		sq2 := NewRectangle(c, 50, 50, color.Black)
 		hs := layout.NewHStack()
 		hs.Gap = 50
 		sq1Remove := hs.Add(sq1)
@@ -755,7 +711,7 @@ func TestIssue238(t *testing.T) {
 		c.Render()
 
 		// changes the background rectangle color
-		bgRec.fillColor = color.White
+		bgRec.FillColor = color.White
 		c.Render()
 
 		// the rectangle (55, 55) - (90, 90) is inside the foreground rectangle
@@ -778,7 +734,7 @@ func TestIssue238(t *testing.T) {
 		c.Render()
 
 		// changes the background rectangle color
-		bgRec.fillColor = color.White
+		bgRec.FillColor = color.White
 		c.Render()
 
 		// the rectangle (55, 55) - (90, 90) is inside the foreground rectangle
@@ -800,7 +756,7 @@ func TestIssue238(t *testing.T) {
 		}
 		c.Render()
 
-		recs[0].fillColor = color.RGBA{R: 255, A: 255}
+		recs[0].FillColor = color.RGBA{R: 255, A: 255}
 		c.Render()
 
 		test.RectIsColor(t, img, 55, 55, 95, 95, cls[1])
@@ -819,8 +775,8 @@ func TestIssue238(t *testing.T) {
 		c.Add(rec2, 100, 100)
 		c.Render()
 
-		bigRec.fillColor = color.RGBA{255, 0, 0, 255}
-		rec1.fillColor = color.RGBA{0, 255, 0, 255}
+		bigRec.FillColor = color.RGBA{255, 0, 0, 255}
+		rec1.FillColor = color.RGBA{0, 255, 0, 255}
 		c.Render()
 
 		// (105, 105) - (145, 145) is inside rec2
@@ -836,7 +792,7 @@ func TestIssue238(t *testing.T) {
 		hs.Add(r1)
 		hs.Render(50, 50)
 
-		r0.fillColor = color.RGBA{R: 255, A: 255}
+		r0.FillColor = color.RGBA{R: 255, A: 255}
 		hs.Render(50, 50)
 
 		// (55, 155) - (95, 195) is inside r1
@@ -852,7 +808,7 @@ func TestIssue238(t *testing.T) {
 		hs.Add(r1)
 		hs.Render(50, 50)
 
-		r0.fillColor = color.RGBA{R: 255, A: 255}
+		r0.FillColor = color.RGBA{R: 255, A: 255}
 		hs.Render(50, 50)
 
 		// (155, 55) - (195, 95) is inside r1
