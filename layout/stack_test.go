@@ -90,13 +90,13 @@ func BenchmarkCanvas_Render(b *testing.B) {
 	c.Add(test.NewFilledRect(i, 200, 100, color.Black), 0, 0)
 
 	// render and verify that the area occupied by the rectangle needs to be refreshed
-	regs := c.Dirty()
+	regs := layout.CombineRegions(c.Dirty())
 	c.Render()
 	require.Equal(b, []image.Rectangle{image.Rect(0, 0, 200, 100)}, regs)
 
 	// re-render and verify that the area occupied by the rectangle does not need to be refreshed,
 	// since it is the same rectangle in the same position
-	regs = c.Dirty()
+	regs = layout.CombineRegions(c.Dirty())
 	c.Render()
 	require.Empty(b, regs)
 
