@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"testing"
 
+	"github.com/gchumillas/prism/internal/test"
 	"github.com/gchumillas/prism/layout"
 	"github.com/stretchr/testify/require"
 )
@@ -12,7 +13,7 @@ import (
 func BenchmarkStack_Render(b *testing.B) {
 	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 	hs := layout.NewHStack()
-	btn := layout.NewButton(NewRectangle(i, 200, 100, color.Black))
+	btn := layout.NewButton(test.NewRectangle(i, 200, 100, color.Black))
 
 	// attach the button and verify that the area occupied by it needs to be refreshed
 	btnDetach := btn.AttachToStack(hs)
@@ -40,7 +41,7 @@ func BenchmarkStack_Render(b *testing.B) {
 func BenchmarkCanvas_Render(b *testing.B) {
 	i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 	c := layout.NewCanvas()
-	c.Add(NewRectangle(i, 200, 100, color.Black), 0, 0)
+	c.Add(test.NewRectangle(i, 200, 100, color.Black), 0, 0)
 
 	// render and verify that the area occupied by the rectangle needs to be refreshed
 	regs := c.Dirty()

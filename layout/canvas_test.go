@@ -58,7 +58,7 @@ func (rs *renderSpy[T]) wasRendered() bool {
 
 func TestCanvas_Size(t *testing.T) {
 	type rectangleWithPos struct {
-		*Rectangle
+		*test.Rectangle
 		image.Point
 	}
 
@@ -71,34 +71,34 @@ func TestCanvas_Size(t *testing.T) {
 		{
 			"overlapping rectangles",
 			[]rectangleWithPos{
-				{NewRectangle(i, 100, 100, color.White), image.Pt(0, 0)},
-				{NewRectangle(i, 150, 100, color.White), image.Pt(50, 50)},
+				{test.NewRectangle(i, 100, 100, color.White), image.Pt(0, 0)},
+				{test.NewRectangle(i, 150, 100, color.White), image.Pt(50, 50)},
 			},
 			image.Pt(200, 150),
 		},
 		{
 			"disjoint rectangles",
 			[]rectangleWithPos{
-				{NewRectangle(i, 50, 50, color.White), image.Pt(0, 0)},
-				{NewRectangle(i, 100, 100, color.White), image.Pt(100, 100)},
+				{test.NewRectangle(i, 50, 50, color.White), image.Pt(0, 0)},
+				{test.NewRectangle(i, 100, 100, color.White), image.Pt(100, 100)},
 			},
 			image.Pt(200, 200),
 		},
 		{
 			"adjacent rectangles",
 			[]rectangleWithPos{
-				{NewRectangle(i, 100, 50, color.White), image.Pt(0, 0)},
-				{NewRectangle(i, 50, 50, color.White), image.Pt(100, 50)},
+				{test.NewRectangle(i, 100, 50, color.White), image.Pt(0, 0)},
+				{test.NewRectangle(i, 50, 50, color.White), image.Pt(100, 50)},
 			},
 			image.Pt(150, 100),
 		},
 		{
 			"mixed rectangles",
 			[]rectangleWithPos{
-				{NewRectangle(i, 100, 100, color.White), image.Pt(0, 0)},
-				{NewRectangle(i, 150, 100, color.White), image.Pt(50, 50)},
-				{NewRectangle(i, 150, 50, color.White), image.Pt(200, 150)},
-				{NewRectangle(i, 50, 50, color.White), image.Pt(250, -50)},
+				{test.NewRectangle(i, 100, 100, color.White), image.Pt(0, 0)},
+				{test.NewRectangle(i, 150, 100, color.White), image.Pt(50, 50)},
+				{test.NewRectangle(i, 150, 50, color.White), image.Pt(200, 150)},
+				{test.NewRectangle(i, 50, 50, color.White), image.Pt(250, -50)},
 			},
 			image.Pt(350, 250),
 		},
@@ -155,7 +155,7 @@ func TestCanvas_Add(t *testing.T) {
 	t.Run("remove twice", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
 		c := layout.NewCanvas()
-		remove := c.Add(NewRectangle(i, 50, 50, color.White), 0, 0)
+		remove := c.Add(test.NewRectangle(i, 50, 50, color.White), 0, 0)
 		require.True(t, remove())
 		require.False(t, remove())
 	})
@@ -174,9 +174,9 @@ func TestCanvas_Dirty(t *testing.T) {
 	t.Run("is idempotent", func(t *testing.T) {
 		i := image.NewRGBA(image.Rect(0, 0, 640, 480))
 		root := layout.NewCanvas()
-		root.Add(NewRectangle(i, 50, 50, color.Black), 0, 0)
+		root.Add(test.NewRectangle(i, 50, 50, color.Black), 0, 0)
 		inner := layout.NewVStack()
-		inner.Add(NewRectangle(i, 50, 50, color.Black))
+		inner.Add(test.NewRectangle(i, 50, 50, color.Black))
 		inner.AttachToCanvas(root, 50, 0)
 
 		// produces the same result after calling multiple times
