@@ -10,23 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type renderSpy[T layout.Widget] struct {
-	content  T
-	rendered bool
-}
-
-func spy[T layout.Widget](w T) *renderSpy[T]              { return &renderSpy[T]{content: w} }
-func (rs *renderSpy[T]) Dirty(x, y int) []image.Rectangle { return rs.content.Dirty(x, y) }
-func (rs *renderSpy[T]) Render(x, y int)                  { rs.rendered = true }
-func (rs *renderSpy[T]) Size() image.Point                { return rs.content.Size() }
-func (rs *renderSpy[T]) Footprint() []uint64              { return rs.content.Footprint() }
-
-func (rs *renderSpy[T]) wasRendered() bool {
-	rendered := rs.rendered
-	rs.rendered = false
-	return rendered
-}
-
 func TestCanvas_Size(t *testing.T) {
 	type rectangleWithPos struct {
 		*test.FilledRect
@@ -171,9 +154,9 @@ func TestCanvas_Dirty(t *testing.T) {
 
 func TestCanvas_Render(t *testing.T) {
 	t.Run("case 1", func(t *testing.T) {
-		r0 := spy(test.NewRect(100, 100))
-		r1 := spy(test.NewRect(100, 100))
-		r2 := spy(test.NewRect(100, 100))
+		r0 := test.Spy(test.NewRect(100, 100))
+		r1 := test.Spy(test.NewRect(100, 100))
+		r2 := test.Spy(test.NewRect(100, 100))
 
 		// the three rectangles partially overlaps
 		c := layout.NewCanvas()
@@ -183,22 +166,22 @@ func TestCanvas_Render(t *testing.T) {
 		c.Render()
 
 		// make sure all rectangles are rendered the first time
-		require.True(t, r0.wasRendered())
-		require.True(t, r1.wasRendered())
-		require.True(t, r2.wasRendered())
+		require.True(t, r0.WasRendered())
+		require.True(t, r1.WasRendered())
+		require.True(t, r2.WasRendered())
 
 		// changing r0 re-render r1 and r2
 		// since r1 overlaps r0 and r2 overlaps r1
-		r0.content.FillColor = color.Black
+		r0.Content().FillColor = color.Black
 		c.Render()
-		require.True(t, r0.wasRendered()) // re-rendered, since it was modified
-		require.True(t, r1.wasRendered()) // re-rendered, since it overlaps r0
-		require.True(t, r2.wasRendered()) // re-rendered, since it overlaps r1 wich in turn overlaps r0
+		require.True(t, r0.WasRendered()) // re-rendered, since it was modified
+		require.True(t, r1.WasRendered()) // re-rendered, since it overlaps r0
+		require.True(t, r2.WasRendered()) // re-rendered, since it overlaps r1 wich in turn overlaps r0
 	})
 	t.Run("case 2", func(t *testing.T) {
-		r0 := spy(test.NewRect(100, 100))
-		r1 := spy(test.NewRect(100, 100))
-		r2 := spy(test.NewRect(100, 100))
+		r0 := test.Spy(test.NewRect(100, 100))
+		r1 := test.Spy(test.NewRect(100, 100))
+		r2 := test.Spy(test.NewRect(100, 100))
 
 		// the three rectangles partially overlaps
 		c := layout.NewCanvas()
@@ -208,22 +191,22 @@ func TestCanvas_Render(t *testing.T) {
 		c.Render()
 
 		// make sure all rectangles are rendered the first time
-		require.True(t, r0.wasRendered())
-		require.True(t, r1.wasRendered())
-		require.True(t, r2.wasRendered())
+		require.True(t, r0.WasRendered())
+		require.True(t, r1.WasRendered())
+		require.True(t, r2.WasRendered())
 
 		// changing r1 re-render r2, since it oeverlaps r1
 		// but it isn't necessary to re-render r0
-		r1.content.FillColor = color.Black
+		r1.Content().FillColor = color.Black
 		c.Render()
-		require.False(t, r0.wasRendered()) // no need to re-render
-		require.True(t, r1.wasRendered())  // re-rendered, since it was modified
-		require.True(t, r2.wasRendered())  // re-rendered, since it overlaps r1
+		require.False(t, r0.WasRendered()) // no need to re-render
+		require.True(t, r1.WasRendered())  // re-rendered, since it was modified
+		require.True(t, r2.WasRendered())  // re-rendered, since it overlaps r1
 	})
 	t.Run("case 3", func(t *testing.T) {
-		r0 := spy(test.NewRect(100, 100))
-		r1 := spy(test.NewRect(100, 100))
-		r2 := spy(test.NewRect(100, 100))
+		r0 := test.Spy(test.NewRect(100, 100))
+		r1 := test.Spy(test.NewRect(100, 100))
+		r2 := test.Spy(test.NewRect(100, 100))
 
 		// the three rectangles partially overlaps
 		c := layout.NewCanvas()
@@ -233,16 +216,16 @@ func TestCanvas_Render(t *testing.T) {
 		c.Render()
 
 		// make sure all rectangles are rendered the first time
-		require.True(t, r0.wasRendered())
-		require.True(t, r1.wasRendered())
-		require.True(t, r2.wasRendered())
+		require.True(t, r0.WasRendered())
+		require.True(t, r1.WasRendered())
+		require.True(t, r2.WasRendered())
 
 		// chaning r2 doesn't re-render nor r0 nor r1
-		r2.content.FillColor = color.Black
+		r2.Content().FillColor = color.Black
 		c.Render()
-		require.False(t, r0.wasRendered()) // no need to re-render
-		require.False(t, r1.wasRendered()) // no need to re-render
-		require.True(t, r2.wasRendered())  // re-rendered, since it was modified
+		require.False(t, r0.WasRendered()) // no need to re-render
+		require.False(t, r1.WasRendered()) // no need to re-render
+		require.True(t, r2.WasRendered())  // re-rendered, since it was modified
 	})
 	t.Run("all at once", func(t *testing.T) {
 		pos := []image.Point{
@@ -254,35 +237,35 @@ func TestCanvas_Render(t *testing.T) {
 		}
 
 		c := layout.NewCanvas()
-		var recs []*renderSpy[*test.Rect]
+		var recs []*test.WidgetSpy[*test.Rect]
 		for _, pos := range pos {
-			r := spy(test.NewRect(100, 100))
+			r := test.Spy(test.NewRect(100, 100))
 			c.Add(r, pos.X, pos.Y)
 			recs = append(recs, r)
 		}
 		c.Render()
 
 		for _, r := range recs {
-			require.True(t, r.wasRendered())
+			require.True(t, r.WasRendered())
 		}
 
 		// change the rectangle in the center
-		recs[4].content.FillColor = color.Black
+		recs[4].Content().FillColor = color.Black
 		c.Render()
 
 		// not re-rendered top-left rectangles
-		require.False(t, recs[0].wasRendered())
-		require.False(t, recs[1].wasRendered())
+		require.False(t, recs[0].WasRendered())
+		require.False(t, recs[1].WasRendered())
 		// not re-rendered top-right rectangles
-		require.False(t, recs[2].wasRendered())
-		require.False(t, recs[3].wasRendered())
+		require.False(t, recs[2].WasRendered())
+		require.False(t, recs[3].WasRendered())
 		// re-rendered middle rectangle
-		require.True(t, recs[4].wasRendered())
+		require.True(t, recs[4].WasRendered())
 		// re-rendered bottom-left rectangles
-		require.True(t, recs[5].wasRendered())
-		require.True(t, recs[6].wasRendered())
+		require.True(t, recs[5].WasRendered())
+		require.True(t, recs[6].WasRendered())
 		// re-rendered bottom-right rectangles
-		require.True(t, recs[7].wasRendered())
-		require.True(t, recs[8].wasRendered())
+		require.True(t, recs[7].WasRendered())
+		require.True(t, recs[8].WasRendered())
 	})
 }

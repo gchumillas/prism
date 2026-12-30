@@ -73,3 +73,27 @@ func (r *FilledRect) Render(x, y int) {
 	draw.Draw(r.img, image.Rect(x0, y1-lw, x1-lw, y1), src, image.Point{}, draw.Over)
 	draw.Draw(r.img, image.Rect(x0, y0+lw, x0+lw, y1-lw), src, image.Point{}, draw.Over)
 }
+
+type widget interface {
+	Dirty(x, y int) []image.Rectangle
+	Size() image.Point
+	Footprint() []uint64
+}
+
+type WidgetSpy[T widget] struct {
+	content  T
+	rendered bool
+}
+
+func Spy[T widget](w T) *WidgetSpy[T]                     { return &WidgetSpy[T]{content: w} }
+func (rs *WidgetSpy[T]) Content() T                       { return rs.content }
+func (rs *WidgetSpy[T]) Dirty(x, y int) []image.Rectangle { return rs.content.Dirty(x, y) }
+func (rs *WidgetSpy[T]) Render(x, y int)                  { rs.rendered = true }
+func (rs *WidgetSpy[T]) Size() image.Point                { return rs.content.Size() }
+func (rs *WidgetSpy[T]) Footprint() []uint64              { return rs.content.Footprint() }
+
+func (rs *WidgetSpy[T]) WasRendered() bool {
+	rendered := rs.rendered
+	rs.rendered = false
+	return rendered
+}
