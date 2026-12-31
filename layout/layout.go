@@ -4,6 +4,7 @@ import (
 	"errors"
 	"image"
 	"reflect"
+	"slices"
 )
 
 var (
@@ -29,7 +30,9 @@ type Widget interface {
 
 	// Footprint returns the signature of the widget state.
 	//
-	// Used to determine whether a widget needs to be repainted.
+	// Two widgets of the same type with identical footprints are visually
+	// identical and interchangeable. This method is used to determine whether a
+	// widget needs to be repainted.
 	Footprint() []uint64
 }
 
@@ -62,9 +65,61 @@ type childState struct {
 	typ          reflect.Type
 	footprint    []uint64
 	needsRepaint bool
+	zPath        []int
 }
 
 type diffContext struct {
-	childStates []childState
-	index       int
+	childStates      []childState
+	traversedIndices []int
+	index            int
+}
+
+func (ctx *diffContext) childStateAt(pos image.Point) (_ *childState, index int) {
+	index = -1
+	for i := range ctx.childStates {
+		ch := &ctx.childStates[i]
+		if ch.pos != pos {
+			continue
+		}
+		if index < 0 || compareZ(ctx.childStates[index].zPath, ch.zPath) <= 0 {
+			index = i
+		}
+	}
+	if index >= 0 {
+		return &ctx.childStates[index], index
+	}
+	return nil, -1
+}
+
+func (ctx *diffContext) resetChildStates() {
+	for i := range ctx.childStates {
+		ch := &ctx.childStates[i]
+		ch.needsRepaint = false
+	}
+}
+
+func (ctx *diffContext) removeDiscarded() {
+	for i := range slices.Backward(ctx.childStates) {
+		if !slices.Contains(ctx.traversedIndices, i) {
+			ctx.childStates = slices.Delete(ctx.childStates, i, i+1)
+		}
+	}
+}
+
+func (ctx *diffContext) discardedRegs() (dirtyRegs []image.Rectangle) {
+	for i, child := range ctx.childStates {
+		if !slices.Contains(ctx.traversedIndices, i) {
+			dirtyRegs = append(dirtyRegs, child.regs...)
+		}
+	}
+	return
+}
+
+func compareZ(a, b []int) int {
+	for i, j := 0, 0; i < len(a) && i < len(b); i, j = i+1, j+1 {
+		if diff := a[i] - b[i]; diff != 0 {
+			return diff
+		}
+	}
+	return len(a) - len(b)
 }

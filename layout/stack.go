@@ -190,11 +190,9 @@ func (s *Stack) Render(x, y int) {
 	}
 
 	ctx := &diffContext{childStates: s.childStates}
-	s.diff(ctx, x, y, true)
-
-	// clear discarded children
-	clear(ctx.childStates[ctx.index:])
-	ctx.childStates = ctx.childStates[:ctx.index]
+	s.diff(ctx, x, y, nil, true)
+	ctx.removeDiscarded()
+	ctx.resetChildStates()
 	s.childStates = ctx.childStates
 }
 
@@ -205,37 +203,32 @@ func (s *Stack) Dirty(x, y int) []image.Rectangle {
 	}
 
 	ctx := &diffContext{childStates: slices.Clone(s.childStates)}
-	dirtyRegs, _ := s.diff(ctx, x, y, false)
-
-	// discarded regions must be refreshed
-	for _, ch := range ctx.childStates[ctx.index:] {
-		dirtyRegs = append(dirtyRegs, ch.regs...)
-	}
-
-	return dirtyRegs
+	dirtyRegs, _ := s.diff(ctx, x, y, nil, false)
+	return append(dirtyRegs, ctx.discardedRegs()...)
 }
 
-func (s *Stack) diff(ctx *diffContext, x, y int, commit bool) ([]image.Rectangle, image.Point) {
+func (s *Stack) diff(ctx *diffContext, x, y int, zPath []int, commit bool) ([]image.Rectangle, image.Point) {
 	switch s.typ {
 	case horizontal:
-		return s.horizontalDiff(ctx, x, y, commit)
+		return s.horizontalDiff(ctx, x, y, zPath, commit)
 	case vertical:
-		return s.verticalDiff(ctx, x, y, commit)
+		return s.verticalDiff(ctx, x, y, zPath, commit)
 	default:
 		panic("unknown direction")
 	}
 }
 
-func (s *Stack) horizontalDiff(ctx *diffContext, x, y int, commit bool) (dirtyRegs []image.Rectangle, size image.Point) {
+func (s *Stack) horizontalDiff(ctx *diffContext, x, y int, zPathPrefix []int, commit bool) (dirtyRegs []image.Rectangle, size image.Point) {
 	size.X = s.Padding.X
 	for i, ch := range s.children {
 		if i > 0 {
 			size.X += s.Gap
 		}
 		pos := image.Pt(x+size.X, y+s.Padding.Y)
+		zPath := append(slices.Clip(zPathPrefix), i)
 		switch v := ch.target.(type) {
 		case *Stack:
-			childRegs, childSize := v.diff(ctx, pos.X, pos.Y, commit)
+			childRegs, childSize := v.diff(ctx, pos.X, pos.Y, zPath, commit)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 		case Widget:
@@ -245,39 +238,34 @@ func (s *Stack) horizontalDiff(ctx *diffContext, x, y int, commit bool) (dirtyRe
 			childSize := v.Size()
 			size.X, size.Y = size.X+childSize.X, max(size.Y, childSize.Y)
 			typ := reflect.TypeOf(v)
-			if ctx.index < len(ctx.childStates) {
-				footprint := v.Footprint()
-				prev := &ctx.childStates[ctx.index]
-				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
-				if hasChanged {
-					childRegs := v.Dirty(pos.X, pos.Y)
-					if commit {
-						v.Render(pos.X, pos.Y)
-					}
-					for i := ctx.index + 1; i < len(ctx.childStates); i++ {
-						x := &ctx.childStates[i]
-						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
-					}
-					prev.needsRepaint = false
-					prev.pos = pos
-					prev.typ = typ
-					prev.footprint = footprint
-					dirtyRegs = append(dirtyRegs, prev.regs...)
-					dirtyRegs = append(dirtyRegs, childRegs...)
-					prev.regs = childRegs
-				}
-			} else {
-				childRegs := v.Dirty(pos.X, pos.Y)
+			childRegs := v.Dirty(pos.X, pos.Y)
+			footprint := v.Footprint()
+			prev, index := ctx.childStateAt(pos)
+			changed := prev == nil || prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
+			if prev == nil {
+				index = len(ctx.childStates)
+				ctx.childStates = append(ctx.childStates, childState{})
+				prev = &ctx.childStates[index]
+			}
+			ctx.traversedIndices = append(ctx.traversedIndices, index)
+
+			if changed {
 				if commit {
 					v.Render(pos.X, pos.Y)
 				}
-				ctx.childStates = append(ctx.childStates, childState{
-					pos:       pos,
-					typ:       typ,
-					footprint: v.Footprint(),
-					regs:      childRegs,
-				})
+				dirtyRegs = append(dirtyRegs, prev.regs...)
 				dirtyRegs = append(dirtyRegs, childRegs...)
+				*prev = childState{pos: pos, typ: typ, zPath: zPath, footprint: footprint, regs: childRegs}
+			}
+
+			// a repainted widget invalidates all states that overlap it (both above and below)
+			// otherwise, only the states that overlap it from below are invalidated
+			for i := range ctx.childStates {
+				x := &ctx.childStates[i]
+				if x == prev || (!changed && compareZ(x.zPath, zPath) > 0) {
+					continue
+				}
+				x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
 			}
 			ctx.index++
 		default:
@@ -292,16 +280,17 @@ func (s *Stack) horizontalDiff(ctx *diffContext, x, y int, commit bool) (dirtyRe
 	return
 }
 
-func (s *Stack) verticalDiff(ctx *diffContext, x, y int, commit bool) (dirtyRegs []image.Rectangle, size image.Point) {
+func (s *Stack) verticalDiff(ctx *diffContext, x, y int, zPathPrefix []int, commit bool) (dirtyRegs []image.Rectangle, size image.Point) {
 	size.Y += s.Padding.Y
 	for i, ch := range s.children {
 		if i > 0 {
 			size.Y += s.Gap
 		}
 		pos := image.Pt(x+s.Padding.X, y+size.Y)
+		zPath := append(zPathPrefix, i)
 		switch v := ch.target.(type) {
 		case *Stack:
-			childRegs, childSize := v.diff(ctx, pos.X, pos.Y, commit)
+			childRegs, childSize := v.diff(ctx, pos.X, pos.Y, zPath, commit)
 			dirtyRegs = append(dirtyRegs, childRegs...)
 			size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
 		case Widget:
@@ -311,39 +300,34 @@ func (s *Stack) verticalDiff(ctx *diffContext, x, y int, commit bool) (dirtyRegs
 			childSize := v.Size()
 			size.X, size.Y = max(size.X, childSize.X), size.Y+childSize.Y
 			typ := reflect.TypeOf(v)
-			if ctx.index < len(ctx.childStates) {
-				footprint := v.Footprint()
-				prev := &ctx.childStates[ctx.index]
-				hasChanged := prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
-				if hasChanged {
-					childRegs := v.Dirty(pos.X, pos.Y)
-					if commit {
-						v.Render(pos.X, pos.Y)
-					}
-					for i := ctx.index + 1; i < len(ctx.childStates); i++ {
-						x := &ctx.childStates[i]
-						x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
-					}
-					prev.needsRepaint = false
-					prev.pos = pos
-					prev.typ = typ
-					prev.footprint = footprint
-					dirtyRegs = append(dirtyRegs, prev.regs...)
-					dirtyRegs = append(dirtyRegs, childRegs...)
-					prev.regs = childRegs
-				}
-			} else {
-				childRegs := v.Dirty(pos.X, pos.Y)
+			childRegs := v.Dirty(pos.X, pos.Y)
+			footprint := v.Footprint()
+			prev, index := ctx.childStateAt(pos)
+			changed := prev == nil || prev.needsRepaint || prev.pos != pos || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
+			if prev == nil {
+				index = len(ctx.childStates)
+				ctx.childStates = append(ctx.childStates, childState{})
+				prev = &ctx.childStates[index]
+			}
+			ctx.traversedIndices = append(ctx.traversedIndices, index)
+
+			if changed {
 				if commit {
 					v.Render(pos.X, pos.Y)
 				}
-				ctx.childStates = append(ctx.childStates, childState{
-					pos:       pos,
-					typ:       typ,
-					footprint: v.Footprint(),
-					regs:      childRegs,
-				})
+				dirtyRegs = append(dirtyRegs, prev.regs...)
 				dirtyRegs = append(dirtyRegs, childRegs...)
+				*prev = childState{pos: pos, typ: typ, zPath: zPath, footprint: footprint, regs: childRegs}
+			}
+
+			// a repainted widget invalidates all states that overlap it (both above and below)
+			// otherwise, only the states that overlap it from below are invalidated
+			for i := range ctx.childStates {
+				x := &ctx.childStates[i]
+				if x == prev || (!changed && compareZ(x.zPath, zPath) > 0) {
+					continue
+				}
+				x.needsRepaint = x.needsRepaint || overlap(x.regs, childRegs)
 			}
 			ctx.index++
 		default:
