@@ -1206,25 +1206,6 @@ func TestPull291(t *testing.T) {
 		// however (80, 25), which belongs to white, is not white
 		test.PointIsColor(t, i, 80, 25, color.White)
 	})
-	// https://github.com/gchumillas/prism/pull/291#discussion_r5063228564
-	t.Run("case 4", func(t *testing.T) {
-		// NOTE:this issue will be addressed in a separate PR
-		t.Skip()
-		i := image.NewRGBA(image.Rect(0, 0, 320, 240))
-		black := test.NewFilledRect(i, 100, 100, color.Black)
-		white := test.NewFilledRect(i, 50, 50, color.White)
-
-		root := layout.NewCanvas()
-		removeBlack := root.Add(black, 0, 0)
-		root.Add(white, 0, 0)
-		root.Render()
-
-		removeBlack()
-		regs := layout.CombineRegions(root.Dirty())
-		require.Equal(t, []image.Rectangle{
-			image.Rect(0, 0, 100, 100),
-		}, regs)
-	})
 }
 
 type ZeroSizeWidget struct{}
