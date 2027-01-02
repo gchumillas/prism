@@ -60,6 +60,7 @@ type positionedChild struct {
 }
 
 type childState struct {
+	id           int
 	pos          image.Point
 	regs         []image.Rectangle
 	typ          reflect.Type
@@ -72,6 +73,16 @@ type diffContext struct {
 	childStates      []childState
 	traversedIndices []int
 	index            int
+}
+
+func (ctx *diffContext) findItemById(id int) (_ *childState, index int) {
+	for i := range ctx.childStates {
+		ch := &ctx.childStates[i]
+		if ch.id == id {
+			return ch, i
+		}
+	}
+	return nil, -1
 }
 
 func (ctx *diffContext) childStateAt(pos image.Point) (_ *childState, index int) {
