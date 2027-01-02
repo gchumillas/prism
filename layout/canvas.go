@@ -153,7 +153,7 @@ func (c *Canvas) diff(ctx *diffContext, zPathPrefix []int, commit bool) (dirtyRe
 			typ := reflect.TypeOf(v)
 			childRegs := v.Dirty(pos.X, pos.Y)
 			footprint := v.Footprint()
-			prev, index := ctx.childStateAt(pos)
+			prev, index := ctx.findItemById(ch.id)
 			changed := prev == nil || prev.needsRepaint || prev.typ != typ || !slices.Equal(prev.footprint, footprint)
 			if prev == nil {
 				index = len(ctx.childStates)
@@ -168,7 +168,7 @@ func (c *Canvas) diff(ctx *diffContext, zPathPrefix []int, commit bool) (dirtyRe
 				}
 				dirtyRegs = append(dirtyRegs, prev.regs...)
 				dirtyRegs = append(dirtyRegs, childRegs...)
-				*prev = childState{pos: pos, typ: typ, zPath: zPath, footprint: footprint, regs: childRegs}
+				*prev = childState{id: ch.id, pos: pos, typ: typ, zPath: zPath, footprint: footprint, regs: childRegs}
 			}
 
 			// a repainted widget invalidates all states that overlap it (both above and below)
